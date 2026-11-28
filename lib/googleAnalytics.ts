@@ -1,5 +1,7 @@
 import { measureOpenAiBooking, measureOpenAiCheckout } from './openAiAds'
 
+import { OPENAI_ADS_MATCHING_CONSENT, type BookingMatchContact } from './openAiAdsEvent'
+
 export const GOOGLE_ANALYTICS_ID = 'G-1K2MBG959X'
 export const CONSENT_COOKIE_NAME = 'vrena-cookie-consent'
 export const CONSENT_COOKIE_MAX_AGE = 60 * 60 * 24 * 365
@@ -42,6 +44,7 @@ export function readConsentChoice(): ConsentChoice | null {
 export function writeConsentChoice(choice: ConsentChoice) {
   document.cookie = `${CONSENT_COOKIE_NAME}=; Path=/; Max-Age=0; SameSite=Lax; Secure`
   document.cookie = `${CONSENT_COOKIE_NAME}=${choice}; Path=/; Max-Age=${CONSENT_COOKIE_MAX_AGE}; SameSite=Lax; Secure${sharedConsentCookieDomain()}`
+  document.cookie = `${OPENAI_ADS_MATCHING_CONSENT}=${choice === 'all' ? '1' : ''}; Path=/; Max-Age=${choice === 'all' ? CONSENT_COOKIE_MAX_AGE : 0}; SameSite=Lax; Secure`
   window.dispatchEvent(new Event(CONSENT_CHANGE_EVENT))
 }
 
@@ -77,8 +80,8 @@ function ticketItem(input: TicketAnalyticsInput) {
   }]
 }
 
-export function trackTicketCheckoutStarted(input: TicketAnalyticsInput) {
-  if (input.venue) measureOpenAiCheckout(input.venue, input.ticketType)
+export function trackTicketCheckoutStarted(input: TicketAnalyticsInput, contact?: BookingMatchContact) {
+  if (input.venue) void measureOpenAiCheckout(input.venue, input.ticketType, contact)
   trackEvent('begin_checkout', {
     ...(input.ticketType === 'individual' ? { currency: 'VND', value: input.totalPrice } : {}),
     items: ticketItem(input),
@@ -92,9 +95,10 @@ export function trackTicketCheckoutStarted(input: TicketAnalyticsInput) {
 
 export function trackTicketBookingCompleted(
   input: TicketAnalyticsInput & { transactionId: string; bookingId: string },
+  contact?: BookingMatchContact,
 ) {
   if (!input.transactionId.trim()) return
-  if (input.venue) measureOpenAiBooking(input.bookingId, input.venue)
+  if (input.venue) void measureOpenAiBooking(input.bookingId, input.venue, contact)
   try {
     const key = 'vrena:ga4:booking:' + input.transactionId
     if (analyticsConsentGranted() && typeof window.gtag === 'function' && !sessionStorage.getItem(key)) {

@@ -3,7 +3,7 @@
 import { guestEmailIsValid } from '../../lib/reservationContact'
 
 import { needsBookingEmail } from '../../lib/bookingAccountContact'
-import { ageBandFromBirthday } from '../../lib/agePolicy'
+import { ageBandFromBirthday, isMinorBirthday } from '../../lib/agePolicy'
 import { getSupabase } from '../../lib/booking/client'
 import { clearPendingTicketAccountBooking, writePendingTicketAccountBooking } from '../../lib/booking/pendingAccountBooking'
 import {
@@ -330,7 +330,10 @@ export function createBookingTicketsActions(getContext: () => TicketsActionConte
         durationMinutes: activeTicketDuration,
         totalPrice: isSpecialTicketType ? 0 : currentTicketTotalPrice,
       }
-      trackTicketCheckoutStarted(ticketAnalytics)
+      const matchContact = activeProfile
+        ? isMinorBirthday(activeProfile.birthday) ? undefined : activeProfile
+        : { email: guestTicketContact.email, phone: guestContactValidation.normalizedPhone }
+      trackTicketCheckoutStarted(ticketAnalytics, matchContact)
 
       showTicketStatus(text.bookingTickets)
       setTicketConfirmation(null)
@@ -446,7 +449,7 @@ export function createBookingTicketsActions(getContext: () => TicketsActionConte
         ...ticketAnalytics,
         transactionId: confirmation.reference || confirmation.sessionId,
         bookingId: confirmation.sessionId,
-      })
+      }, matchContact)
       const bookingCreatedMessage = text.bookingConfirmed
       showTicketStatus(bookingCreatedMessage)
       showActionToast(bookingCreatedMessage)

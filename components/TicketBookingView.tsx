@@ -6,7 +6,9 @@ import { birthdayPackages, birthdayPackageById, birthdayPackageNote, withoutBirt
 import { birthdayPackageCopy } from '../lib/birthdayPackageCopy'
 import { ArrowRight, X } from 'lucide-react'
 import { ticketClarityCopy } from '../lib/ticketClarityCopy'
-import { useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { CONSENT_CHANGE_EVENT } from '../lib/googleAnalytics'
+import { measureOpenAiTicketView } from '../lib/openAiAds'
 import type { GuestTicketContact } from '../lib/guestTicketBooking'
 import { bookingDurationCopy } from '../lib/bookingDurationCopy'
 import { vietnamClock } from '../lib/booking/arenaAvailability'
@@ -226,6 +228,15 @@ export default function TicketBookingView({
   const endMinutes = Number(ticketTime.slice(0, 2)) * 60 + Number(ticketTime.slice(3, 5)) + activeTicketDuration
   const endTime = `${String(Math.floor(endMinutes / 60)).padStart(2, '0')}:${String(endMinutes % 60).padStart(2, '0')}`
   const reservationSummary = <div className="ticket-confirmation-grid" aria-label={text.bookingSummary || 'Booking summary'}><span>{formatShortDate(ticketDate, language)}</span><span>{ticketTime}–{endTime}</span><span>{ticketPlayers} {text.players}</span><strong>{ticketTotalDisplay}</strong></div>
+
+  useEffect(() => {
+    if (paymentVoucherVenue !== 'ha-do-centrosa' && paymentVoucherVenue !== 'cafe-des-stagiaires') return
+    const venue = paymentVoucherVenue === 'ha-do-centrosa' ? 'ha_do_centrosa' : 'thao_dien'
+    const measure = () => measureOpenAiTicketView(venue, ticketType)
+    measure()
+    window.addEventListener(CONSENT_CHANGE_EVENT, measure)
+    return () => window.removeEventListener(CONSENT_CHANGE_EVENT, measure)
+  }, [paymentVoucherVenue, ticketType])
 
   function handleBookTicketsClick() {
     if (!onValidateTicketSelection()) return

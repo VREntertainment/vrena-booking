@@ -11,6 +11,7 @@ const calls = [], tasks = [], logs = []
 let rpcResult = { data: null, error: null }
 let clientOptions
 let authLookups = 0
+let profile = { email: ' Booking@Example.com ', phone: '+84908765432', birthday: '1990-01-01' }
 const env = { NEXT_PUBLIC_SUPABASE_URL: 'https://test.invalid', NEXT_PUBLIC_SUPABASE_ANON_KEY: 'test', OPENAI_ADS_CAPI_KEY: 'test-only', NEXT_PUBLIC_SITE_URL: 'https://booking.vre-vietnam.com', TRUSTED_CLIENT_IP_HEADER: 'x-vercel-forwarded-for' }
 const context = vm.createContext({ URL, Headers, Response, AbortSignal, Date, Set, Promise,
   setTimeout: fn => setTimeout(fn, 0), fetch: async (...args) => { calls.push(args); return new Response('{}') },
@@ -29,6 +30,13 @@ function load(file) {
       assert.equal(key, 'test'); clientOptions = options
       return {
         rpc: async (name, args) => { calls.push({ name, args }); return rpcResult },
+        from: table => {
+          assert.equal(table, 'profiles')
+          return { select: () => ({ eq: (_column, id) => {
+            assert.equal(id, 'Account-123')
+            return { maybeSingle: async () => ({ data: profile }) }
+          } }) }
+        },
         auth: { getUser: async jwt => {
           assert.equal(jwt, 'user-jwt')
           authLookups += 1
@@ -48,7 +56,7 @@ const { POST } = load('app/api/bookings/tickets/route.ts')
 const { sendOpenAiBooking } = load('lib/server/openAiConversions.ts')
 const booking = { session_id: '00000000-0000-4000-8000-000000000993', ticket_reference: 'QA-UNIT', ticket_status: 'confirmed' }
 function request(name, consent = 'all', extras = {}) {
-  const headers = new Headers({ origin: 'https://booking.vre-vietnam.com', cookie: `vrena-cookie-consent=${consent}; __oppref=opaque%2Fvalue; __obref=browser-ref`, 'user-agent': 'QA', authorization: 'Bearer user-jwt', 'x-vercel-forwarded-for': '203.0.113.1', ...extras })
+  const headers = new Headers({ origin: 'https://booking.vre-vietnam.com', cookie: `vrena-cookie-consent=${consent}; vrena-openai-ads-matching=1; __oppref=opaque%2Fvalue; __obref=browser-ref`, 'user-agent': 'QA', authorization: 'Bearer user-jwt', 'x-vercel-forwarded-for': '203.0.113.1', ...extras })
   return { headers, nextUrl: new URL('https://booking.vre-vietnam.com/api/bookings/tickets'), text: async () => JSON.stringify({ name, args: { p_player_count: 2, p_guest_phone: '+84901234567', p_guest_email: 'customer@example.com' }, sourceUrl: 'https://booking.vre-vietnam.com/tickets?phone=secret#private' }) }
 }
 for (const [rpc, venue] of [['create_guest_ticket_booking','ha_do_centrosa'], ['create_ticket_booking','ha_do_centrosa'], ['create_cafe_ticket_booking_request','thao_dien']]) {
@@ -78,7 +86,8 @@ for (const [rpc, venue] of [['create_guest_ticket_booking','ha_do_centrosa'], ['
       assert.equal(event.user.ip_address,'203.0.113.1')
       const guest = rpc === 'create_guest_ticket_booking'
       const digest = value => createHash('sha256').update(value).digest('hex')
-      assert.equal(event.user.emails_sha256[0], digest(guest ? 'customer@example.com' : 'account@example.com'))
+      assert.equal(event.user.emails_sha256[0], digest(guest ? 'customer@example.com' : 'booking@example.com'))
+      assert.equal(event.user.phone_numbers_sha256[0], digest(guest ? '84901234567' : '84908765432'))
       assert.equal(event.user.external_ids_sha256?.[0], guest ? undefined : digest('Account-123'))
       assert.equal(calls[1][1].body.includes('@example.com'), false)
       assert.equal(calls[1][1].body.includes('Account-123'), false)
@@ -86,6 +95,29 @@ for (const [rpc, venue] of [['create_guest_ticket_booking','ha_do_centrosa'], ['
     }
   }
 }
+tasks.length = 0
+calls.length = 0
+await POST(request('create_cafe_ticket_booking_request', 'all', { authorization: '' }))
+await tasks[0]()
+assert.equal(JSON.parse(calls[1][1].body).events[0].user.emails_sha256[0], createHash('sha256').update('customer@example.com').digest('hex'))
+tasks.length = 0
+calls.length = 0
+await POST(request('create_ticket_booking', 'all', { cookie: 'vrena-cookie-consent=all' }))
+authLookups = 0
+await tasks[0]()
+assert.equal(authLookups, 0)
+assert.equal(JSON.parse(calls[1][1].body).events[0].user.emails_sha256, undefined)
+
+profile = { ...profile, birthday: '2011-01-01' }
+tasks.length = 0
+calls.length = 0
+await POST(request('create_ticket_booking'))
+await tasks[0]()
+const minorUser = JSON.parse(calls[1][1].body).events[0].user
+assert.equal(minorUser.emails_sha256, undefined)
+assert.equal(minorUser.phone_numbers_sha256, undefined)
+assert.equal(minorUser.external_ids_sha256, undefined)
+
 calls.length = 0
 assert.equal((await POST(request('delete_session'))).status,400)
 assert.equal((await POST(request('create_ticket_booking','all',{origin:'https://evil.invalid'}))).status,403)

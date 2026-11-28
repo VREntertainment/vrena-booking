@@ -1,6 +1,7 @@
 import { reservationPhone, officialReservationContact, guestEmailIsValid } from '@/lib/reservationContact'
 import { createClient } from '@supabase/supabase-js'
 import { after, NextRequest, NextResponse } from 'next/server'
+import { isMinorBirthday } from '@/lib/agePolicy'
 import { confirmedTicketBooking } from '@/lib/openAiAdsEvent'
 import { sendOpenAiBooking } from '@/lib/server/openAiConversions'
 import { isSameOriginRequest } from '@/lib/security/requestOrigin'
@@ -59,11 +60,18 @@ export async function POST(request: NextRequest) {
         requestOrigin: request.nextUrl.origin,
         sourceUrl: body.sourceUrl,
         getCustomer: async () => {
-          if (guest && typeof args.p_guest_email === 'string') return { email: args.p_guest_email }
+          if (guest) return {
+            email: typeof args.p_guest_email === 'string' ? args.p_guest_email : undefined,
+            phone: typeof args.p_guest_phone === 'string' ? args.p_guest_phone : undefined,
+          }
           const jwt = authorization?.match(/^Bearer\s+(\S+)$/i)?.[1]
           if (!jwt) return
           const { data: { user }, error: authError } = await client.auth.getUser(jwt)
-          if (!authError && user) return { email: user.email, id: user.id }
+          if (authError || !user || user.is_anonymous) return
+          const { data: profile } = await client.from('profiles')
+            .select('email,phone,birthday').eq('id', user.id).maybeSingle()
+          if (!profile || isMinorBirthday(profile.birthday)) return
+          return { email: profile.email || user.email, phone: profile.phone, id: user.id }
         },
       }
       after(() => sendOpenAiBooking(input))
