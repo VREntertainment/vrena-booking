@@ -2,6 +2,7 @@
 
 import Script from 'next/script'
 import { syncOpenAiMeasurement } from '../lib/openAiAds'
+import { hasOpenAiAdsMatchingConsent } from '../lib/openAiAdsEvent'
 import { usePathname } from 'next/navigation'
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { createPortal } from 'react-dom'
@@ -30,6 +31,17 @@ type ConsentCopy = {
   settings: string
   privacy: string
   privacyHref: string
+}
+
+const matchingDisclosure: Record<LanguageCode, string> = {
+  en: 'If you allow all, VRena may share hashed email, phone number and account ID with OpenAI to measure whether its ads lead to bookings.',
+  vi: 'Nếu bạn cho phép tất cả, VRena có thể chia sẻ mã băm của email, số điện thoại và ID tài khoản với OpenAI để đo lường lượt đặt chỗ từ quảng cáo.',
+  zh: '如果您选择全部允许，VRena 可能会向 OpenAI 提供经过哈希处理的电子邮件地址、电话号码和账户 ID，以衡量广告带来的预约。',
+  ko: '모두 허용하면 VRena는 광고를 통한 예약을 측정하기 위해 해시 처리된 이메일 주소, 전화번호 및 계정 ID를 OpenAI와 공유할 수 있습니다.',
+  ja: 'すべて許可すると、VRena は広告経由の予約を測定するため、ハッシュ化したメールアドレス、電話番号、アカウント ID を OpenAI に共有する場合があります。',
+  fr: 'Si vous autorisez tout, VRena peut transmettre à OpenAI votre e-mail, votre numéro de téléphone et votre identifiant de compte sous forme hachée pour mesurer les réservations issues de ses publicités.',
+  de: 'Wenn Sie alles erlauben, kann VRena Ihre E-Mail-Adresse, Telefonnummer und Konto-ID in gehashter Form an OpenAI weitergeben, um Buchungen über dessen Anzeigen zu messen.',
+  it: 'Se consenti tutto, VRena può condividere con OpenAI email, numero di telefono e ID dell’account in forma di hash per misurare le prenotazioni generate dalle sue inserzioni.',
 }
 
 const consentCopy: Record<LanguageCode, ConsentCopy> = {
@@ -210,6 +222,11 @@ export default function GoogleAnalyticsConsent() {
   const previousAnalyticsConsent = useRef<boolean | null>(null)
   const [isSettingsOpen, setIsSettingsOpen] = useState(false)
   const hasStoredConsent = consentChoice !== null && consentChoice !== 'pending'
+  const matchingAllowed = useSyncExternalStore(
+    subscribeToConsent,
+    () => hasOpenAiAdsMatchingConsent(document.cookie),
+    () => false,
+  )
   const analyticsAllowed = isPublicPage && hasStoredConsent && consentStates[consentChoice].analytics
   const marketingAllowed = isPublicPage && hasStoredConsent && consentStates[consentChoice].marketing
   const copy = consentCopy[language]
@@ -242,8 +259,9 @@ export default function GoogleAnalyticsConsent() {
     setIsSettingsOpen(false)
   }
 
-  const showConsentPanel = isPublicPage && (consentChoice === null || isSettingsOpen)
-  const showSettings = isPublicPage && hasStoredConsent && !isSettingsOpen
+  const needsMatchingChoice = consentChoice === 'all' && !matchingAllowed && /^\/tickets(?:\/|$)/.test(pathname)
+  const showConsentPanel = isPublicPage && (consentChoice === null || needsMatchingChoice || isSettingsOpen)
+  const showSettings = isPublicPage && hasStoredConsent && !showConsentPanel
   function settingsButton(className: string) {
     return showSettings ? (
       <button className={className} onClick={() => setIsSettingsOpen(true)} type="button">
@@ -266,7 +284,7 @@ export default function GoogleAnalyticsConsent() {
         <section aria-labelledby="booking-cookie-consent-title" className={styles.panel} role="dialog">
           <div className={styles.copy}>
             <h2 id="booking-cookie-consent-title">{copy.title}</h2>
-            <p>{copy.body}</p>
+            <p>{copy.body} {matchingDisclosure[language]}</p>
             <a href={copy.privacyHref} rel="noreferrer" target="_blank">{copy.privacy}</a>
           </div>
           <div className={styles.actions}>

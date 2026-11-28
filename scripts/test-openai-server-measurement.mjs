@@ -56,7 +56,7 @@ const { POST } = load('app/api/bookings/tickets/route.ts')
 const { sendOpenAiBooking } = load('lib/server/openAiConversions.ts')
 const booking = { session_id: '00000000-0000-4000-8000-000000000993', ticket_reference: 'QA-UNIT', ticket_status: 'confirmed' }
 function request(name, consent = 'all', extras = {}) {
-  const headers = new Headers({ origin: 'https://booking.vre-vietnam.com', cookie: `vrena-cookie-consent=${consent}; __oppref=opaque%2Fvalue; __obref=browser-ref`, 'user-agent': 'QA', authorization: 'Bearer user-jwt', 'x-vercel-forwarded-for': '203.0.113.1', ...extras })
+  const headers = new Headers({ origin: 'https://booking.vre-vietnam.com', cookie: `vrena-cookie-consent=${consent}; vrena-openai-ads-matching=1; __oppref=opaque%2Fvalue; __obref=browser-ref`, 'user-agent': 'QA', authorization: 'Bearer user-jwt', 'x-vercel-forwarded-for': '203.0.113.1', ...extras })
   return { headers, nextUrl: new URL('https://booking.vre-vietnam.com/api/bookings/tickets'), text: async () => JSON.stringify({ name, args: { p_player_count: 2, p_guest_phone: '+84901234567', p_guest_email: 'customer@example.com' }, sourceUrl: 'https://booking.vre-vietnam.com/tickets?phone=secret#private' }) }
 }
 for (const [rpc, venue] of [['create_guest_ticket_booking','ha_do_centrosa'], ['create_ticket_booking','ha_do_centrosa'], ['create_cafe_ticket_booking_request','thao_dien']]) {
@@ -100,6 +100,14 @@ calls.length = 0
 await POST(request('create_cafe_ticket_booking_request', 'all', { authorization: '' }))
 await tasks[0]()
 assert.equal(JSON.parse(calls[1][1].body).events[0].user.emails_sha256[0], createHash('sha256').update('customer@example.com').digest('hex'))
+tasks.length = 0
+calls.length = 0
+await POST(request('create_ticket_booking', 'all', { cookie: 'vrena-cookie-consent=all' }))
+authLookups = 0
+await tasks[0]()
+assert.equal(authLookups, 0)
+assert.equal(JSON.parse(calls[1][1].body).events[0].user.emails_sha256, undefined)
+
 profile = { ...profile, birthday: '2011-01-01' }
 tasks.length = 0
 calls.length = 0

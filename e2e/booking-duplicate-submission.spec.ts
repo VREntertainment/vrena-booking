@@ -36,6 +36,10 @@ for (const venue of ['ha-do-centrosa', 'cafe-des-stagiaires'] as const) {
     })
     await page.route('**/rest/v1/rpc/booking_arena_occupancy', route => route.fulfill({ json: [] }))
     await page.goto('/tickets')
+    const privacy = page.getByRole('dialog', { name: 'Help us improve VRena' })
+    await expect(privacy).toContainText('hashed email, phone number and account ID with OpenAI')
+    await privacy.getByRole('button', { name: 'Allow all' }).click()
+    await expect(privacy).not.toBeVisible()
     if (venue === 'cafe-des-stagiaires') {
       await chooseCafeVenue(page)
       await page.locator('.ticket-voucher-details summary').filter({ hasText: /^Voucher \/ discount code$/ }).click()
@@ -88,6 +92,7 @@ for (const venue of ['ha-do-centrosa', 'cafe-des-stagiaires'] as const) {
     await expect(page.locator('.ticket-confirmation')).not.toContainText('Pending')
     expect(rateChecks).toBe(2)
     expect(bookingRequests).toBe(1)
+    await expect.poll(async () => (await conversions()).length).toBe(1)
     const events = await conversions()
     expect(events).toHaveLength(1)
     expect(events[0][3]).toEqual({ event_id: `booking:${venue === 'cafe-des-stagiaires' ? 'thao_dien' : 'ha_do_centrosa'}:00000000-0000-4000-8000-000000000993` })

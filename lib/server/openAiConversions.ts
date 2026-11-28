@@ -1,6 +1,6 @@
 import 'server-only'
 import { createHash } from 'node:crypto'
-import { OPENAI_ADS_PIXEL_ID, normalizeBookingMatchContact, openAiBookingEventId, type BookingMatchContact, type BookingVenue } from '../openAiAdsEvent'
+import { OPENAI_ADS_PIXEL_ID, hasOpenAiAdsMatchingConsent, normalizeBookingMatchContact, openAiBookingEventId, type BookingMatchContact, type BookingVenue } from '../openAiAdsEvent'
 import { trustedClientIp, UNKNOWN_CLIENT_IP } from '../security/requestIp'
 
 function hashIdentifier(value: string) {
@@ -37,7 +37,9 @@ export async function sendOpenAiBooking(input: {
     const obref = cookie('__obref')
     const ip = trustedClientIp(input.headers)
     const userAgent = input.headers.get('user-agent')
-    const customer = await input.getCustomer?.().catch(() => undefined)
+    const customer = hasOpenAiAdsMatchingConsent(input.headers.get('cookie') ?? '')
+      ? await input.getCustomer?.().catch(() => undefined)
+      : undefined
     const { email, phone, id: customerId } = customer ? normalizeBookingMatchContact(customer) : {}
     const event = {
       id: openAiBookingEventId(input.bookingId, input.venue),

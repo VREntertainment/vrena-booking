@@ -1,6 +1,6 @@
 import { measureOpenAiBooking, measureOpenAiCheckout } from './openAiAds'
 
-import type { BookingMatchContact } from './openAiAdsEvent'
+import { OPENAI_ADS_MATCHING_CONSENT, type BookingMatchContact } from './openAiAdsEvent'
 
 export const GOOGLE_ANALYTICS_ID = 'G-1K2MBG959X'
 export const CONSENT_COOKIE_NAME = 'vrena-cookie-consent'
@@ -44,6 +44,7 @@ export function readConsentChoice(): ConsentChoice | null {
 export function writeConsentChoice(choice: ConsentChoice) {
   document.cookie = `${CONSENT_COOKIE_NAME}=; Path=/; Max-Age=0; SameSite=Lax; Secure`
   document.cookie = `${CONSENT_COOKIE_NAME}=${choice}; Path=/; Max-Age=${CONSENT_COOKIE_MAX_AGE}; SameSite=Lax; Secure${sharedConsentCookieDomain()}`
+  document.cookie = `${OPENAI_ADS_MATCHING_CONSENT}=${choice === 'all' ? '1' : ''}; Path=/; Max-Age=${choice === 'all' ? CONSENT_COOKIE_MAX_AGE : 0}; SameSite=Lax; Secure`
   window.dispatchEvent(new Event(CONSENT_CHANGE_EVENT))
 }
 

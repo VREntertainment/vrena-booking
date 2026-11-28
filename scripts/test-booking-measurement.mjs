@@ -8,7 +8,7 @@ function browser(consent = 'all', path = '/tickets') {
   const calls = []; const scripts = []; const values = new Map()
   const context = vm.createContext({ console, URL, Map, Date, Set, TextEncoder, crypto: webcrypto,
     sessionStorage: { getItem: k => values.get(k) ?? null, setItem: (k,v) => values.set(k,v), removeItem: k => values.delete(k) },
-    document: { cookie: `vrena-cookie-consent=${consent}`, createElement: () => ({}), head: { appendChild: s => scripts.push(s) } },
+    document: { cookie: `vrena-cookie-consent=${consent}; vrena-openai-ads-matching=1`, createElement: () => ({}), head: { appendChild: s => scripts.push(s) } },
     window: { location: { pathname: path, hostname: 'booking.vre-vietnam.com', origin: 'https://booking.vre-vietnam.com' }, gtag: (...args) => calls.push(args) },
   })
   const modules = new Map()
@@ -99,5 +99,9 @@ console.log('PASS: checkout consent, venue content, no payment claims or prematu
   b.context.document.cookie = 'vrena-cookie-consent=analytics'
   await pending
   assert.equal(queue.filter(call => call[1] === 'checkout_started').length, 1)
+  b.context.document.cookie = 'vrena-cookie-consent=all'
+  await pixel.measureOpenAiCheckout('thao_dien', 'individual', contact)
+  assert.equal(queue.filter(call => call[1] === 'checkout_started').length, 2)
+  assert.equal(queue.filter(call => call[0] === 'init' && call[1].user?.email_sha256).length, 2)
 }
 console.log('PASS: ticket views, scoped browser matching, hashing, concurrent deduplication, and consent revocation')

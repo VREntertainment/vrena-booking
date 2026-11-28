@@ -1,5 +1,5 @@
 // Browser-only, consent-gated OpenAI Ads measurement.
-import { OPENAI_ADS_PIXEL_ID, normalizeBookingMatchContact, openAiBookingEventId, type BookingMatchContact, type BookingVenue } from './openAiAdsEvent'
+import { OPENAI_ADS_PIXEL_ID, hasOpenAiAdsMatchingConsent, normalizeBookingMatchContact, openAiBookingEventId, type BookingMatchContact, type BookingVenue } from './openAiAdsEvent'
 export { OPENAI_ADS_PIXEL_ID } from './openAiAdsEvent'
 type Pixel = ((...args: unknown[]) => void) & { q?: unknown[][] }
 declare global {
@@ -86,14 +86,16 @@ async function measureTicketEvent(
   try {
     if (!allowed()) return
     const page = window.location.origin + window.location.pathname
-    const user = contact ? await hashBookingContact(contact).catch(() => ({})) : {}
+    const user = contact && hasOpenAiAdsMatchingConsent(document.cookie)
+      ? await hashBookingContact(contact).catch(() => ({}))
+      : {}
     if (!allowed() || page !== window.location.origin + window.location.pathname) return
     syncOpenAiMeasurement(true)
     const pixel = window.oaiq
     if (!pixel) return
     const key = eventId ? 'vrena:openai:booking:' + eventId : undefined
     if (key && sessionStorage.getItem(key)) return
-    const matched = Object.keys(user).length > 0
+    const matched = Object.keys(user).length > 0 && hasOpenAiAdsMatchingConsent(document.cookie)
     try {
       if (matched) pixel('init', { user })
       if (eventId) pixel('measure', event, data, { event_id: eventId })
