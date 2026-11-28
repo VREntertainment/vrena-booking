@@ -480,6 +480,8 @@ export default function TicketBookingView({
             </div>
           </div>
 
+          <div id="vrena-ticket-privacy-choices-slot" />
+
           {isLoggedIn && accountContactNeeds && guestTicketContactOpen && <BookingPhoneDialog
             summary={reservationSummary} language={language} text={text} phone={guestTicketContact.phone}
             needsPhone={accountContactNeeds.phone} needsEmail={accountContactNeeds.email} email={guestTicketContact.email || ''}

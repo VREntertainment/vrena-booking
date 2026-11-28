@@ -82,7 +82,8 @@
 }
 
 .footerSettingsButton,
-.mobileFooterSettingsButton {
+.mobileFooterSettingsButton,
+.ticketSettingsButton {
   padding: 0;
   border: 0;
   background: transparent;
@@ -92,6 +93,11 @@
   cursor: pointer;
 }
 
+.ticketSettingsButton {
+  min-height: 44px;
+}
+
+.ticketSettingsButton:hover,
 .footerSettingsButton:hover,
 .mobileFooterSettingsButton:hover {
   text-decoration: underline;
@@ -112,6 +118,7 @@
 .copy a:focus-visible,
 .footerSettingsButton:focus-visible,
 .mobileFooterSettingsButton:focus-visible,
+.ticketSettingsButton:focus-visible,
 .fallbackSettingsButton:focus-visible {
   outline: 3px solid var(--vrena-blue-400);
   outline-offset: 3px;
