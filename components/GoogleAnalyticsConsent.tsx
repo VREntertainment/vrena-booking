@@ -19,6 +19,7 @@ import type { LanguageCode } from '../lib/i18n/languages'
 import styles from './google-analytics-consent.module.css'
 
 const INTERNAL_PATH = /^\/(staff|hr|admin)(\/|$)/
+const TICKET_SETTINGS_SLOT_ID = 'vrena-ticket-privacy-choices-slot'
 const DESKTOP_FOOTER_SETTINGS_SLOT_ID = 'vrena-booking-privacy-choices-slot'
 const MOBILE_FOOTER_SETTINGS_SLOT_ID = 'vrena-booking-mobile-privacy-choices-slot'
 
@@ -141,18 +142,25 @@ function readServerLanguage(): LanguageCode {
 }
 
 function subscribeToFooterTarget(listener: () => void) {
+  let currentTicketTarget = readTicketTarget()
   let currentDesktopTarget = readDesktopFooterTarget()
   let currentMobileTarget = readMobileFooterTarget()
   const observer = new MutationObserver(() => {
+    const nextTicketTarget = readTicketTarget()
     const nextDesktopTarget = readDesktopFooterTarget()
     const nextMobileTarget = readMobileFooterTarget()
-    if (nextDesktopTarget === currentDesktopTarget && nextMobileTarget === currentMobileTarget) return
+    if (nextTicketTarget === currentTicketTarget && nextDesktopTarget === currentDesktopTarget && nextMobileTarget === currentMobileTarget) return
+    currentTicketTarget = nextTicketTarget
     currentDesktopTarget = nextDesktopTarget
     currentMobileTarget = nextMobileTarget
     listener()
   })
   observer.observe(document.body, { childList: true, subtree: true })
   return () => observer.disconnect()
+}
+
+function readTicketTarget() {
+  return document.getElementById(TICKET_SETTINGS_SLOT_ID)
 }
 
 function readDesktopFooterTarget() {
@@ -217,6 +225,7 @@ export default function GoogleAnalyticsConsent() {
   const isPublicPage = !INTERNAL_PATH.test(pathname)
   const consentChoice = useSyncExternalStore(subscribeToConsent, readConsentChoice, readServerConsent)
   const language = useSyncExternalStore(subscribeToLanguage, getInitialLanguage, readServerLanguage)
+  const ticketTarget = useSyncExternalStore(subscribeToFooterTarget, readTicketTarget, readServerFooterTarget)
   const desktopFooterTarget = useSyncExternalStore(subscribeToFooterTarget, readDesktopFooterTarget, readServerFooterTarget)
   const mobileFooterTarget = useSyncExternalStore(subscribeToFooterTarget, readMobileFooterTarget, readServerFooterTarget)
   const previousAnalyticsConsent = useRef<boolean | null>(null)
@@ -295,9 +304,10 @@ export default function GoogleAnalyticsConsent() {
         </section>
       ) : null}
 
-      {desktopFooterTarget ? createPortal(settingsButton(styles.footerSettingsButton), desktopFooterTarget) : null}
-      {mobileFooterTarget ? createPortal(settingsButton(styles.mobileFooterSettingsButton), mobileFooterTarget) : null}
-      {showSettings && !desktopFooterTarget && !mobileFooterTarget ? (
+      {ticketTarget ? createPortal(settingsButton(styles.ticketSettingsButton), ticketTarget) : null}
+      {!ticketTarget && desktopFooterTarget ? createPortal(settingsButton(styles.footerSettingsButton), desktopFooterTarget) : null}
+      {!ticketTarget && mobileFooterTarget ? createPortal(settingsButton(styles.mobileFooterSettingsButton), mobileFooterTarget) : null}
+      {showSettings && !ticketTarget && !desktopFooterTarget && !mobileFooterTarget ? (
         <button className={styles.fallbackSettingsButton} onClick={() => setIsSettingsOpen(true)} type="button">{copy.settings}</button>
       ) : null}
     </>
