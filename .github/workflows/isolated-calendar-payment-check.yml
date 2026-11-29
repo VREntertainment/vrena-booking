@@ -2,6 +2,8 @@ name: Verify calendar payment in isolated browsers
 on:
   push:
     branches: [check/calendar-payment-browser]
+  pull_request:
+    branches: [fix/calendar-record-order-payment]
 permissions:
   contents: read
 jobs:
