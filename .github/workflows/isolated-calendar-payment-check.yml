@@ -6,6 +6,10 @@ permissions:
   contents: read
 jobs:
   verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        device: [windows-chrome, macos-safari, ios-safari, samsung-a26, samsung-a26-landscape, galaxy-fold-cover, galaxy-fold-open]
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     env:
@@ -34,6 +38,6 @@ jobs:
       - name: Verify calendar payment for both venues
         run: |
           sed -i "/console.log(cli(.*'test', 'db'/d" scripts/test-local-services.mjs
-          npm run test:services -- e2e/responsive-device-contract.spec.ts --grep 'responsive calendar, details and staff form' --workers=2 --project=windows-chrome --project=macos-safari --project=ios-safari --project=samsung-a26 --project=samsung-a26-landscape --project=galaxy-fold-cover --project=galaxy-fold-open
+          npm run test:services -- e2e/responsive-device-contract.spec.ts --grep 'responsive calendar, details and staff form' --workers=1 --project=${{ matrix.device }}
       - if: always()
         run: supabase stop --workdir e2e
