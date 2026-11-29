@@ -116,7 +116,7 @@ for (const venue of ['ha-do-centrosa', 'cafe-des-stagiaires']) {
       await dialog.getByRole('button', { name: 'Close', exact: true }).last().click()
       const order = await admin.from('staff_orders').insert({
         order_number: `CAL-${id}`, session_id: id, booking_date: date, booking_time: fixture.start_time,
-        players_count: 4, venue_key: venue, arena_id: venue === 'ha-do-centrosa' ? 'arena-1' : 'cafe:arena-1',
+        players_count: 4, arena_id: venue === 'ha-do-centrosa' ? 'arena-1' : 'cafe:arena-1',
         subtotal: 100000, total: 100000,
       }).select('id').single()
       if (order.error) throw order.error
