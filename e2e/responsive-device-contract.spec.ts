@@ -41,6 +41,7 @@ for (const venue of ['ha-do-centrosa', 'cafe-des-stagiaires']) {
     if (employee.error) throw employee.error
     const creatorText = venue === 'ha-do-centrosa' ? employee.data?.legal_name || owner.data.full_name : 'Not recorded'
     const cleanupIds = [id]
+    let paymentOrderId: string | undefined
     if (venue === 'ha-do-centrosa') {
       const parallelId = crypto.randomUUID()
       const parallel = await admin.from('sessions').insert({ ...fixture, id: parallelId, name: 'Parallel readability reservation' })
@@ -113,11 +114,35 @@ for (const venue of ['ha-do-centrosa', 'cafe-des-stagiaires']) {
       }
       await dialog.getByRole('checkbox', { name: 'Confirmed with client', exact: true }).check()
       await dialog.getByRole('button', { name: 'Close', exact: true }).last().click()
+      const order = await admin.from('staff_orders').insert({
+        order_number: `CAL-${id}`, session_id: id, booking_date: date, booking_time: fixture.start_time,
+        players_count: 4, venue_key: venue, arena_id: venue === 'ha-do-centrosa' ? 'arena-1' : 'cafe:arena-1',
+        subtotal: 100000, total: 100000,
+      }).select('id').single()
+      if (order.error) throw order.error
+      paymentOrderId = order.data.id
       // Unsaved dialog edits must not silently persist.
       await page.locator('.calendar-session-block').filter({ hasText: name }).click()
       await expect(page.locator('.calendar-booking-creator strong')).toHaveText(creatorText)
       await expect(page.locator('.calendar-booking-creator time')).toHaveAttribute('datetime', /T/)
-      await expect(dialog.getByRole('checkbox', { name: 'Confirmed with client', exact: true })).not.toBeChecked()
+      const confirmed = dialog.getByRole('checkbox', { name: 'Confirmed with client', exact: true })
+      await expect(confirmed).not.toBeChecked()
+      await confirmed.check()
+      await dialog.getByRole('button', { name: 'Record payment', exact: true }).click()
+      const payment = dialog.getByRole('form', { name: 'Record order payment', exact: true })
+      const method = payment.getByRole('combobox', { name: 'Order payment method', exact: true })
+      await method.selectOption('bank_transfer')
+      await payment.getByRole('textbox', { name: 'Payment amount (VND)', exact: true }).fill('40000')
+      const savePayment = payment.getByRole('button', { name: 'Save order payment', exact: true })
+      expect((await savePayment.boundingBox())!.height).toBeGreaterThanOrEqual(44)
+      expect(await dialog.evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBe(true)
+      await savePayment.click()
+      await expect(dialog.getByText('Payment recorded.', { exact: true })).toBeVisible()
+      await expect(confirmed).toBeChecked()
+      await expect(dialog.getByText(/Remaining to pay: 60\.000/)).toBeVisible()
+      const receipts = await admin.from('staff_order_payments').select('amount,payment_method').eq('order_id', paymentOrderId)
+      expect(receipts.error).toBeNull()
+      expect(receipts.data).toEqual([{ amount: 40000, payment_method: 'bank_transfer' }])
       await dialog.getByRole('button', { name: 'Close', exact: true }).last().click()
       await card.click()
       await dialog.getByRole('checkbox', { name: 'Confirmed with client', exact: true }).check()
@@ -175,6 +200,10 @@ for (const venue of ['ha-do-centrosa', 'cafe-des-stagiaires']) {
       }
       await page.screenshot({ path: `/tmp/vrena-e2e-results/responsive-${venue}-${info.project.name}.png` })
     } finally {
+      if (paymentOrderId) {
+        await admin.from('staff_order_payments').delete().eq('order_id', paymentOrderId)
+        await admin.from('staff_orders').delete().eq('id', paymentOrderId)
+      }
       await admin.from('audit_logs').delete().in('entity_id', cleanupIds)
       const removed = await admin.from('sessions').delete().in('id', cleanupIds)
       if (removed.error) throw removed.error
