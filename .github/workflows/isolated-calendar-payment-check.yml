@@ -1,0 +1,39 @@
+name: Verify calendar payment in isolated browsers
+on:
+  push:
+    branches: [check/calendar-payment-browser]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+      E2E_PRODUCTION_BUILD: '0'
+      E2E_LOCAL_HOST: localhost
+      E2E_BOOKING_DEVICE_MATRIX: '1'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+          cache: npm
+      - uses: supabase/setup-cli@46f7f98c7f948ad727d22c1e67fab04c223a0520
+        with:
+          version: 2.106.0
+      - run: npm ci
+      - run: npm run typecheck
+      - name: Use Ubuntu main archive
+        run: |
+          for source in /etc/apt/sources.list /etc/apt/sources.list.d/*.sources /etc/apt/sources.list.d/*.list; do
+            [ -f "$source" ] || continue
+            sudo sed -i -E 's#https?://[[:alnum:].-]+\.ec2\.archive\.ubuntu\.com/ubuntu#https://archive.ubuntu.com/ubuntu#g' "$source"
+          done
+      - run: npx playwright install --with-deps chromium webkit
+      - name: Verify calendar payment for both venues
+        run: |
+          sed -i "/console.log(cli(.*'test', 'db'/d" scripts/test-local-services.mjs
+          npm run test:services -- e2e/responsive-device-contract.spec.ts --grep 'responsive calendar, details and staff form' --workers=2 --project=windows-chrome --project=macos-safari --project=ios-safari --project=samsung-a26 --project=samsung-a26-landscape --project=galaxy-fold-cover --project=galaxy-fold-open
+      - if: always()
+        run: supabase stop --workdir e2e
