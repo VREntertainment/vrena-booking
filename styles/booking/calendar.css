@@ -27,6 +27,20 @@
 
 .app .calendar-edit-fields .calendar-outside-hours { display: flex; align-items: center; gap: 10px; }
 .app .calendar-edit-fields .calendar-outside-hours input { width: 18px; height: 18px; min-height: 18px; flex: 0 0 18px; accent-color: var(--vrena-orange-500); }
+.app .calendar-payment-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.app .calendar-payment-panel .staff-order-payment-editor fieldset { min-width: 0; margin: 0; }
+.app .calendar-payment-panel :is(.staff-list-head, .staff-row-actions) { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.app .calendar-payment-panel .staff-payment-split-list { display: grid; gap: 12px; margin-top: 12px; }
+.app .calendar-payment-panel .staff-payment-split-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; align-items: end; gap: 8px; }
+.app .calendar-payment-panel label { display: grid; min-width: 0; gap: 6px; }
+.app .calendar-payment-panel :is(input, select) { width: 100%; min-width: 0; font-size: 16px; }
+.app .calendar-booking-dialog :is(.calendar-payment-actions button, .calendar-payment-panel button, .calendar-payment-panel input, .calendar-payment-panel select) { min-height: 44px; }
+.app .calendar-payment-panel .staff-payment-remove { grid-column: auto; min-width: 44px; padding: 8px; }
+@media (max-width: 600px) {
+  .app .calendar-payment-panel .staff-payment-split-row { grid-template-columns: minmax(0, 1fr) auto; }
+  .app .calendar-payment-panel .staff-payment-split-row > label:first-child { grid-column: 1 / -1; }
+  .app .calendar-payment-panel .staff-payment-split-row > label:nth-child(2) { grid-column: 1; }
+}
 .app .calendar-order-price { border-top: 1px solid var(--player-border, var(--vrena-neutral-200)); padding-top: 12px; }
 .app .calendar-order-price p { margin: 0 0 8px; }
 .app .calendar-order-price .field-help { margin-top: 8px; }
