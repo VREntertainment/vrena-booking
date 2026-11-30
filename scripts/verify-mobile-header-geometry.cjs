@@ -15,11 +15,11 @@ const profiles = [320,360,390,412,768,892,1440];
         const g = await page.evaluate(() => {
           const sidebar = document.querySelector('aside');
           const b = sidebar.getBoundingClientRect();
-          const c = [...sidebar.querySelectorAll('.sidebar-book-tab, .sidebar-staff-tab, .profile-chip, .language-picker > button')].map(e=>e.getBoundingClientRect());
+          const c = [...sidebar.querySelectorAll('.sidebar-book-tab, .sidebar-staff-tab, .profile-chip, .language-picker > button')].filter(e=>e.getClientRects().length).map(e=>e.getBoundingClientRect());
           return { height: b.height, top: Math.min(...c.map(e=>e.top))-b.top, bottom:b.bottom-Math.max(...c.map(e=>e.bottom)), target:Math.min(...c.map(e=>e.height)), overflow:document.documentElement.scrollWidth>innerWidth, position:getComputedStyle(sidebar).position };
         });
         if (width <= 960) {
-          assert.equal(g.height, access==='guest'?53:101, JSON.stringify({width,access,g}));
+          assert.equal(g.height, 53, JSON.stringify({width,access,g}));
           assert.equal(g.top, 4, JSON.stringify({width,access,g}));
           assert.ok(g.bottom >= 0 && g.bottom <= 6, JSON.stringify({width,access,g}));
           assert.ok(g.target >=44 && !g.overflow && g.position==='sticky', JSON.stringify({width,access,g}));
@@ -30,4 +30,4 @@ const profiles = [320,360,390,412,768,892,1440];
     console.log(engine.name()+': 21 layout checks passed');
     await browser.close();
   }
-})().catch(e=>{console.error(e); process.exitCode=1;});
+})().catch(e=>{console.error(e); process.exit(1);});

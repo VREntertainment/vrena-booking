@@ -22,4 +22,4 @@ jobs:
             sudo sed -i -E 's#https?://[[:alnum:].-]+\.ec2\.archive\.ubuntu\.com/ubuntu#https://archive.ubuntu.com/ubuntu#g' "$source"
           done
       - run: npx playwright install --with-deps chromium webkit
-      - run: node scripts/verify-mobile-header-geometry.cjs
+      - run: timeout 60s node scripts/verify-mobile-header-geometry.cjs
