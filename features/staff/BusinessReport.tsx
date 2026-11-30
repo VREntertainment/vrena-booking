@@ -6,6 +6,7 @@ import { ReportToolbarMenu } from './ReportToolbarMenu'
 import { brandedGameName } from '../../lib/anvio'
 import { orderedRange, previousPeriodRange, reportPresetRange } from '../../lib/staff/dates'
 import { decisionFinancial, decisionPeriod, reportDayCount, reportVenue, reportVenueKeys, type ReportVenue, type ReportVenueFilter } from '../../lib/staff/decisionReport'
+import { reportOccupancy } from '../../lib/staff/reportOccupancy'
 import type { StaffConsoleCopy } from '../../lib/staff/copy'
 import type { ReportSlide } from './reportPowerPoint'
 import { supabase } from '../../lib/supabase/client'
@@ -35,6 +36,8 @@ const labels = {
     venue: 'Venue', all: 'All accessible venues', other: 'Unassigned venue',
     sales: 'Booked sales', revenue: 'Revenue', net: 'Net sales', gross: 'Gross sales', grossUnavailable: 'Gross sales are unavailable for part of this period.', bookings: 'Bookings', players: 'Booked players', paid: 'Paid players',
     perDay: 'Players per day', perSession: 'Players per session',
+    occupancy: 'Occupancy Rate', occupiedSessions: 'Sessions', occupiedPlayerSlots: 'Player slots',
+    occupancyHelp: 'VR bookings during standard opening hours. Session occupancy measures time with a booking. Player-slot occupancy uses eight slots per venue at any time. Sim Racing is separate.',
     trend: 'Booking trend', trendDescription: 'Compare the same day or interval within each selected period.',
     day: 'Bookings by weekday', time: 'Bookings by start hour', heat: 'Peak booking slots',
     heatDescription: 'Bookings by weekday and local start hour. Cell values are bookings.',
@@ -51,6 +54,8 @@ const labels = {
     venue: 'Địa điểm', all: 'Tất cả địa điểm được phép', other: 'Chưa xác định địa điểm',
     sales: 'Doanh số đặt chỗ', revenue: 'Doanh thu', net: 'Doanh thu thuần', gross: 'Doanh thu gộp', grossUnavailable: 'Thiếu dữ liệu doanh thu gộp cho một phần của kỳ này.', bookings: 'Lượt đặt', players: 'Người chơi đã đặt', paid: 'Người chơi đã thanh toán',
     perDay: 'Người chơi mỗi ngày', perSession: 'Người chơi mỗi phiên',
+    occupancy: 'Tỷ lệ lấp đầy', occupiedSessions: 'Phiên chơi', occupiedPlayerSlots: 'Chỗ người chơi',
+    occupancyHelp: 'Tính lượt đặt VR trong giờ mở cửa tiêu chuẩn. Tỷ lệ phiên đo thời gian có lượt đặt. Mỗi địa điểm có tám chỗ chơi cùng lúc. Sim Racing được tính riêng.',
     trend: 'Xu hướng đặt chỗ', trendDescription: 'So sánh theo cùng vị trí ngày hoặc khoảng thời gian trong mỗi kỳ.',
     day: 'Lượt đặt theo ngày trong tuần', time: 'Lượt đặt theo giờ bắt đầu', heat: 'Khung giờ được đặt nhiều nhất',
     heatDescription: 'Lượt đặt theo ngày trong tuần và giờ bắt đầu tại Việt Nam.',
@@ -243,10 +248,20 @@ export default function BusinessReport({ start, end, compareStart, compareEnd, c
       : period.byVenue[item][metricKey === 'revenue' ? revenueKey : metricKey]
   const formatVenueValue = (value: number | null, metricKey: VenueMetric) =>
     value === null ? '—' : (metricKey === 'revenue' ? money : count)(value)
+  const scopedVenues = selected.filter(venue => loaded.locations.includes(venue))
+  const occupancy = loaded.current.sessions && reportOccupancy(from, to, scopedVenues, loaded.current.sessions, loaded.current.orders)
+  const previousFacts = compare ? loaded.previous : null
+  const previousOccupancy = previousFacts?.sessions && reportOccupancy(compareFrom, compareTo, scopedVenues, previousFacts.sessions, previousFacts.orders)
+  const percent = new Intl.NumberFormat(language === 'vi' ? 'vi-VN' : 'en-GB', { style: 'percent', maximumFractionDigits: 1 })
+  const occupancyRates = [
+    { label: t.occupiedSessions, value: occupancy?.sessions, previous: previousOccupancy?.sessions },
+    { label: t.occupiedPlayerSlots, value: occupancy?.playerSlots, previous: previousOccupancy?.playerSlots },
+  ]
+  const displayPercent = (value: number | null | undefined) => value == null ? '—' : percent.format(value)
   const summary = [
     { label: revenueLabel, value: current[revenueKey], previous: previous?.[revenueKey], format: money },
     { label: t.bookings, value: current.bookings, previous: previous?.bookings, format: count },
-    { label: t.players, value: current.players, previous: previous?.players, format: count },
+    { label: t.occupancy, rates: occupancyRates },
     { label: t.paid, value: current.paidPlayers, previous: previous?.paidPlayers, format: count },
     { label: t.perDay, value: current.playersPerDay, previous: previous?.playersPerDay, format: (value: number) => reportNumber(language, value, 1) },
     { label: t.perSession, value: current.playersPerSession, previous: previous?.playersPerSession, format: (value: number) => reportNumber(language, value, 1) },
@@ -302,7 +317,11 @@ export default function BusinessReport({ start, end, compareStart, compareEnd, c
     const titles = { summary: language === 'vi' ? 'Tổng quan' : 'Overview', games: language === 'vi' ? 'Phiên chơi' : 'Sessions' }
     const slides: ReportSlide[] = [
       { kind: 'summary', title: titles.summary, period: comparedDates, previousLabel: t.previous,
-        rows: summary.map(item => ({ label: item.label, value: item.value == null ? '—' : item.format(item.value), previous: item.previous == null ? undefined : item.format(item.previous) })) },
+        rows: summary.map(item => item.rates ? {
+          label: `${item.label} (${t.occupiedSessions} / ${t.occupiedPlayerSlots})`,
+          value: item.rates.map(rate => displayPercent(rate.value)).join(' / '),
+          previous: previous ? item.rates.map(rate => displayPercent(rate.previous)).join(' / ') : undefined,
+        } : { label: item.label, value: item.value == null ? '—' : item.format(item.value), previous: item.previous == null ? undefined : item.format(item.previous) }) },
       { kind: 'trend', title: t.trend, period: comparedDates, unit: moneyMetric ? `${metrics[metric]} (${vnd})` : metrics[metric], labels: axis, series: trendSeries, format: moneyMetric ? shortMoney : count },
       ...(venueBars.length > 1 ? [{
         kind: 'venue' as const, title: t.venueComparison, period: currentDates, unit: venueAxis,
@@ -321,7 +340,13 @@ export default function BusinessReport({ start, end, compareStart, compareEnd, c
     await downloadReportPowerPoint({ from, to, dates: currentDates, venue: selectedVenueLabel, slides })
   }
   return <>{toolbar(controls, exportPowerPoint)}<div className={styles.dashboard}>
-    <dl className={styles.metrics}>{summary.map((item) => <div key={item.label}>
+    <dl className={styles.metrics}>{summary.map((item) => item.rates ? <div key={item.label} title={t.occupancyHelp}>
+      <dt>{item.label}</dt>
+      <dd className={styles.occupancyValues}>{item.rates.map(rate => <span key={rate.label}>
+        <small>{rate.label}</small><strong>{displayPercent(rate.value)}</strong>
+        {previous && <small>{t.previous} · {displayPercent(rate.previous)}</small>}
+      </span>)}</dd>
+    </div> : <div key={item.label}>
       <dt>{item.label}</dt><dd>{item.value == null ? '—' : item.format(item.value)}</dd>
       {previous && <small>{t.previous} · {item.previous == null ? '—' : item.format(item.previous)}</small>}
     </div>)}</dl>

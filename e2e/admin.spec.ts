@@ -102,6 +102,10 @@ test.describe('admin flows', () => {
     }
     await dateMenu.press('Escape')
     await expect(report.getByRole('heading', { name: 'Peak booking slots' })).toBeVisible()
+    const occupancy = report.locator('dl > div').filter({ has: page.getByText('Occupancy Rate', { exact: true }) })
+    await expect(occupancy.getByText('Sessions', { exact: true })).toBeVisible()
+    await expect(occupancy.getByText('Player slots', { exact: true })).toBeVisible()
+    await expect(occupancy.locator('strong')).toHaveText([/\d%/, /\d%/])
     await expect(report.getByRole('heading', { name: 'Most-played games' })).toBeVisible()
     const orders = report.getByRole('table', { name: 'Orders', exact: true })
     await expect(orders.getByRole('columnheader', { name: 'Balance due', exact: true })).toBeAttached()
@@ -119,6 +123,7 @@ test.describe('admin flows', () => {
     await page.setViewportSize({ width: 390, height: 844 })
     await page.emulateMedia({ colorScheme: 'dark' })
     await expect(report.getByRole('heading', { name: 'Venue comparison' })).toBeVisible()
+    await expect(occupancy.getByText('Player slots', { exact: true })).toBeVisible()
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true)
     if (desktop) await page.setViewportSize(desktop)
     await page.emulateMedia({ colorScheme: null })
