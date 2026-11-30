@@ -102,7 +102,7 @@ test.describe('admin flows', () => {
     }
     await dateMenu.press('Escape')
     await expect(report.getByRole('heading', { name: 'Peak booking slots' })).toBeVisible()
-    const occupancy = report.locator('dl > div').filter({ has: report.getByText('Occupancy Rate', { exact: true }) })
+    const occupancy = report.locator('dl > div').filter({ has: page.getByText('Occupancy Rate', { exact: true }) })
     await expect(occupancy.getByText('Sessions', { exact: true })).toBeVisible()
     await expect(occupancy.getByText('Player slots', { exact: true })).toBeVisible()
     await expect(occupancy.locator('strong')).toHaveText([/\d%/, /\d%/])

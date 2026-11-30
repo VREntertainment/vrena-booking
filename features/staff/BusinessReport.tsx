@@ -317,9 +317,11 @@ export default function BusinessReport({ start, end, compareStart, compareEnd, c
     const titles = { summary: language === 'vi' ? 'Tổng quan' : 'Overview', games: language === 'vi' ? 'Phiên chơi' : 'Sessions' }
     const slides: ReportSlide[] = [
       { kind: 'summary', title: titles.summary, period: comparedDates, previousLabel: t.previous,
-        rows: summary.flatMap(item => item.rates ? item.rates.map(rate => ({
-          label: `${item.label} · ${rate.label}`, value: displayPercent(rate.value), previous: rate.previous == null ? undefined : displayPercent(rate.previous),
-        })) : [{ label: item.label, value: item.value == null ? '—' : item.format(item.value), previous: item.previous == null ? undefined : item.format(item.previous) }]) },
+        rows: summary.map(item => item.rates ? {
+          label: `${item.label} (${t.occupiedSessions} / ${t.occupiedPlayerSlots})`,
+          value: item.rates.map(rate => displayPercent(rate.value)).join(' / '),
+          previous: previous ? item.rates.map(rate => displayPercent(rate.previous)).join(' / ') : undefined,
+        } : { label: item.label, value: item.value == null ? '—' : item.format(item.value), previous: item.previous == null ? undefined : item.format(item.previous) }) },
       { kind: 'trend', title: t.trend, period: comparedDates, unit: moneyMetric ? `${metrics[metric]} (${vnd})` : metrics[metric], labels: axis, series: trendSeries, format: moneyMetric ? shortMoney : count },
       ...(venueBars.length > 1 ? [{
         kind: 'venue' as const, title: t.venueComparison, period: currentDates, unit: venueAxis,
