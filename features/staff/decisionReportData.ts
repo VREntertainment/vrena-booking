@@ -22,6 +22,15 @@ async function allPages<T>(load: (cursor: string | undefined) => PromiseLike<Pag
   }
 }
 
+export async function loadReportNetSales(range: Range, signal: AbortSignal) {
+  const { data, error } = await supabase.rpc('staff_business_net_sales', {
+    p_start_date: range.start, p_end_date: range.end,
+  }).abortSignal(signal)
+  const summary = data as unknown as { days: ReportNetSale[] } | null
+  if (error || !Array.isArray(summary?.days)) throw new Error(error?.message || 'Net sales are unavailable.')
+  return summary.days
+}
+
 export async function loadDecisionReport(range: Range, signal: AbortSignal, includePayments = false) {
   const orders = allPages<ReportOrderFact>((cursor) => {
     let query = supabase.from('staff_orders').select(
@@ -38,9 +47,7 @@ export async function loadDecisionReport(range: Range, signal: AbortSignal, incl
     return query.abortSignal(signal).returns<ReportPlayedFact[]>()
   }, (row) => row.session_id).catch(() => null)
 
-  const netSales = supabase.rpc('staff_business_net_sales', {
-    p_start_date: range.start, p_end_date: range.end,
-  }).abortSignal(signal)
+  const netSales = loadReportNetSales(range, signal)
 
   const sessions = allPages<ReportOccupancySession>((cursor) => {
     let query = supabase.from('sessions').select(
@@ -52,8 +59,6 @@ export async function loadDecisionReport(range: Range, signal: AbortSignal, incl
   }, (session) => session.id).catch(() => null)
 
   const [orderRows, playedRows, sales, sessionRows] = await Promise.all([orders, played, netSales, sessions])
-  const summary = sales.data as unknown as { days: ReportNetSale[] } | null
-  if (sales.error || !Array.isArray(summary?.days)) throw new Error(sales.error?.message || 'Net sales are unavailable.')
   const receipts: ReportReceipt[] = []
   if (includePayments) {
     for (let index = 0; index < orderRows.length; index += 150) {
@@ -66,5 +71,5 @@ export async function loadDecisionReport(range: Range, signal: AbortSignal, incl
       }, (receipt) => receipt.id))
     }
   }
-  return { orders: orderRows, played: playedRows, netSales: summary.days, receipts, sessions: sessionRows }
+  return { orders: orderRows, played: playedRows, netSales: sales, receipts, sessions: sessionRows }
 }

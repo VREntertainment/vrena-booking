@@ -18,13 +18,34 @@ export function reportVenue(key: string | null | undefined, arena?: string | nul
   return arena && ['arena-1', 'arena-2', 'sim-racing-1', 'sim-racing-2'].includes(arena) ? 'ha-do-centrosa' : 'other'
 }
 
+function venueMatches(venue: ReportVenueFilter | ReadonlySet<ReportVenue>, key: ReportVenue) {
+  return typeof venue === 'string' ? venue === 'all' || venue === key : venue.has(key)
+}
+
+export function monthlyReportRevenue(through: string, rows: ReportNetSale[], venue: ReportVenueFilter | ReadonlySet<ReportVenue>) {
+  const year = through.slice(0, 4)
+  const months = Array.from({ length: Number(through.slice(5, 7)) }, (_, index) => ({
+    start: `${year}-${String(index + 1).padStart(2, '0')}-01`,
+    netSales: 0,
+    grossSales: 0 as number | null,
+  }))
+  for (const row of rows) {
+    if (row.sale_date < `${year}-01-01` || row.sale_date > through || !venueMatches(venue, reportVenue(row.venue_key))) continue
+    const month = months[Number(row.sale_date.slice(5, 7)) - 1]
+    if (!month) continue
+    month.netSales += Number(row.net_sales)
+    month.grossSales = month.grossSales == null || row.gross_sales == null ? null : month.grossSales + Number(row.gross_sales)
+  }
+  return months
+}
+
 const dayMs = 86400000
 const dayNumber = (date: string) => Date.parse(`${date}T00:00:00Z`) / dayMs
 const dateString = (days: number) => new Date(days * dayMs).toISOString().slice(0, 10)
 export const reportDayCount = (start: string, end: string) => Math.max(1, dayNumber(end) - dayNumber(start) + 1)
 
 export function decisionPeriod(start: string, end: string, orders: ReportOrderFact[], played: ReportPlayedFact[], venue: ReportVenueFilter | ReadonlySet<ReportVenue>, binDays: number, netSales: ReportNetSale[] = []) {
-  const includesVenue = (key: ReportVenue) => typeof venue === 'string' ? venue === 'all' || venue === key : venue.has(key)
+  const includesVenue = (key: ReportVenue) => venueMatches(venue, key)
   const days = reportDayCount(start, end)
   const first = dayNumber(start)
   const buckets = Array.from({ length: Math.ceil(days / binDays) }, (_, i) => ({

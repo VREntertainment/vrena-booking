@@ -107,8 +107,8 @@ export function ReportPanel({ title, period, description, children, wide, action
   </section>
 }
 
-export function ReportTrend({ label, labels, series, mode = 'line', valueLabel, tickLabel = valueLabel, language }: {
-  label: string; labels: string[]; series: Series[]; mode?: 'line' | 'columns'
+export function ReportTrend({ label, labels, series, mode = 'line', showAllLabels = false, valueLabel, tickLabel = valueLabel, language }: {
+  label: string; labels: string[]; series: Series[]; mode?: 'line' | 'columns'; showAllLabels?: boolean
   valueLabel: (value: number) => string; tickLabel?: (value: number) => string; language: 'en' | 'vi'
 }) {
   const [focus, setFocus] = useState<number | null>(null)
@@ -128,7 +128,9 @@ export function ReportTrend({ label, labels, series, mode = 'line', valueLabel, 
   const path = (points: ChartPoint[]) => points.map((point, index) => point == null ? ''
     : `${index === 0 || points[index - 1] == null ? 'M' : 'L'} ${x(index)} ${scale.y(point)}`).join(' ')
   const summary = series.map((line) => `${line.label}: ${line.values[active] == null ? '—' : valueLabel(line.values[active])}`).join(', ')
-  const axisLabels = [...new Set([0, Math.round(last * 0.25), Math.round(last * 0.5), Math.round(last * 0.75), last])]
+  const axisLabels = showAllLabels
+    ? labels.map((_, index) => index)
+    : [...new Set([0, Math.round(last * 0.25), Math.round(last * 0.5), Math.round(last * 0.75), last])]
 
   return <div className={styles.trend}>
     <div className={styles.legend}>
@@ -177,7 +179,7 @@ export function ReportTrend({ label, labels, series, mode = 'line', valueLabel, 
         })}
       </div>
       <div className={styles.axis} aria-hidden="true">
-        {axisLabels.map((index, position) => <span key={index} data-middle={position % 2 === 1 && index !== last || undefined}
+        {axisLabels.map((index, position) => <span key={index} data-middle={(position % 2 === 1 || showAllLabels && position === last - 1) && index !== 0 && index !== last || undefined}
           style={{ left: `${x(index)}%` }}>{labels[index]}</span>)}
       </div>
     </div>
