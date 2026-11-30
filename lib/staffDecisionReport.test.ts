@@ -107,6 +107,19 @@ test('Unpaid includes only eligible bookings through yesterday in the selected v
   assert.equal(totals.methodTotals.cash, 50_000)
 })
 
+test('loyalty points settle a balance and appear separately in the payment mix', () => {
+  const orders = [order('split', { total: 200_000, payment_status: 'paid' })]
+  const result = decisionFinancial(orders, [
+    { order_id: 'split', amount: 150_000, payment_method: 'cash' },
+    { order_id: 'split', amount: 50_000, payment_method: 'loyalty_points' },
+  ], 'ha-do-centrosa', '2026-11-29')
+
+  assert.equal(result.totalPaid, 200_000)
+  assert.equal(result.unpaidAmount, 0)
+  assert.equal(result.methodTotals.cash, 150_000)
+  assert.equal(result.methodTotals.loyalty_points, 50_000)
+})
+
 test('the free trial metric counts unique active sessions in the selected dates and venues', () => {
   const trial = { date: '2026-11-23', venue_key: 'ha-do-centrosa', booking_category: 'free_trial' }
   const orders = [

@@ -766,6 +766,7 @@ export const staffConsoleText = {
       card_manual: 'Credit/Debit Card',
       momo_manual: 'Momo',
       vnpay: 'VNPAY',
+      loyalty_points: 'Loyalty points',
     } satisfies Record<StaffPaymentMethod, string>,
     roles: {
       admin: 'Admin',
@@ -1593,6 +1594,7 @@ export const staffConsoleText = {
       card_manual: 'Thẻ tín dụng/ghi nợ',
       momo_manual: 'Momo',
       vnpay: 'VNPAY',
+      loyalty_points: 'Điểm thưởng',
     } satisfies Record<StaffPaymentMethod, string>,
     roles: {
       admin: 'Admin',

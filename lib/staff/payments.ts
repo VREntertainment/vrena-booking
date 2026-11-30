@@ -47,7 +47,7 @@ export function paymentMethodLabel(value: string, text: StaffConsoleCopy = staff
   if (value === 'voucher_conversion') return text === staffConsoleText.vi ? 'Chuyển thành voucher' : 'Converted to voucher'
   if (value === 'split') return text.split
   if (value === 'unpaid') return text.unpaid
-  if (value === 'cash' || value === 'bank_transfer' || value === 'card_manual' || value === 'momo_manual' || value === 'vnpay') return text.paymentMethods[value]
+  if (value === 'cash' || value === 'bank_transfer' || value === 'card_manual' || value === 'momo_manual' || value === 'vnpay' || value === 'loyalty_points') return text.paymentMethods[value]
   return value.replace(/_/g, ' ')
 }
 
