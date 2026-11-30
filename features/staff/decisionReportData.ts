@@ -2,6 +2,7 @@
 
 import { supabase } from '../../lib/supabase/client'
 import type { ReportNetSale, ReportOrderFact, ReportPlayedFact, ReportReceipt } from '../../lib/staff/decisionReport'
+import type { ReportOccupancySession } from '../../lib/staff/reportOccupancy'
 
 type Range = { start: string; end: string }
 const pageSize = 500
@@ -41,7 +42,16 @@ export async function loadDecisionReport(range: Range, signal: AbortSignal, incl
     p_start_date: range.start, p_end_date: range.end,
   }).abortSignal(signal)
 
-  const [orderRows, playedRows, sales] = await Promise.all([orders, played, netSales])
+  const sessions = allPages<ReportOccupancySession>((cursor) => {
+    let query = supabase.from('sessions').select(
+      'id,date,venue_key,start_time,duration_minutes,arena_count,confirmed_game_id,ticket_player_count,session_participants(deleted_at)'
+    ).gte('date', range.start).lte('date', range.end).is('deleted_at', null).in('status', ['open', 'completed'])
+      .in('venue_key', ['ha-do-centrosa', 'cafe-des-stagiaires']).order('id').limit(pageSize)
+    if (cursor) query = query.gt('id', cursor)
+    return query.abortSignal(signal).returns<ReportOccupancySession[]>()
+  }, (session) => session.id).catch(() => null)
+
+  const [orderRows, playedRows, sales, sessionRows] = await Promise.all([orders, played, netSales, sessions])
   const summary = sales.data as unknown as { days: ReportNetSale[] } | null
   if (sales.error || !Array.isArray(summary?.days)) throw new Error(sales.error?.message || 'Net sales are unavailable.')
   const receipts: ReportReceipt[] = []
@@ -56,5 +66,5 @@ export async function loadDecisionReport(range: Range, signal: AbortSignal, incl
       }, (receipt) => receipt.id))
     }
   }
-  return { orders: orderRows, played: playedRows, netSales: summary.days, receipts }
+  return { orders: orderRows, played: playedRows, netSales: summary.days, receipts, sessions: sessionRows }
 }
