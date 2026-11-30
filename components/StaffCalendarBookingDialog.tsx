@@ -16,6 +16,7 @@ import type { BookingForm, StaffGame, StaffOrder, StaffOrderPayment } from '../l
 import type { Session } from '../lib/bookingWidgetDomain'
 import { staffConsoleText } from '../lib/staff/copy'
 import { formatVnd } from '../lib/staff/formatting'
+import { paymentMethods } from '../lib/staff/options'
 import { hasRecordedOrderPayment, paymentMethodLabel } from '../lib/staff/payments'
 import StaffOrderPaymentForm, { type OrderPaymentEntry } from './StaffOrderPaymentForm'
 import StaffPaymentVouchers from './StaffPaymentVouchers'
@@ -72,6 +73,9 @@ export default function StaffCalendarBookingDialog({ sessionId, language, onClos
   const [paymentOrder, setPaymentOrder] = useState<StaffOrder | null>(null)
   const [paymentSavedOrderId, setPaymentSavedOrderId] = useState<string | null>(null)
   const paymentTrigger = useRef<HTMLButtonElement>(null)
+  const deleteConfirmation = useRef<HTMLDialogElement>(null)
+  const deleteTitleId = useId()
+  const [editingPayments, setEditingPayments] = useState(false)
   const paymentPanel = useRef<HTMLElement>(null)
   const closeButton = useRef<HTMLButtonElement>(null)
   const [paymentDeleteOrder, setPaymentDeleteOrder] = useState<StaffOrder | null>(null)
@@ -79,6 +83,10 @@ export default function StaffCalendarBookingDialog({ sessionId, language, onClos
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
   const [confirmDelete, setConfirmDelete] = useState(false)
+
+  useEffect(() => {
+    if (confirmDelete) deleteConfirmation.current?.showModal()
+  }, [confirmDelete])
 
   useEffect(() => {
     const previousFocus = document.activeElement
@@ -153,6 +161,11 @@ export default function StaffCalendarBookingDialog({ sessionId, language, onClos
     && paymentOrder.payment_status !== 'refunded'
     && (paymentOrder.payment_status !== 'partially_paid' || paymentReceipts.length > 0)
   const recordPaymentLabel = language === 'vi' ? 'Ghi nhận thanh toán' : 'Record payment'
+  const editPaymentLabel = language === 'vi' ? 'Sửa thanh toán' : 'Edit payments'
+  const canEditPayments = paymentOrder && !['draft', 'cancelled', 'refunded', 'no_show'].includes(paymentOrder.order_status)
+    && paymentOrder.payment_status !== 'refunded' && paymentOrder.invoice_status !== 'issued'
+    && paymentReceipts.length > 0 && paymentReceipts.length <= 10
+    && paymentReceipts.every(receipt => paymentMethods.some(method => method === receipt.payment_method))
 
   const availableGames = games.filter((game) => gameAvailableAtVenue(game.slug, draft?.venue || 'ha-do-centrosa'))
   const game = availableGames.find((item) => item.slug === draft?.game)
@@ -246,17 +259,20 @@ export default function StaffCalendarBookingDialog({ sessionId, language, onClos
     onPaymentChanged?.()
   }
 
-  async function finishPayment(order: StaffOrder, entries?: OrderPaymentEntry[]) {
+  async function finishPayment(order: StaffOrder, entries?: OrderPaymentEntry[], reason?: string) {
     if (busy.current) return false
     busy.current = true
     setSaving(true)
     setError('')
     try {
       if (entries) {
-        const { error } = await supabase.rpc('staff_record_order_payments', { p_order_id: order.id, p_payments: entries })
+        const { error } = reason
+          ? await supabase.rpc('staff_correct_order_payments', { p_order_id: order.id, p_expected_updated_at: order.updated_at, p_payments: entries, p_reason: reason })
+          : await supabase.rpc('staff_record_order_payments', { p_order_id: order.id, p_payments: entries })
         if (error) throw new Error(error.message)
       }
       await refreshOrder(order.id, order)
+      setEditingPayments(false)
       setPaymentOrder(null)
       if (entries) setPaymentSavedOrderId(order.id)
       return true
@@ -275,25 +291,34 @@ export default function StaffCalendarBookingDialog({ sessionId, language, onClos
   function submit(event: FormEvent<HTMLFormElement>) { event.preventDefault(); void mutate(false, event.currentTarget) }
 
   return <dialog ref={dialog} className="calendar-booking-dialog" aria-labelledby="calendar-edit-title" onCancel={(event) => { event.preventDefault(); if (!busy.current) onClose() }}>
-    <div className="calendar-dialog-heading"><h2 id="calendar-edit-title">{confirmDelete ? text.remove : text.title}</h2><button ref={closeButton} aria-label={text.close} className="calendar-dialog-close" disabled={saving} onClick={onClose} type="button"><X size={20} /></button></div>
+    <div className="calendar-dialog-close-float"><button ref={closeButton} aria-label={text.close} className="calendar-dialog-close" disabled={saving} onClick={onClose} type="button"><X size={20} /></button></div>
+    <div className="calendar-dialog-heading"><h2 id="calendar-edit-title">{text.title}</h2></div>
     {error && <p role="alert" className="notice">{error}</p>}
     {!draft && !error && <p>{text.loading}</p>}
-    {draft && (confirmDelete ? <div className="calendar-delete-confirm">
+    {draft && confirmDelete && <dialog className="staff-voucher-dialog calendar-delete-confirm" ref={deleteConfirmation}
+      aria-labelledby={deleteTitleId} onCancel={event => { event.preventDefault(); event.stopPropagation(); if (!busy.current) setConfirmDelete(false) }}>
+      <h2 id={deleteTitleId}>{text.remove}</h2>
       <strong>{persisted?.name || draft.name}</strong><p>{(persisted?.venue || draft.venue) === 'ha-do-centrosa' ? 'VRena Hà Đô Centrosa' : 'Vrena Thao Dien'} · {persisted?.date || draft.date} · {persisted?.time || draft.time}</p>
-      <p>{text.deleteHelp}</p><div className="action-row"><button className="danger" disabled={saving} onClick={() => void mutate(true)} type="button">{text.confirm}</button><button className="secondary" disabled={saving} onClick={() => setConfirmDelete(false)} type="button">{text.keep}</button></div>
-    </div> : <>
+      <p>{text.deleteHelp}</p>{error && <p role="alert">{error}</p>}
+      <div className="action-row"><button className="secondary" autoFocus disabled={saving} onClick={() => setConfirmDelete(false)} type="button">{text.keep}</button><button className="danger" disabled={saving} onClick={() => void mutate(true)} type="button">{text.confirm}</button></div>
+    </dialog>}
+    {draft && <>
       {paymentOrder && <section ref={paymentPanel} tabIndex={-1} className="calendar-payment-panel" aria-label={recordPaymentLabel}>
         <p>{paymentOrder.order_number}</p>
-        {paymentReceipts.length > 0 && <>
+        {!editingPayments && paymentReceipts.length > 0 && <>
           <h3>{text.paid}</h3>
           <ul>{paymentReceipts.map(receipt => <li key={receipt.id}>
             {paymentMethodLabel(receipt.payment_method, staffConsoleText[language])} · {formatVnd(receipt.amount)}
           </li>)}</ul>
+          {canEditPayments && <button className="secondary" type="button" onClick={() => setEditingPayments(true)}>{editPaymentLabel}</button>}
         </>}
         {paymentReceipts.length === 0 && prices[paymentOrder.id].paid > 0 && <p>
           {text.paid}: {formatVnd(prices[paymentOrder.id].paid)}
         </p>}
-        {canRecordPayment ? <StaffOrderPaymentForm key={paymentOrder.id} language={language} disabled={saving}
+        {editingPayments ? <StaffOrderPaymentForm key={`edit-${paymentOrder.id}`} language={language} disabled={saving}
+          balance={paymentOrder.total} existing={paymentReceipts}
+          onSave={(entries, reason) => finishPayment(paymentOrder, entries, reason)}
+          onCancel={() => setEditingPayments(false)} /> : canRecordPayment ? <StaffOrderPaymentForm key={paymentOrder.id} language={language} disabled={saving}
           balance={paymentBalance}
           onSave={(entries) => finishPayment(paymentOrder, entries)}
           onCancel={() => void finishPayment(paymentOrder).catch((cause: unknown) => {
@@ -404,7 +429,7 @@ export default function StaffCalendarBookingDialog({ sessionId, language, onClos
       <p className="field-help">{text.savedPrice}</p>
       </form>
       <div className="calendar-dialog-actions">
-        <button className="calendar-delete-action" disabled={saving} type="button" onClick={askToDelete}><Trash2 size={16} aria-hidden="true" />{text.remove}</button>
+        <button className="calendar-delete-action" aria-label={text.remove} title={text.remove} disabled={saving} type="button" onClick={askToDelete}><Trash2 size={18} aria-hidden="true" /></button>
         {orders.map(order => <StaffPaymentVouchers key={order.id} order={order}
           payments={receipts.filter(receipt => receipt.order_id === order.id)}
           language={language} onChanged={() => refreshOrder(order.id)} />)}
@@ -414,7 +439,7 @@ export default function StaffCalendarBookingDialog({ sessionId, language, onClos
         </div>
       </div>
       </div>
-    </>)}
+    </>}
     {paymentDeleteOrder && session && draft && <StaffPaymentResolutionDialog
       order={paymentDeleteOrder} bookingAction="delete" language={language}
       onClose={resolved => {

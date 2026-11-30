@@ -12,8 +12,18 @@ for (const colorScheme of ['light', 'dark'] as const) for (const device of [
     await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' })
     await page.goto('/profile')
     const nav = page.locator('.booking-focused-tabs')
-    const book = nav.getByRole('link', { name: 'Book now', exact: true })
-    const account = nav.getByRole('link', { name: 'My account', exact: true })
+    const mobile = device.width <= 960
+    const book = nav.getByRole('link', { name: mobile ? 'Book' : 'Book now', exact: true })
+    const account = nav.locator('.sidebar-account-tab')
+    if (mobile) {
+      await expect(account).toBeHidden()
+      await expect(page.locator('.profile-chip')).toBeVisible()
+      await expect(book).toBeVisible()
+      await book.click()
+      await expect(book).toHaveAttribute('aria-current', 'page')
+      await expect(page.getByRole('button', { name: 'Reserve your slot', exact: true })).toBeVisible()
+      return
+    }
     await expect(nav.locator('[aria-current="page"]')).toHaveText('My account')
     await expect(account).toHaveClass(/active/)
     await expect(book).not.toHaveClass(/active/)
@@ -23,7 +33,7 @@ for (const colorScheme of ['light', 'dark'] as const) for (const device of [
     await expect(page.locator('.account-booking-heading button.primary')).toBeVisible()
     await page.screenshot({ path: `/tmp/booking-navigation-${colorScheme}-${device.name}.png`, fullPage: true, animations: 'disabled' })
     await book.click()
-    await expect(nav.locator('[aria-current="page"]')).toHaveText('Book now')
+    await expect(book).toHaveAttribute('aria-current', 'page')
     await expect(account).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
     await expect(account).toHaveCSS('box-shadow', 'none')
     await expect(page.getByRole('button', { name: 'Reserve your slot', exact: true })).toBeVisible()

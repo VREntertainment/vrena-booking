@@ -8,7 +8,8 @@ for (const route of ['/sessions', '/hall-of-fame', '/clubs']) {
     await page.goto(`${route}?venue=cafe-des-stagiaires`)
     await expect(page).toHaveURL(/tickets\?venue=cafe-des-stagiaires/)
     await expect(page.getByRole('button', { name: 'Reserve your slot', exact: true })).toBeVisible()
-    await expect(page.locator('.booking-focused-tabs a')).toHaveText(['Book now', 'My account'])
+    await expect(page.locator('.sidebar-book-tab')).toBeVisible()
+    await expect(page.locator('.profile-chip')).toBeVisible()
     await expect(page.locator('.sessions-section, .clubs-section, .leaderboard-section, .app-share')).toHaveCount(0)
   })
 }
@@ -51,7 +52,8 @@ test('an old saved community view cannot reopen social features', async ({ page 
   await page.addInitScript(() => localStorage.setItem('vrena.booking.activeView', 'clubs'))
   await page.goto('/')
   await expect(page.getByRole('button', { name: 'Reserve your slot', exact: true })).toBeVisible()
-  await expect(page.locator('.booking-focused-tabs')).toHaveText(/Book now.*My account/)
+  await expect(page.locator('.sidebar-book-tab')).toBeVisible()
+  await expect(page.locator('.profile-chip')).toBeVisible()
   await page.screenshot({ path: `/tmp/booking-focused-checkout-${test.info().project.name}.png`, fullPage: true, animations: 'disabled' })
 })
 

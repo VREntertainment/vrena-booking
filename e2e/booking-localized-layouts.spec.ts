@@ -32,7 +32,8 @@ for (const language of languageOptions) {
         const stem = `/tmp/booking-matrix-${language}-${colorScheme}-${device.name}`
         await page.goto(`/tickets?venue=${venue}`)
         await expect(page.locator('html')).toHaveAttribute('lang', language)
-        await expect(page.locator('.booking-focused-tabs a')).toHaveText([copy.book, copy.account])
+        await expect(page.locator('.sidebar-book-tab')).toBeVisible()
+        await expect(page.locator('.profile-chip')).toBeVisible()
         await page.locator('.ticket-control-date input').fill(futureDate(40))
         await page.locator('#ticket-available-time').selectOption(venue === 'ha-do-centrosa' ? '12:00' : '17:10')
         await contained(page)
@@ -50,7 +51,7 @@ for (const language of languageOptions) {
         await expect(page.locator('.booking-calendar-dialog')).toBeVisible()
         await page.keyboard.press('Escape')
         await expect(page.locator('.booking-calendar-dialog')).not.toBeVisible()
-        await page.locator('.booking-focused-tabs').getByRole('link', { name: copy.account, exact: true }).click()
+        await page.locator('.profile-chip').click()
         await expect(page.locator('.account-bookings')).toContainText('QA-ACCOUNT-991')
         await page.locator('.profile-sub-tabs button').nth(1).click()
         await expect(page.locator('.profile-sub-tabs button[aria-pressed="true"]')).toHaveText(copy.loyalty)
