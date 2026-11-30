@@ -7,12 +7,14 @@ import { ShareLanguageButton } from '../ShareLanguageButton'
 import { BookingShareOptions } from './StaffBookingShareButton'
 import { savedBookingSummary } from '../../lib/staff/bookingSummary'
 
-export function StaffSavedBookingShare({ sessionId, orderId, language, disabled = false }: {
-  sessionId?: string | null; orderId?: string; language: 'en' | 'vi'; disabled?: boolean
+export function StaffSavedBookingShare({ sessionId, orderId, language, disabled = false, iconOnly = false }: {
+  sessionId?: string | null; orderId?: string; language: 'en' | 'vi'; disabled?: boolean; iconOnly?: boolean
 }) {
-  return <ShareLanguageButton className="secondary" language={language} disabled={disabled}
+  const label = language === 'vi' ? 'Chia sẻ' : 'Share'
+  return <ShareLanguageButton className={iconOnly ? 'secondary calendar-share-icon' : 'secondary'} language={language} disabled={disabled}
+    aria-label={iconOnly ? label : undefined} title={iconOnly ? label : undefined}
     renderOptions={(close) => <SavedBookingShareOptions sessionId={sessionId} orderId={orderId} language={language} close={close} />}>
-    <Share2 size={16} aria-hidden="true" /> {language === 'vi' ? 'Chia sẻ' : 'Share'}
+    <Share2 size={16} aria-hidden="true" />{iconOnly ? null : <> {label}</>}
   </ShareLanguageButton>
 }
 

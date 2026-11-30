@@ -104,9 +104,16 @@ for (const venue of ['ha-do-centrosa', 'cafe-des-stagiaires']) {
       expect(box!.x).toBeGreaterThanOrEqual(0)
       expect(box!.x + box!.width).toBeLessThanOrEqual(page.viewportSize()!.width + 1)
       expect(box!.height).toBeLessThanOrEqual(page.viewportSize()!.height)
+      const closeButton = dialog.getByRole('button', { name: 'Close', exact: true })
+      await expect(closeButton).toHaveCount(1)
+      await expect(dialog.getByRole('button', { name: 'Share', exact: true })).toHaveText('')
+      await dialog.evaluate(element => { element.scrollTop = element.scrollHeight })
+      const scrolledClose = (await closeButton.boundingBox())!
+      expect(scrolledClose.y).toBeGreaterThanOrEqual(box!.y)
+      expect(scrolledClose.y - box!.y).toBeLessThan(48)
       if (page.viewportSize()!.width <= 600) {
         const share = (await dialog.getByRole('button', { name: 'Share', exact: true }).boundingBox())!
-        const save = (await dialog.getByRole('button', { name: 'Save changes', exact: true }).boundingBox())!
+        const save = (await dialog.getByRole('button', { name: 'Save', exact: true }).boundingBox())!
         expect(Math.abs(share.y - save.y)).toBeLessThan(1)
         expect(share.x + share.width).toBeLessThanOrEqual(save.x)
         expect(save.x + save.width).toBeLessThanOrEqual(box!.x + box!.width)
@@ -151,10 +158,20 @@ for (const venue of ['ha-do-centrosa', 'cafe-des-stagiaires']) {
         { amount: 25000, payment_method: 'bank_transfer' },
         { amount: 15000, payment_method: 'loyalty_points' },
       ]))
-      await dialog.getByRole('button', { name: 'Close', exact: true }).last().click()
+      const recordPayment = dialog.locator('.calendar-order-price').getByRole('button', { name: 'Record payment', exact: true })
+      await recordPayment.click()
+      await payment.getByRole('button', { name: 'Save order payment', exact: true }).click()
+      await expect(dialog.getByText(/Remaining to pay: 0/)).toBeVisible()
+      await recordPayment.click()
+      const paymentDetails = dialog.getByRole('region', { name: 'Record payment', exact: true })
+      await expect(paymentDetails.getByText('No balance due.', { exact: true })).toBeVisible()
+      await expect(paymentDetails.getByText(/Loyalty points/)).toBeVisible()
+      await expect(paymentDetails.getByRole('button', { name: 'Save order payment', exact: true })).toHaveCount(0)
+      await paymentDetails.getByRole('button', { name: 'Back to booking', exact: true }).click()
+      await closeButton.click()
       await card.click()
       await dialog.getByRole('checkbox', { name: 'Confirmed with client', exact: true }).check()
-      await dialog.getByRole('button', { name: 'Save changes', exact: true }).click()
+      await dialog.getByRole('button', { name: 'Save', exact: true }).click()
       await expect(dialog).not.toBeVisible()
       await expect(card.locator('.calendar-client-confirmed')).toBeVisible()
       expect(await card.locator('.calendar-session-time-range').evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBe(true)

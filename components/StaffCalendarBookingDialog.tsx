@@ -14,7 +14,9 @@ import { staffBookingHours, validStaffBookingTime } from '../lib/staff/bookingHo
 import { staffBookingCopy } from '../lib/staff/bookingCopy'
 import type { BookingForm, StaffGame, StaffOrder, StaffOrderPayment } from '../lib/staff/types'
 import type { Session } from '../lib/bookingWidgetDomain'
-import { hasRecordedOrderPayment } from '../lib/staff/payments'
+import { staffConsoleText } from '../lib/staff/copy'
+import { formatVnd } from '../lib/staff/formatting'
+import { hasRecordedOrderPayment, paymentMethodLabel } from '../lib/staff/payments'
 import StaffOrderPaymentForm, { type OrderPaymentEntry } from './StaffOrderPaymentForm'
 import StaffPaymentVouchers from './StaffPaymentVouchers'
 import StaffPaymentResolutionDialog from './staff/StaffPaymentResolutionDialog'
@@ -39,8 +41,8 @@ function venueArenas(venue: Draft['venue']) {
 }
 
 const copy = {
-  en: { client: 'Client details', editClient: 'Edit client details', clientName: 'Name', email: 'Email', phone: 'Phone', points: 'Loyalty points', gamesPlayed: 'Record games played', invalidPrice: 'Enter a whole VND amount at least equal to recorded payments.', reservedBy: 'Reserved by', notRecorded: 'Not recorded', clientConfirmed: 'Confirmed with client', title: 'Edit booking', shop: 'Shop', name: 'Booking name', date: 'Date', time: 'Time', game: 'Game', players: 'Players', duration: 'Duration (minutes)', arenas: 'Arenas', arena: 'Arena', status: 'Status', notes: 'Internal note', save: 'Save changes', close: 'Close', remove: 'Delete booking', confirm: 'Confirm deletion', keep: 'Keep booking', loading: 'Loading booking…', outsideHours: 'Reserve outside opening hours', reason: 'Reason for price change', paid: 'Recorded payments', due: 'Remaining to pay', invalidTime: 'Choose a time that ends on the same day and is within opening hours, or allow an outside-hours reservation.', savedPrice: 'Recorded payments stay unchanged. Enter a reason when changing the agreed total.', deleteHelp: 'This removes only this booking from the calendar and cancels its linked order. Recorded payments are retained; refunds are handled separately.', unspecified: 'Unspecified', open: 'Confirmed / open', completed: 'Completed', cancelled: 'Cancelled', total: 'Agreed total', conflict: 'This booking has changed. Close and reopen it before saving.' },
-  vi: { client: 'Thông tin khách hàng', editClient: 'Sửa thông tin khách hàng', clientName: 'Tên', email: 'Email', phone: 'Điện thoại', points: 'Điểm thưởng', gamesPlayed: 'Ghi nhận trò chơi đã chơi', invalidPrice: 'Nhập số tiền VND nguyên không thấp hơn số tiền đã thanh toán.', reservedBy: 'Người tạo đặt chỗ', notRecorded: 'Chưa ghi nhận', clientConfirmed: 'Đã xác nhận với khách', title: 'Sửa đặt chỗ', shop: 'Cửa hàng', name: 'Tên đặt chỗ', date: 'Ngày', time: 'Giờ', game: 'Trò chơi', players: 'Số người', duration: 'Thời lượng (phút)', arenas: 'Số arena', arena: 'Arena', status: 'Trạng thái', notes: 'Ghi chú nội bộ', save: 'Lưu thay đổi', close: 'Đóng', remove: 'Xóa đặt chỗ', confirm: 'Xác nhận xóa', keep: 'Giữ đặt chỗ', loading: 'Đang tải đặt chỗ…', outsideHours: 'Đặt chỗ ngoài giờ mở cửa', reason: 'Lý do thay đổi giá', paid: 'Đã thanh toán', due: 'Còn phải thanh toán', invalidTime: 'Chọn giờ kết thúc trong cùng ngày và trong giờ mở cửa, hoặc cho phép đặt ngoài giờ.', savedPrice: 'Giữ nguyên các khoản đã thanh toán. Nhập lý do khi thay đổi tổng tiền đã thỏa thuận.', deleteHelp: 'Chỉ xóa lượt đặt chỗ này khỏi lịch và hủy đơn liên kết. Các khoản đã thanh toán vẫn được giữ; hoàn tiền được xử lý riêng.', unspecified: 'Chưa xác định', open: 'Đã xác nhận / mở', completed: 'Hoàn tất', cancelled: 'Đã hủy', total: 'Tổng tiền đã thỏa thuận', conflict: 'Đặt chỗ đã thay đổi. Đóng và mở lại trước khi lưu.' },
+  en: { client: 'Client details', editClient: 'Edit client details', clientName: 'Name', email: 'Email', phone: 'Phone', points: 'Loyalty points', gamesPlayed: 'Record games played', invalidPrice: 'Enter a whole VND amount at least equal to recorded payments.', reservedBy: 'Reserved by', notRecorded: 'Not recorded', clientConfirmed: 'Confirmed with client', title: 'Edit booking', shop: 'Shop', name: 'Booking name', date: 'Date', time: 'Time', game: 'Game', players: 'Players', duration: 'Duration (minutes)', arenas: 'Arenas', arena: 'Arena', status: 'Status', notes: 'Internal note', save: 'Save', close: 'Close', remove: 'Delete booking', confirm: 'Confirm deletion', keep: 'Keep booking', loading: 'Loading booking…', outsideHours: 'Reserve outside opening hours', reason: 'Reason for price change', paid: 'Recorded payments', due: 'Remaining to pay', invalidTime: 'Choose a time that ends on the same day and is within opening hours, or allow an outside-hours reservation.', savedPrice: 'Recorded payments stay unchanged. Enter a reason when changing the agreed total.', deleteHelp: 'This removes only this booking from the calendar and cancels its linked order. Recorded payments are retained; refunds are handled separately.', unspecified: 'Unspecified', open: 'Confirmed / open', completed: 'Completed', cancelled: 'Cancelled', total: 'Agreed total', conflict: 'This booking has changed. Close and reopen it before saving.' },
+  vi: { client: 'Thông tin khách hàng', editClient: 'Sửa thông tin khách hàng', clientName: 'Tên', email: 'Email', phone: 'Điện thoại', points: 'Điểm thưởng', gamesPlayed: 'Ghi nhận trò chơi đã chơi', invalidPrice: 'Nhập số tiền VND nguyên không thấp hơn số tiền đã thanh toán.', reservedBy: 'Người tạo đặt chỗ', notRecorded: 'Chưa ghi nhận', clientConfirmed: 'Đã xác nhận với khách', title: 'Sửa đặt chỗ', shop: 'Cửa hàng', name: 'Tên đặt chỗ', date: 'Ngày', time: 'Giờ', game: 'Trò chơi', players: 'Số người', duration: 'Thời lượng (phút)', arenas: 'Số arena', arena: 'Arena', status: 'Trạng thái', notes: 'Ghi chú nội bộ', save: 'Lưu', close: 'Đóng', remove: 'Xóa đặt chỗ', confirm: 'Xác nhận xóa', keep: 'Giữ đặt chỗ', loading: 'Đang tải đặt chỗ…', outsideHours: 'Đặt chỗ ngoài giờ mở cửa', reason: 'Lý do thay đổi giá', paid: 'Đã thanh toán', due: 'Còn phải thanh toán', invalidTime: 'Chọn giờ kết thúc trong cùng ngày và trong giờ mở cửa, hoặc cho phép đặt ngoài giờ.', savedPrice: 'Giữ nguyên các khoản đã thanh toán. Nhập lý do khi thay đổi tổng tiền đã thỏa thuận.', deleteHelp: 'Chỉ xóa lượt đặt chỗ này khỏi lịch và hủy đơn liên kết. Các khoản đã thanh toán vẫn được giữ; hoàn tiền được xử lý riêng.', unspecified: 'Chưa xác định', open: 'Đã xác nhận / mở', completed: 'Hoàn tất', cancelled: 'Đã hủy', total: 'Tổng tiền đã thỏa thuận', conflict: 'Đặt chỗ đã thay đổi. Đóng và mở lại trước khi lưu.' },
 }
 
 export default function StaffCalendarBookingDialog({ sessionId, language, onClose, onSaved, onPaymentChanged }: {
@@ -68,8 +70,9 @@ export default function StaffCalendarBookingDialog({ sessionId, language, onClos
   const [orders, setOrders] = useState<Array<StaffOrder & { booking_source?: string | null }>>([])
   const [receipts, setReceipts] = useState<StaffOrderPayment[]>([])
   const [paymentOrder, setPaymentOrder] = useState<StaffOrder | null>(null)
-  const [paymentMessage, setPaymentMessage] = useState('')
-  const paymentPanel = useRef<HTMLDivElement>(null)
+  const [paymentSavedOrderId, setPaymentSavedOrderId] = useState<string | null>(null)
+  const paymentTrigger = useRef<HTMLButtonElement>(null)
+  const paymentPanel = useRef<HTMLElement>(null)
   const closeButton = useRef<HTMLButtonElement>(null)
   const [paymentDeleteOrder, setPaymentDeleteOrder] = useState<StaffOrder | null>(null)
   const [prices, setPrices] = useState<Record<string, { total: string; reason: string; paid: number }>>({})
@@ -140,15 +143,16 @@ export default function StaffCalendarBookingDialog({ sessionId, language, onClos
 
   useEffect(() => {
     if (paymentOrder) paymentPanel.current?.focus()
-    else closeButton.current?.focus()
+    else (paymentTrigger.current ?? closeButton.current)?.focus()
   }, [paymentOrder])
 
-  const payableOrders = orders.filter((order) =>
-    order.total > (prices[order.id]?.paid ?? order.total)
-    && !['cancelled', 'refunded', 'no_show'].includes(order.order_status)
-    && order.payment_status !== 'refunded'
-    && (order.payment_status !== 'partially_paid' || receipts.some((receipt) => receipt.order_id === order.id)),
-  )
+  const paymentBalance = paymentOrder ? Math.max(0, paymentOrder.total - prices[paymentOrder.id].paid) : 0
+  const paymentReceipts = paymentOrder ? receipts.filter(receipt => receipt.order_id === paymentOrder.id) : []
+  const canRecordPayment = paymentOrder && paymentBalance > 0
+    && !['cancelled', 'refunded', 'no_show'].includes(paymentOrder.order_status)
+    && paymentOrder.payment_status !== 'refunded'
+    && (paymentOrder.payment_status !== 'partially_paid' || paymentReceipts.length > 0)
+  const recordPaymentLabel = language === 'vi' ? 'Ghi nhận thanh toán' : 'Record payment'
 
   const availableGames = games.filter((game) => gameAvailableAtVenue(game.slug, draft?.venue || 'ha-do-centrosa'))
   const game = availableGames.find((item) => item.slug === draft?.game)
@@ -254,7 +258,7 @@ export default function StaffCalendarBookingDialog({ sessionId, language, onClos
       }
       await refreshOrder(order.id, order)
       setPaymentOrder(null)
-      if (entries) setPaymentMessage(language === 'vi' ? 'Đã ghi nhận thanh toán.' : 'Payment recorded.')
+      if (entries) setPaymentSavedOrderId(order.id)
       return true
     } finally {
       busy.current = false
@@ -278,25 +282,31 @@ export default function StaffCalendarBookingDialog({ sessionId, language, onClos
       <strong>{persisted?.name || draft.name}</strong><p>{(persisted?.venue || draft.venue) === 'ha-do-centrosa' ? 'VRena Hà Đô Centrosa' : 'Vrena Thao Dien'} · {persisted?.date || draft.date} · {persisted?.time || draft.time}</p>
       <p>{text.deleteHelp}</p><div className="action-row"><button className="danger" disabled={saving} onClick={() => void mutate(true)} type="button">{text.confirm}</button><button className="secondary" disabled={saving} onClick={() => setConfirmDelete(false)} type="button">{text.keep}</button></div>
     </div> : <>
-      {paymentOrder ? <div ref={paymentPanel} tabIndex={-1} className="calendar-payment-panel">
+      {paymentOrder && <section ref={paymentPanel} tabIndex={-1} className="calendar-payment-panel" aria-label={recordPaymentLabel}>
         <p>{paymentOrder.order_number}</p>
-        <StaffOrderPaymentForm key={paymentOrder.id} language={language} disabled={saving}
-          balance={Math.max(0, paymentOrder.total - prices[paymentOrder.id].paid)}
+        {paymentReceipts.length > 0 && <>
+          <h3>{text.paid}</h3>
+          <ul>{paymentReceipts.map(receipt => <li key={receipt.id}>
+            {paymentMethodLabel(receipt.payment_method, staffConsoleText[language])} · {formatVnd(receipt.amount)}
+          </li>)}</ul>
+        </>}
+        {paymentReceipts.length === 0 && prices[paymentOrder.id].paid > 0 && <p>
+          {text.paid}: {formatVnd(prices[paymentOrder.id].paid)}
+        </p>}
+        {canRecordPayment ? <StaffOrderPaymentForm key={paymentOrder.id} language={language} disabled={saving}
+          balance={paymentBalance}
           onSave={(entries) => finishPayment(paymentOrder, entries)}
           onCancel={() => void finishPayment(paymentOrder).catch((cause: unknown) => {
             setError(cause instanceof Error ? cause.message : String(cause))
-          })} />
-      </div> : <>
-        {paymentMessage && <p role="status">{paymentMessage}</p>}
-        {payableOrders.length > 0 && <div className="calendar-payment-actions">
-          {payableOrders.map((order) => <button key={order.id} type="button" className="secondary" disabled={saving} onClick={() => {
-            setPaymentMessage('')
-            setPaymentOrder(order)
-          }}>
-            {language === 'vi' ? 'Ghi nhận thanh toán' : 'Record payment'}{orders.length > 1 && ` · ${order.order_number}`}
-          </button>)}
-        </div>}
-      </>}
+          })} /> : <>
+          <p>{paymentBalance === 0
+            ? (language === 'vi' ? 'Không còn số dư phải trả.' : 'No balance due.')
+            : (language === 'vi' ? 'Không thể ghi nhận thanh toán cho đơn này.' : 'Payments cannot be recorded for this order.')}</p>
+          <button type="button" className="secondary" onClick={() => setPaymentOrder(null)}>
+            {language === 'vi' ? 'Quay lại đặt chỗ' : 'Back to booking'}
+          </button>
+        </>}
+      </section>}
       <div hidden={Boolean(paymentOrder)}>
       <form id={formId} noValidate onSubmit={submit}>
       <fieldset disabled={saving} className="calendar-edit-fields">
@@ -379,6 +389,14 @@ export default function StaffCalendarBookingDialog({ sessionId, language, onClos
                 if (/^\d{0,10}$/.test(total)) setPrices((current) => ({ ...current, [order.id]: { ...current[order.id], total } }))
               }} /></label>
             <p className="field-help">{text.paid}: {price.paid.toLocaleString('vi-VN')} đ · {text.due}: {Math.max(0, Number(price.total) - price.paid).toLocaleString('vi-VN')} đ</p>
+            <button type="button" className="secondary calendar-record-payment" onClick={(event) => {
+              paymentTrigger.current = event.currentTarget
+              setPaymentSavedOrderId(null)
+              setPaymentOrder(order)
+            }}>{recordPaymentLabel}</button>
+            {paymentSavedOrderId === order.id && <p className="field-help" role="status">
+              {language === 'vi' ? 'Đã ghi nhận thanh toán.' : 'Payment recorded.'}
+            </p>}
             {Number(price.total) !== order.total && <label>{text.reason}<input required maxLength={1000} value={price.reason} onChange={(event) => setPrices((current) => ({ ...current, [order.id]: { ...current[order.id], reason: event.target.value } }))} /></label>}
           </div>
         })}
@@ -387,12 +405,13 @@ export default function StaffCalendarBookingDialog({ sessionId, language, onClos
       </form>
       <div className="calendar-dialog-actions">
         <button className="calendar-delete-action" disabled={saving} type="button" onClick={askToDelete}><Trash2 size={16} aria-hidden="true" />{text.remove}</button>
-        <button className="secondary" disabled={saving} onClick={onClose} type="button">{text.close}</button>
-        <StaffSavedBookingShare sessionId={sessionId} language={language} disabled={saving || session?.status === 'cancelled'} />
         {orders.map(order => <StaffPaymentVouchers key={order.id} order={order}
           payments={receipts.filter(receipt => receipt.order_id === order.id)}
           language={language} onChanged={() => refreshOrder(order.id)} />)}
-        <button className="primary" disabled={saving} type="submit" form={formId}>{text.save}</button>
+        <div className="calendar-dialog-primary-actions">
+          <StaffSavedBookingShare sessionId={sessionId} language={language} iconOnly disabled={saving || session?.status === 'cancelled'} />
+          <button className="primary" disabled={saving} type="submit" form={formId}>{text.save}</button>
+        </div>
       </div>
       </div>
     </>)}

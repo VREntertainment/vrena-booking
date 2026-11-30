@@ -7,8 +7,17 @@
 .app .calendar-booking-dialog { width: min(680px, calc(100vw - 24px)); max-height: calc(100dvh - 32px); margin: auto; padding: 24px; border: 1px solid var(--player-border, var(--vrena-neutral-200)); border-radius: 18px; background: var(--player-surface-raised, var(--vrena-white)); color: var(--player-text, var(--vrena-neutral-950)); overflow: auto; }
 .app .calendar-booking-dialog::backdrop { background: color-mix(in srgb, var(--vrena-neutral-950) 45%, transparent); }
 .app .calendar-dialog-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.app .calendar-booking-dialog:has(> .calendar-dialog-heading) { scroll-padding-block-start: 64px; }
+.app .calendar-booking-dialog > .calendar-dialog-heading {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  margin-block: -8px 8px;
+  padding-block: 8px;
+  background: var(--player-surface-raised, var(--vrena-white));
+}
 .app .calendar-dialog-heading h2 { margin: 0; font-size: 22px; }
-.app .calendar-dialog-close { width: 40px; min-height: 40px; padding: 8px; background: transparent; color: var(--vrena-neutral-600); border: 0; box-shadow: none; }
+.app .calendar-dialog-close { width: 44px; min-height: 44px; padding: 8px; background: transparent; color: var(--vrena-neutral-600); border: 0; box-shadow: none; }
 .app .calendar-edit-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 0; margin: 0; border: 0; min-width: 0; }
 .app .calendar-edit-fields label { min-width: 0; display: grid; gap: 6px; }
 .app .calendar-edit-fields input, .app .calendar-edit-fields select, .app .calendar-edit-fields textarea { width: 100%; min-width: 0; }
@@ -27,14 +36,16 @@
 
 .app .calendar-edit-fields .calendar-outside-hours { display: flex; align-items: center; gap: 10px; }
 .app .calendar-edit-fields .calendar-outside-hours input { width: 18px; height: 18px; min-height: 18px; flex: 0 0 18px; accent-color: var(--vrena-orange-500); }
-.app .calendar-payment-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.app .calendar-dialog-primary-actions { display: flex; gap: 10px; margin-inline-start: auto; }
+.app .calendar-dialog-primary-actions > button { min-width: 44px; min-height: 44px; }
+.app .calendar-dialog-primary-actions .calendar-share-icon { display: grid; place-items: center; width: 44px; padding: 0; }
 .app .calendar-payment-panel .staff-order-payment-editor fieldset { min-width: 0; margin: 0; }
 .app .calendar-payment-panel :is(.staff-list-head, .staff-row-actions) { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .app .calendar-payment-panel .staff-payment-split-list { display: grid; gap: 12px; margin-top: 12px; }
 .app .calendar-payment-panel .staff-payment-split-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; align-items: end; gap: 8px; }
 .app .calendar-payment-panel label { display: grid; min-width: 0; gap: 6px; }
 .app .calendar-payment-panel :is(input, select) { width: 100%; min-width: 0; font-size: 16px; }
-.app .calendar-booking-dialog :is(.calendar-payment-actions button, .calendar-payment-panel button, .calendar-payment-panel input, .calendar-payment-panel select) { min-height: 44px; }
+.app .calendar-booking-dialog :is(.calendar-record-payment, .calendar-payment-panel button, .calendar-payment-panel input, .calendar-payment-panel select) { min-height: 44px; }
 .app .calendar-payment-panel .staff-payment-remove { grid-column: auto; min-width: 44px; padding: 8px; }
 @media (max-width: 600px) {
   .app .calendar-payment-panel .staff-payment-split-row { grid-template-columns: minmax(0, 1fr) auto; }
@@ -153,8 +164,6 @@
   }
   .app .calendar-dialog-actions > .calendar-delete-action { margin-right: 0; }
   .app .calendar-dialog-actions {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
     position: sticky;
     bottom: -16px;
     z-index: 2;
