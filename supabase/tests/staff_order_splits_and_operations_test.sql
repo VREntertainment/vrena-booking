@@ -29,7 +29,11 @@ select lives_ok($q$select public.staff_record_order_payments('89000000-0000-4000
 select is((select count(*)::int from public.staff_order_payments where order_id='89000000-0000-4000-8000-000000000004'),2,'Retry does not duplicate splits');
 select is((select payment_status||'/'||payment_method from public.staff_orders where order_number='ORDERS-SPLITS-TEST'),'partially_paid/split','Partial split status is accurate');
 select is((select amount from public.staff_order_payments where order_id='89000000-0000-4000-8000-000000000004' and payment_method='loyalty_points'),60000,'Loyalty points are recorded as a separate receipt');
-select is((public.staff_business_net_sales(current_date+190,current_date+190)#>>'{days,0,gross_sales}')::int,40000,'Collected revenue excludes the loyalty tender');
+select is(
+  (select jsonb_build_array(day->'gross_sales', day->'net_sales') from jsonb_array_elements(public.staff_business_net_sales(current_date+190,current_date+190)->'days') day limit 1),
+  jsonb_build_array(100000, 40000::numeric / 1.08),
+  'Gross includes loyalty tender and net sales use money collected'
+);
 select throws_ok($q$select public.staff_adjust_order_total(id,300000,' ',updated_at) from public.staff_orders where order_number='ORDERS-SPLITS-TEST'$q$,'P0001','A reason is required for a price adjustment.','Blank reason rejected');
 select throws_ok($q$select public.staff_adjust_order_total(id,300000,'Package change','2000-01-01') from public.staff_orders where order_number='ORDERS-SPLITS-TEST'$q$,'P0001','This order has changed. Refresh it before saving.','Stale total edit rejected');
 select throws_ok($q$select public.staff_adjust_order_total(id,90000,'Package change',updated_at) from public.staff_orders where order_number='ORDERS-SPLITS-TEST'$q$,'P0001','The total cannot be lower than recorded payments.','Cannot reprice below receipts');

@@ -159,7 +159,7 @@ test('birthday booking from profile stays on tickets and preserves the selected 
   await keepConsentOutOfTheBookingFlow(page)
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/profile')
-  await page.getByRole('link', { name: 'Book now', exact: true }).click()
+  await page.getByRole('link', { name: /^Book(?: now)?$/ }).click()
   await page.locator('.ticket-service-card').first().click()
   await expect(page).toHaveURL(/\/tickets\/birthday/)
   await expect(page.locator('#birthday-package')).toBeVisible()

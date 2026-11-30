@@ -66,7 +66,7 @@ export default function AppSidebar({
   }
 
   return (
-    <aside className={navigationCollapsed ? 'console-sidebar console-sidebar-collapsed' : 'console-sidebar'}>
+    <aside className={['console-sidebar', navigationCollapsed && 'console-sidebar-collapsed', !CUSTOMER_SOCIAL_FEATURES_ENABLED && 'booking-focused-sidebar'].filter(Boolean).join(' ')}>
       <button
         aria-expanded={!navigationCollapsed}
         aria-label={navigationCollapsed ? expandLabel : collapseLabel}
@@ -144,9 +144,10 @@ export default function AppSidebar({
           <CalendarDays aria-hidden="true" className="sidebar-tab-icon" size={18} strokeWidth={2.3} />
           <span className="sidebar-tab-label">{text.sessions}</span>
         </Link>}
-        <Link aria-current={activeView === 'tickets' ? 'page' : undefined} className={activeView === 'tickets' ? 'tab active' : 'tab'} data-tour="tickets-tab" href={publicAppRoutes.tickets} title={text.tickets} onClick={() => onViewChange('tickets')}>
+        <Link aria-current={activeView === 'tickets' ? 'page' : undefined} className={activeView === 'tickets' ? 'tab sidebar-book-tab active' : 'tab sidebar-book-tab'} data-tour="tickets-tab" href={publicAppRoutes.tickets} title={text.tickets} onClick={() => onViewChange('tickets')}>
           <Ticket aria-hidden="true" className="sidebar-tab-icon" size={18} strokeWidth={2.3} />
           <span className="sidebar-tab-label">{text.tickets}</span>
+          {!CUSTOMER_SOCIAL_FEATURES_ENABLED && <span className="sidebar-mobile-book-label">{language === 'en' ? 'Book' : bookingCopy.book}</span>}
         </Link>
         {CUSTOMER_SOCIAL_FEATURES_ENABLED && <Link className={activeView === 'leaderboard' ? 'tab active' : 'tab'} data-tour="hall-of-fame-tab" href={publicAppRoutes.leaderboard} title={text.hallOfFame} onClick={() => onViewChange('leaderboard')}>
           <Trophy aria-hidden="true" className="sidebar-tab-icon" size={18} strokeWidth={2.3} />
@@ -160,7 +161,7 @@ export default function AppSidebar({
           <Images aria-hidden="true" className="sidebar-tab-icon" size={18} strokeWidth={2.3} />
           <span className="sidebar-tab-label">{text.galleryLink}</span>
         </a>}
-        {!CUSTOMER_SOCIAL_FEATURES_ENABLED && <Link aria-current={activeView === 'profile' ? 'page' : undefined} className={activeView === 'profile' ? 'tab active' : 'tab'} href={publicAppRoutes.profile} onClick={() => onViewChange('profile')}>
+        {!CUSTOMER_SOCIAL_FEATURES_ENABLED && <Link aria-current={activeView === 'profile' ? 'page' : undefined} className={activeView === 'profile' ? 'tab sidebar-account-tab active' : 'tab sidebar-account-tab'} href={publicAppRoutes.profile} onClick={() => onViewChange('profile')}>
           <UserRound aria-hidden="true" className="sidebar-tab-icon" size={18} /><span className="sidebar-tab-label">{bookingCopy.account}</span>
         </Link>}
         {canAccessStaffConsole && (

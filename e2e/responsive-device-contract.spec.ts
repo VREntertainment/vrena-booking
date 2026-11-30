@@ -57,6 +57,14 @@ for (const venue of ['ha-do-centrosa', 'cafe-des-stagiaires']) {
       await page.goto(`/create-session?mode=calendar&date=${date}&venue=${venue}&lang=en`)
       await expect(page.locator('.calendar-panel')).toHaveAttribute('aria-busy', 'false')
       await fitsPage(page)
+      if (page.viewportSize()!.width <= 960) {
+        const sidebar = page.locator('.booking-focused-sidebar')
+        await expect(sidebar.getByRole('link', { name: 'Book', exact: true })).toBeVisible()
+        await expect(sidebar.locator('.sidebar-account-tab')).toBeHidden()
+        const row = await sidebar.locator('.profile-chip, .language-picker > button, .sidebar-book-tab, .brand-logo').evaluateAll(items =>
+          items.map(item => { const box = item.getBoundingClientRect(); return box.top + box.height / 2 }))
+        expect(Math.max(...row) - Math.min(...row)).toBeLessThan(2)
+      }
       const card = page.locator('.calendar-session-block').filter({ hasText: name })
       const readable = await card.locator('.calendar-session-compact').evaluate(el => {
         const parent = el.closest('button')!.getBoundingClientRect()
@@ -109,8 +117,16 @@ for (const venue of ['ha-do-centrosa', 'cafe-des-stagiaires']) {
       await expect(dialog.getByRole('button', { name: 'Share', exact: true })).toHaveText('')
       await dialog.evaluate(element => { element.scrollTop = element.scrollHeight })
       const scrolledClose = (await closeButton.boundingBox())!
+      const scrolledHeading = (await dialog.getByRole('heading', { name: 'Edit booking', exact: true }).boundingBox())!
       expect(scrolledClose.y).toBeGreaterThanOrEqual(box!.y)
       expect(scrolledClose.y - box!.y).toBeLessThan(48)
+      expect(scrolledHeading.y + scrolledHeading.height).toBeLessThan(box!.y)
+      const remove = dialog.getByRole('button', { name: 'Delete booking', exact: true })
+      await expect(remove).toHaveText('')
+      await remove.click()
+      const confirmDelete = page.getByRole('dialog', { name: 'Delete booking', exact: true })
+      await confirmDelete.getByRole('button', { name: 'Keep booking', exact: true }).click()
+      await expect(confirmDelete).toHaveCount(0)
       if (page.viewportSize()!.width <= 600) {
         const share = (await dialog.getByRole('button', { name: 'Share', exact: true }).boundingBox())!
         const save = (await dialog.getByRole('button', { name: 'Save', exact: true }).boundingBox())!
@@ -167,7 +183,17 @@ for (const venue of ['ha-do-centrosa', 'cafe-des-stagiaires']) {
       await expect(paymentDetails.getByText('No balance due.', { exact: true })).toBeVisible()
       await expect(paymentDetails.getByText(/Loyalty points/)).toBeVisible()
       await expect(paymentDetails.getByRole('button', { name: 'Save order payment', exact: true })).toHaveCount(0)
-      await paymentDetails.getByRole('button', { name: 'Back to booking', exact: true }).click()
+      await paymentDetails.getByRole('button', { name: 'Edit payments', exact: true }).click()
+      const editor = dialog.getByRole('form', { name: 'Edit payments', exact: true })
+      await expect(editor.getByRole('combobox', { name: 'Order payment method', exact: true })).toHaveCount(3)
+      const cash = editor.locator('.staff-payment-split-row').filter({ has: page.locator('select').filter({ has: page.locator('option[value="cash"]:checked') }) })
+      await cash.getByRole('combobox').selectOption('card_manual')
+      await editor.getByRole('textbox', { name: 'Reason for editing payments' }).fill('Corrected from the receipt')
+      await editor.getByRole('button', { name: 'Save payment changes', exact: true }).click()
+      await expect(dialog.getByText('Payment recorded.', { exact: true })).toBeVisible()
+      const correction = await admin.from('staff_order_payments').select('amount,payment_method').eq('order_id', paymentOrderId)
+      expect(correction.error).toBeNull()
+      expect(correction.data).toContainEqual({ amount: 60000, payment_method: 'card_manual' })
       await closeButton.click()
       await card.click()
       await dialog.getByRole('checkbox', { name: 'Confirmed with client', exact: true }).check()

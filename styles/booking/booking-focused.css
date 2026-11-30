@@ -1,5 +1,6 @@
 /* Customer booking mode: two clear destinations; staff tools retain their links. */
 .app .booking-focused-tabs::before { display: none !important; }
+.app .sidebar-mobile-book-label { display: none; }
 .app .booking-focused-tabs { display: grid; grid-template-columns: 1fr; gap: 8px; }
 .app .booking-focused-tabs .tab { min-height: 46px; border-radius: 12px; }
 /* Navigation selection describes the current page; booking CTAs live in the page. */
@@ -24,9 +25,40 @@
 .app .account-loyalty-balance { color: var(--player-text); font-size: clamp(40px, 7vw, 64px); line-height: 1.1; letter-spacing: -0.04em; }
 .app .account-loyalty button { min-height: 46px; padding-inline: 24px; margin-top: 8px; }
 @media (max-width: 960px) {
-  .app .booking-focused-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
-  .app .booking-focused-tabs .tab { justify-content: center; text-align: center; }
-  .app .booking-focused-tabs .sidebar-staff-tab { grid-column: auto; }
+  .app:has(> .booking-focused-sidebar:not(:has(.sidebar-staff-tab))) { --mobile-header-height: 62px; }
+  .app .booking-focused-sidebar {
+    grid-template-columns: 44px auto minmax(0, 1fr) auto;
+    grid-template-rows: 44px;
+    grid-template-areas: "profile lang book logo";
+  }
+  .app .booking-focused-sidebar:has(.sidebar-staff-tab) {
+    grid-template-areas: "profile lang book logo" "staff staff hr hr";
+    grid-template-rows: 44px 46px;
+  }
+  .app .booking-focused-sidebar .booking-focused-tabs { display: contents; }
+  .app .booking-focused-tabs .sidebar-account-tab { display: none; }
+  .app .booking-focused-sidebar .profile-chip { width: 44px; height: 44px; }
+  .app .booking-focused-sidebar .language-picker > button { min-height: 44px; }
+  .app .booking-focused-tabs .sidebar-book-tab:is(.active, :not(.active)) {
+    grid-area: book;
+    justify-self: center;
+    justify-content: center;
+    min-height: 44px;
+    width: max-content;
+    max-width: 100%;
+    padding: 6px 12px;
+    font-weight: 800;
+    text-align: center;
+    background: var(--vrena-cta-primary) !important;
+    color: var(--vrena-cta-primary-ink) !important;
+    box-shadow: none !important;
+  }
+  .app .booking-focused-tabs .sidebar-book-tab :is(.sidebar-tab-icon, .sidebar-tab-label) { display: none; }
+  .app .booking-focused-tabs .sidebar-book-tab:hover { background: var(--vrena-cta-primary-hover) !important; }
+  .app .booking-focused-tabs .sidebar-mobile-book-label { display: inline; }
+  .app .booking-focused-tabs .sidebar-staff-tab { grid-area: staff; justify-content: center; }
+  .app .booking-focused-tabs .sidebar-hr-tab { grid-area: hr; }
+  .app .booking-focused-sidebar:not(:has(.sidebar-hr-tab)) .sidebar-staff-tab { grid-column: 1 / -1; }
 }
 @media (prefers-reduced-motion: reduce) {
   .app .booking-focused-tabs .tab { transition: none; }
