@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useId, useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { Banknote, MapPin } from 'lucide-react'
 import { ReportToolbarMenu } from './ReportToolbarMenu'
 import { brandedGameName } from '../../lib/anvio'
@@ -78,7 +78,6 @@ function gameLabel(id: string, catalog: Map<string, CatalogEntry>) {
 }
 
 export default function BusinessReport({ start, end, compareStart, compareEnd, compare, language, text, toolbar }: Props) {
-  const metricsId = useId()
   const [selectedVenues, setSelectedVenues] = useState<ReadonlySet<ReportVenue> | null>(null)
   const [revenueBasis, setRevenueBasis] = useState<'net' | 'gross'>('net')
   const [metric, setMetric] = useState<'revenue' | 'sales' | 'bookings' | 'players' | 'paidPlayers'>('revenue')
@@ -327,24 +326,11 @@ export default function BusinessReport({ start, end, compareStart, compareEnd, c
   })
 
   async function exportPowerPoint() {
-    const cards = document.getElementById(metricsId)
-    if (!cards) return
-    const theme = getComputedStyle(cards)
-    const token = (name: string) => theme.getPropertyValue(name).trim()
     const vnd = language === 'vi' ? 'đồng' : 'VND'
     const titles = { summary: language === 'vi' ? 'Tổng quan' : 'Overview', games: language === 'vi' ? 'Phiên chơi' : 'Sessions' }
     const slides: ReportSlide[] = [
       { kind: 'summary', title: titles.summary, period: comparedDates, previousLabel: t.previous, comparison: Boolean(previous),
-        rows: summaryRows, theme: {
-          background: token('--player-bg'),
-          surface: token('--player-surface-raised'),
-          border: token('--player-border'),
-          ink: token('--player-text'),
-          muted: token('--player-text-muted'),
-          accentSurface: token('--vrena-mode-accent-soft'),
-          accentBorder: token('--vrena-mode-accent-border'),
-          accentInk: token('--vrena-mode-accent-ink'),
-        } },
+        rows: summaryRows },
       { kind: 'trend', title: t.trend, period: comparedDates, unit: moneyMetric ? `${metrics[metric]} (${vnd})` : metrics[metric], labels: axis, series: trendSeries, format: moneyMetric ? shortMoney : count },
       ...(venueBars.length > 1 ? [{
         kind: 'venue' as const, title: t.venueComparison, period: currentDates, unit: venueAxis,
@@ -363,7 +349,7 @@ export default function BusinessReport({ start, end, compareStart, compareEnd, c
     await downloadReportPowerPoint({ from, to, dates: currentDates, venue: selectedVenueLabel, slides })
   }
   return <>{toolbar(controls, exportPowerPoint)}<div className={styles.dashboard}>
-    <dl id={metricsId} className={styles.metrics}>{summaryRows.map((item) => item.rates ? <div key={item.label} title={t.occupancyHelp}>
+    <dl className={styles.metrics}>{summaryRows.map((item) => item.rates ? <div key={item.label} title={t.occupancyHelp}>
       <dt>{item.label}</dt>
       <dd className={styles.occupancyValues}>{item.rates.map(rate => <span key={rate.label}>
         <small>{rate.label}</small><strong>{rate.value}</strong>
