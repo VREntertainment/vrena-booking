@@ -34,7 +34,7 @@
   }
   .app .booking-focused-sidebar .booking-focused-tabs { display: contents; }
   .app .booking-focused-tabs .sidebar-account-tab { display: none; }
-  .app .booking-focused-sidebar .profile-chip { width: 44px; height: 44px; }
+  .app .booking-focused-sidebar .profile-chip { width: 44px; height: 44px; min-height: 44px; }
   .app .booking-focused-sidebar .language-picker > button { min-height: 44px; }
   .app .booking-focused-tabs .sidebar-book-tab:is(.active, :not(.active)) {
     grid-area: book;
