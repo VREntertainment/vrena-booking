@@ -11,12 +11,8 @@ type Venue = SlideHeader & { kind: 'venue'; unit: string; groups: { name: string
 type Heat = SlideHeader & { kind: 'heat'; unit: string; labels: string[]; rows: string[]; values: number[][]; max: number }
 type Ranking = SlideHeader & { kind: 'ranking'; unit: string; rows: RankingRow[]; format: (value: number) => string; empty: string; note?: string; legend?: { label: string; color: ChartColor }[] }
 type SummaryValue = { label: string; value: string; previous?: string }
-type SummaryTheme = {
-  background: string; surface: string; border: string; ink: string; muted: string
-  accentSurface: string; accentBorder: string; accentInk: string
-}
 type Summary = SlideHeader & {
-  kind: 'summary'; previousLabel: string; comparison: boolean; theme: SummaryTheme
+  kind: 'summary'; previousLabel: string; comparison: boolean
   rows: (SummaryValue | { label: string; rates: SummaryValue[] })[]
 }
 export type ReportSlide = Trend | Venue | Heat | Ranking | Summary
@@ -77,14 +73,14 @@ function plotLegend(ctx: Drawing, items: { label: string; color: string; compari
   })
 }
 
-function header(ctx: Drawing, slide: SlideHeader, venue: string, logo: HTMLImageElement, page: number, theme?: SummaryTheme) {
-  label(ctx, slide.title, 84, 104, { size: 54, weight: 740, color: theme?.ink, width: 1390 })
-  label(ctx, slide.period, 86, 150, { size: 25, color: theme?.muted ?? muted, width: 1370 })
-  line(ctx, 84, 181, 1516, 181, theme?.border ?? grid, 2)
-  line(ctx, 84, 812, 1516, 812, theme?.border ?? grid, 2)
+function header(ctx: Drawing, slide: SlideHeader, venue: string, logo: HTMLImageElement, page: number) {
+  label(ctx, slide.title, 84, 104, { size: 54, weight: 740, width: 1390 })
+  label(ctx, slide.period, 86, 150, { size: 25, color: muted, width: 1370 })
+  line(ctx, 84, 181, 1516, 181, grid, 2)
+  line(ctx, 84, 812, 1516, 812, grid, 2)
   drawLogo(ctx, logo, 84, 832, 95)
-  label(ctx, venue, 205, 852, { size: 19, color: theme?.muted ?? muted, width: 1170 })
-  label(ctx, String(page), 1516, 852, { size: 19, color: theme?.muted ?? muted, align: 'right' })
+  label(ctx, venue, 205, 852, { size: 19, color: muted, width: 1170 })
+  label(ctx, String(page), 1516, 852, { size: 19, color: muted, align: 'right' })
 }
 
 function drawLogo(ctx: Drawing, logo: HTMLImageElement, x: number, y: number, w: number) {
@@ -250,7 +246,8 @@ function drawRanking(ctx: Drawing, slide: Ranking) {
 }
 
 function drawSummary(ctx: Drawing, slide: Summary) {
-  const { theme, comparison } = slide
+  const { comparison } = slide
+  const accentInk = vrenaPalette.purple[700]
   const gap = 14
   const cardWidth = (1432 - 3 * gap) / 4
   const heights = comparison ? [194, 174] : [156, 134]
@@ -265,28 +262,28 @@ function drawSummary(ctx: Drawing, slide: Summary) {
     const valueY = y + cardHeight - (comparison ? 64 : 33)
     ctx.beginPath()
     ctx.roundRect(x, y, cardWidth, cardHeight, 20)
-    ctx.fillStyle = accent ? theme.accentSurface : theme.surface
+    ctx.fillStyle = accent ? vrenaPalette.purple[50] : vrenaPalette.white
     ctx.fill()
-    ctx.strokeStyle = accent ? theme.accentBorder : theme.border
+    ctx.strokeStyle = accent ? vrenaPalette.purple[200] : `${ink}17`
     ctx.lineWidth = 1.5
     ctx.stroke()
-    label(ctx, row.label, contentX, y + 45, { size: 21, weight: 600, color: accent ? theme.accentInk : theme.muted, width: contentWidth })
+    label(ctx, row.label, contentX, y + 45, { size: 21, weight: 600, color: accent ? accentInk : muted, width: contentWidth })
 
     const drawPrevious = (previous: string | undefined, start: number, limit: number) => {
       if (previous !== undefined) label(ctx, slide.previousLabel + ' · ' + previous, start, valueY + 33,
-        { size: 18, weight: 500, color: theme.muted, width: limit })
+        { size: 18, weight: 500, color: muted, width: limit })
     }
     if ('rates' in row) {
       const columnWidth = (contentWidth - 14) / 2
       row.rates.forEach((rate, column) => {
         const start = contentX + column * (columnWidth + 14)
-        label(ctx, rate.label, start, valueY - 36, { size: 18, weight: 500, color: theme.muted, width: columnWidth })
-        label(ctx, rate.value, start, valueY, { size: 34, weight: 730, color: theme.ink, width: columnWidth })
+        label(ctx, rate.label, start, valueY - 36, { size: 18, weight: 500, color: muted, width: columnWidth })
+        label(ctx, rate.value, start, valueY, { size: 34, weight: 730, color: ink, width: columnWidth })
         drawPrevious(rate.previous, start, columnWidth)
       })
       return
     }
-    label(ctx, row.value, contentX, valueY, { size: 39, weight: 730, color: accent ? theme.accentInk : theme.ink, width: contentWidth })
+    label(ctx, row.value, contentX, valueY, { size: 39, weight: 730, color: accent ? accentInk : ink, width: contentWidth })
     drawPrevious(row.previous, contentX, contentWidth)
   })
 }
@@ -299,21 +296,13 @@ function drawCover(ctx: Drawing, deck: Deck, logo: HTMLImageElement) {
   label(ctx, deck.venue, 103, 605, { size: 34, color: muted, width: 1390 })
 }
 
-async function loadLogo(theme: 'light' | 'dark') {
-  const logo = new Image()
-  logo.src = `/brand/vrena-logo-full-${theme}.png`
-  await logo.decode()
-  return logo
-}
-
 async function slideAssets() {
-  const darkSummary = window.matchMedia('(prefers-color-scheme: dark)').matches
+  const logo = new Image()
+  logo.src = '/brand/vrena-logo-full-light.png'
   const font = new FontFace('VRena Slide Inter', 'url("/fonts/InterVariable.woff2")', { weight: '100 900' })
-  const [logo, summaryLogo] = await Promise.all([
-    loadLogo('light'), darkSummary ? loadLogo('dark') : null, font.load(),
-  ])
+  await Promise.all([logo.decode(), font.load()])
   document.fonts.add(font)
-  return { logo, summaryLogo: summaryLogo ?? logo }
+  return logo
 }
 
 async function renderSlide(draw: (context: Drawing) => void) {
@@ -323,7 +312,7 @@ async function renderSlide(draw: (context: Drawing) => void) {
   const context = canvas.getContext('2d')
   if (!context) throw new Error('Chart export is unavailable in this browser.')
   context.scale(1.5, 1.5)
-  rect(context, 0, 0, width, height, '#ffffff')
+  rect(context, 0, 0, width, height, vrenaPalette.white)
   draw(context)
   const png = await new Promise<Blob>((resolve, reject) => {
     canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('A report chart could not be rendered.')), 'image/png')
@@ -336,7 +325,7 @@ const drawings = {
 }
 
 export async function downloadReportPowerPoint(deck: Deck) {
-  const { logo, summaryLogo } = await slideAssets()
+  const logo = await slideAssets()
   const images = [{ title: 'VRena Report', image: await renderSlide(ctx => drawCover(ctx, deck, logo)) }]
   const slides = deck.slides.flatMap(slide => slide.kind === 'ranking' && slide.rows.length > 8
     ? Array.from({ length: Math.ceil(slide.rows.length / 8) }, (_, index) => ({
@@ -345,9 +334,8 @@ export async function downloadReportPowerPoint(deck: Deck) {
     })) : [slide])
   for (const [index, slide] of slides.entries()) {
     const image = await renderSlide(ctx => {
-      const theme = slide.kind === 'summary' ? slide.theme : undefined
-      if (theme) rect(ctx, 0, 0, width, height, theme.background)
-      header(ctx, slide, deck.venue, theme ? summaryLogo : logo, index + 2, theme)
+      if (slide.kind === 'summary') rect(ctx, 0, 0, width, height, vrenaPalette.neutral[50])
+      header(ctx, slide, deck.venue, logo, index + 2)
       switch (slide.kind) {
         case 'trend': drawings.trend(ctx, slide); break
         case 'venue': drawings.venue(ctx, slide); break
