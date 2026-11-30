@@ -1,0 +1,25 @@
+name: Verify compact booking header geometry
+on:
+  pull_request:
+    branches: [fix/compact-mobile-booking-header]
+permissions:
+  contents: read
+jobs:
+  geometry:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - name: Use Ubuntu main archive
+        run: |
+          for source in /etc/apt/sources.list /etc/apt/sources.list.d/*.sources /etc/apt/sources.list.d/*.list /etc/apt/apt-mirrors.txt; do
+            [ -f "$source" ] || continue
+            sudo sed -i -E 's#https?://[[:alnum:].-]+\.ec2\.archive\.ubuntu\.com/ubuntu#https://archive.ubuntu.com/ubuntu#g' "$source"
+          done
+      - run: npx playwright install --with-deps chromium webkit
+      - run: node scripts/verify-mobile-header-geometry.cjs
