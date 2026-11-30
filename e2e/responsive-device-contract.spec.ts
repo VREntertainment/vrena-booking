@@ -64,6 +64,17 @@ for (const venue of ['ha-do-centrosa', 'cafe-des-stagiaires']) {
         const row = await sidebar.locator('.profile-chip, .language-picker > button, .sidebar-book-tab, .brand-logo').evaluateAll(items =>
           items.map(item => { const box = item.getBoundingClientRect(); return box.top + box.height / 2 }))
         expect(Math.max(...row) - Math.min(...row)).toBeLessThan(2)
+        const header = await sidebar.evaluate(element => {
+          const controls = [...element.querySelectorAll('.sidebar-book-tab, .profile-chip, .language-picker > button')]
+            .map(control => control.getBoundingClientRect())
+          return {
+            bottomGap: element.getBoundingClientRect().bottom - Math.max(...controls.map(control => control.bottom)),
+            minTarget: Math.min(...controls.map(control => control.height)),
+          }
+        })
+        expect(header.bottomGap).toBeGreaterThanOrEqual(0)
+        expect(header.bottomGap).toBeLessThanOrEqual(6)
+        expect(header.minTarget).toBeGreaterThanOrEqual(44)
       }
       const card = page.locator('.calendar-session-block').filter({ hasText: name })
       const readable = await card.locator('.calendar-session-compact').evaluate(el => {
