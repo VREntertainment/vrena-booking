@@ -258,6 +258,11 @@ for (const venue of ['ha-do-centrosa', 'cafe-des-stagiaires']) {
         await page.locator('.staff-summary-export').scrollIntoViewIfNeeded()
         const nav = await page.locator('.staff-console-nav').boundingBox()
         const header = await page.locator('aside').boundingBox()
+        const book = page.locator('.booking-focused-sidebar .sidebar-book-tab')
+        await expect(book).toBeVisible()
+        const shortcut = await book.boundingBox()
+        expect(shortcut!.y).toBeGreaterThanOrEqual(header!.y)
+        expect(shortcut!.y + shortcut!.height).toBeLessThanOrEqual(header!.y + header!.height)
         expect(nav!.y).toBeGreaterThanOrEqual(header!.y + header!.height - 1)
       }
       await page.screenshot({ path: `/tmp/vrena-e2e-results/responsive-${venue}-${info.project.name}.png` })
