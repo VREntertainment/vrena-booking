@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useId, useState, type ReactNode } from 'react'
 import { Banknote, MapPin } from 'lucide-react'
 import { ReportToolbarMenu } from './ReportToolbarMenu'
 import { brandedGameName } from '../../lib/anvio'
@@ -78,6 +78,7 @@ function gameLabel(id: string, catalog: Map<string, CatalogEntry>) {
 }
 
 export default function BusinessReport({ start, end, compareStart, compareEnd, compare, language, text, toolbar }: Props) {
+  const metricsId = useId()
   const [selectedVenues, setSelectedVenues] = useState<ReadonlySet<ReportVenue> | null>(null)
   const [revenueBasis, setRevenueBasis] = useState<'net' | 'gross'>('net')
   const [metric, setMetric] = useState<'revenue' | 'sales' | 'bookings' | 'players' | 'paidPlayers'>('revenue')
@@ -312,16 +313,38 @@ export default function BusinessReport({ start, end, compareStart, compareEnd, c
   const gameplayCoverage = loaded.current.played ? `${count(current.recordedSessions)} ${t.gameCoverage}` : t.gameMissing
   const gameplayEmpty = loaded.current.played ? t.gameEmpty : t.gameMissing
 
+  const summaryRows = summary.map(item => item.rates ? {
+    label: item.label,
+    rates: item.rates.map(rate => ({
+      label: rate.label,
+      value: displayPercent(rate.value),
+      previous: previous ? displayPercent(rate.previous) : undefined,
+    })),
+  } : {
+    label: item.label,
+    value: item.value == null ? '—' : item.format(item.value),
+    previous: previous ? (item.previous == null ? '—' : item.format(item.previous)) : undefined,
+  })
+
   async function exportPowerPoint() {
+    const cards = document.getElementById(metricsId)
+    if (!cards) return
+    const theme = getComputedStyle(cards)
+    const token = (name: string) => theme.getPropertyValue(name).trim()
     const vnd = language === 'vi' ? 'đồng' : 'VND'
     const titles = { summary: language === 'vi' ? 'Tổng quan' : 'Overview', games: language === 'vi' ? 'Phiên chơi' : 'Sessions' }
     const slides: ReportSlide[] = [
-      { kind: 'summary', title: titles.summary, period: comparedDates, previousLabel: t.previous,
-        rows: summary.map(item => item.rates ? {
-          label: `${item.label} (${t.occupiedSessions} / ${t.occupiedPlayerSlots})`,
-          value: item.rates.map(rate => displayPercent(rate.value)).join(' / '),
-          previous: previous ? item.rates.map(rate => displayPercent(rate.previous)).join(' / ') : undefined,
-        } : { label: item.label, value: item.value == null ? '—' : item.format(item.value), previous: item.previous == null ? undefined : item.format(item.previous) }) },
+      { kind: 'summary', title: titles.summary, period: comparedDates, previousLabel: t.previous, comparison: Boolean(previous),
+        rows: summaryRows, theme: {
+          background: token('--player-bg'),
+          surface: token('--player-surface-raised'),
+          border: token('--player-border'),
+          ink: token('--player-text'),
+          muted: token('--player-text-muted'),
+          accentSurface: token('--vrena-mode-accent-soft'),
+          accentBorder: token('--vrena-mode-accent-border'),
+          accentInk: token('--vrena-mode-accent-ink'),
+        } },
       { kind: 'trend', title: t.trend, period: comparedDates, unit: moneyMetric ? `${metrics[metric]} (${vnd})` : metrics[metric], labels: axis, series: trendSeries, format: moneyMetric ? shortMoney : count },
       ...(venueBars.length > 1 ? [{
         kind: 'venue' as const, title: t.venueComparison, period: currentDates, unit: venueAxis,
@@ -340,15 +363,15 @@ export default function BusinessReport({ start, end, compareStart, compareEnd, c
     await downloadReportPowerPoint({ from, to, dates: currentDates, venue: selectedVenueLabel, slides })
   }
   return <>{toolbar(controls, exportPowerPoint)}<div className={styles.dashboard}>
-    <dl className={styles.metrics}>{summary.map((item) => item.rates ? <div key={item.label} title={t.occupancyHelp}>
+    <dl id={metricsId} className={styles.metrics}>{summaryRows.map((item) => item.rates ? <div key={item.label} title={t.occupancyHelp}>
       <dt>{item.label}</dt>
       <dd className={styles.occupancyValues}>{item.rates.map(rate => <span key={rate.label}>
-        <small>{rate.label}</small><strong>{displayPercent(rate.value)}</strong>
-        {previous && <small>{t.previous} · {displayPercent(rate.previous)}</small>}
+        <small>{rate.label}</small><strong>{rate.value}</strong>
+        {rate.previous !== undefined && <small>{t.previous} · {rate.previous}</small>}
       </span>)}</dd>
     </div> : <div key={item.label}>
-      <dt>{item.label}</dt><dd>{item.value == null ? '—' : item.format(item.value)}</dd>
-      {previous && <small>{t.previous} · {item.previous == null ? '—' : item.format(item.previous)}</small>}
+      <dt>{item.label}</dt><dd>{item.value}</dd>
+      {item.previous !== undefined && <small>{t.previous} · {item.previous}</small>}
     </div>)}</dl>
     <div className={styles.grid}>
       <ReportPanel title={t.trend} period={comparedDates} description={t.trendDescription} wide actions={<div className={styles.controls}>
