@@ -10,7 +10,15 @@ type Trend = SlideHeader & { kind: 'trend'; unit: string; labels: string[]; seri
 type Venue = SlideHeader & { kind: 'venue'; unit: string; groups: { name: string; color: ChartColor; values: Point[]; details?: string[] }[]; periods: { label: string; dates: string; comparison?: boolean }[]; valueLabel: (value: Point) => string; format: (value: number) => string }
 type Heat = SlideHeader & { kind: 'heat'; unit: string; labels: string[]; rows: string[]; values: number[][]; max: number }
 type Ranking = SlideHeader & { kind: 'ranking'; unit: string; rows: RankingRow[]; format: (value: number) => string; empty: string; note?: string; legend?: { label: string; color: ChartColor }[] }
-type Summary = SlideHeader & { kind: 'summary'; previousLabel: string; rows: { label: string; value: string; previous?: string }[] }
+type SummaryValue = { label: string; value: string; previous?: string }
+type SummaryTheme = {
+  background: string; surface: string; border: string; ink: string; muted: string
+  accentSurface: string; accentBorder: string; accentInk: string
+}
+type Summary = SlideHeader & {
+  kind: 'summary'; previousLabel: string; comparison: boolean; theme: SummaryTheme
+  rows: (SummaryValue | { label: string; rates: SummaryValue[] })[]
+}
 export type ReportSlide = Trend | Venue | Heat | Ranking | Summary
 type Deck = { from: string; to: string; dates: string; venue: string; slides: ReportSlide[] }
 type Drawing = CanvasRenderingContext2D
@@ -69,14 +77,14 @@ function plotLegend(ctx: Drawing, items: { label: string; color: string; compari
   })
 }
 
-function header(ctx: Drawing, slide: SlideHeader, venue: string, logo: HTMLImageElement, page: number) {
-  label(ctx, slide.title, 84, 104, { size: 54, weight: 740, width: 1390 })
-  label(ctx, slide.period, 86, 150, { size: 25, color: muted, width: 1370 })
-  line(ctx, 84, 181, 1516, 181, grid, 2)
-  line(ctx, 84, 812, 1516, 812, grid, 2)
+function header(ctx: Drawing, slide: SlideHeader, venue: string, logo: HTMLImageElement, page: number, theme?: SummaryTheme) {
+  label(ctx, slide.title, 84, 104, { size: 54, weight: 740, color: theme?.ink, width: 1390 })
+  label(ctx, slide.period, 86, 150, { size: 25, color: theme?.muted ?? muted, width: 1370 })
+  line(ctx, 84, 181, 1516, 181, theme?.border ?? grid, 2)
+  line(ctx, 84, 812, 1516, 812, theme?.border ?? grid, 2)
   drawLogo(ctx, logo, 84, 832, 95)
-  label(ctx, venue, 205, 852, { size: 19, color: muted, width: 1170 })
-  label(ctx, String(page), 1516, 852, { size: 19, color: muted, align: 'right' })
+  label(ctx, venue, 205, 852, { size: 19, color: theme?.muted ?? muted, width: 1170 })
+  label(ctx, String(page), 1516, 852, { size: 19, color: theme?.muted ?? muted, align: 'right' })
 }
 
 function drawLogo(ctx: Drawing, logo: HTMLImageElement, x: number, y: number, w: number) {
@@ -138,35 +146,52 @@ function drawTrend(ctx: Drawing, slide: Trend) {
   })
 }
 
+function venueBar(ctx: Drawing, x: number, y: number, w: number, h: number, color: string, comparison?: boolean) {
+  rect(ctx, x, y, w, h, color, comparison ? .16 : 1)
+  if (!comparison) return
+  ctx.save()
+  ctx.lineWidth = 2
+  ctx.strokeStyle = color
+  ctx.setLineDash([7, 5])
+  ctx.strokeRect(x, y, w, h)
+  ctx.restore()
+}
+
 function drawVenue(ctx: Drawing, slide: Venue) {
-  const left = 360, right = 1390, top = 303, bottom = 691
+  const left = 450, right = 1175, top = 304, bottom = 700
   const scale = plotScale(slide.groups.flatMap(group => group.values), right, left)
   const zero = scale.position(0)
   const groupSlot = (bottom - top) / slide.groups.length
-  const groupHeight = Math.min(112, groupSlot * .73)
-  const barHeight = groupHeight / slide.periods.length
-  plotLegend(ctx, slide.periods.map(period => ({ label: period.label + '  ' + period.dates, color: muted, comparison: period.comparison })), 229)
+  const rowHeight = Math.min(60, (groupSlot - 14) / slide.periods.length)
+
+  slide.periods.forEach((period, index) => {
+    const x = 84 + index * 715
+    venueBar(ctx, x, 225, 42, 16, muted, period.comparison)
+    label(ctx, period.label, x + 56, 241, { size: 25, weight: 700, width: 620 })
+    label(ctx, period.dates, x + 56, 272, { size: 22, color: muted, width: 620 })
+  })
+
   scale.ticks.forEach(tick => {
     const x = scale.position(tick)
-    line(ctx, x, top - 11, x, bottom + 12, tick === 0 ? axisColor : grid, 1.5)
-    label(ctx, slide.format(tick), x, bottom + 43, { size: 21, color: muted, align: 'center', width: 100 })
+    line(ctx, x, top, x, bottom, tick === 0 ? axisColor : grid, 1.5)
+    label(ctx, slide.format(tick), x, bottom + 40, { size: 21, color: muted, align: 'center', width: 92 })
   })
   slide.groups.forEach((group, index) => {
     const center = top + (index + .5) * groupSlot
-    label(ctx, group.name, left - 25, center + 8, { size: 26, weight: 620, align: 'right', width: 255 })
-    group.values.forEach((value, bin) => {
-      const topBar = center - groupHeight / 2 + bin * barHeight
+    label(ctx, group.name, 84, center + 8, { size: 26, weight: 680, width: 190 })
+    slide.periods.forEach((period, bin) => {
+      const value = group.values[bin] ?? null
+      const y = center + (bin - (slide.periods.length - 1) / 2) * rowHeight
       const x = value == null ? zero : scale.position(value)
-      if (value) rect(ctx, Math.min(zero, x), topBar, Math.abs(x - zero), barHeight - 8, palette[group.color], slide.periods[bin]?.comparison ? .60 : 1)
-      const exact = slide.valueLabel(value)
-      label(ctx, exact, Math.max(zero, x) + 12, topBar + barHeight * .55, { size: 25, weight: 710, width: 106 })
+      const color = palette[group.color]
+      label(ctx, period.label, left - 20, y + 7, { size: 21, color: period.comparison ? muted : ink, weight: period.comparison ? 500 : 680, align: 'right', width: 145 })
+      if (value) venueBar(ctx, Math.min(zero, x), y - 15, Math.abs(x - zero), 30, color, period.comparison)
       const detail = group.details?.[bin]
-      if (!detail) return
-      if (x - zero > 365) label(ctx, detail, x - 15, topBar + barHeight * .55, { size: 21, weight: 650, color: '#101819', align: 'right', width: x - zero - 30 })
-      else label(ctx, detail, Math.max(zero, x) + 128, topBar + barHeight * .55, { size: 19, color: muted, width: Math.max(100, 1510 - Math.max(zero, x) - 128) })
+      label(ctx, slide.valueLabel(value), right + 30, y + (detail ? 0 : 8), { size: 24, weight: 710, width: 310 })
+      if (detail) label(ctx, detail, right + 30, y + 22, { size: 18, color: muted, width: 310 })
     })
   })
-  label(ctx, slide.unit, (left + right) / 2, bottom + 84, { size: 23, color: muted, align: 'center' })
+  label(ctx, slide.unit, (left + right) / 2, bottom + 78, { size: 23, color: muted, align: 'center' })
 }
 
 function drawHeat(ctx: Drawing, slide: Heat) {
@@ -225,13 +250,44 @@ function drawRanking(ctx: Drawing, slide: Ranking) {
 }
 
 function drawSummary(ctx: Drawing, slide: Summary) {
+  const { theme, comparison } = slide
+  const gap = 14
+  const cardWidth = (1432 - 3 * gap) / 4
+  const heights = comparison ? [194, 174] : [156, 134]
   slide.rows.forEach((row, index) => {
-    const x = 84 + index % 4 * 359
-    const y = 280 + Math.floor(index / 4) * 235
-    line(ctx, x, y - 38, x + 325, y - 38, grid, 2)
-    label(ctx, row.label, x, y, { size: 25, color: muted, width: 320 })
-    label(ctx, row.value, x, y + 75, { size: 49, weight: 760, width: 320 })
-    if (row.previous) label(ctx, slide.previousLabel + ' · ' + row.previous, x, y + 121, { size: 20, color: muted, width: 320 })
+    const rowIndex = Math.floor(index / 4)
+    const x = 84 + index % 4 * (cardWidth + gap)
+    const y = 224 + rowIndex * (heights[0] + gap)
+    const cardHeight = heights[rowIndex]
+    const accent = index === 0
+    const contentX = x + 26
+    const contentWidth = cardWidth - 52
+    const valueY = y + cardHeight - (comparison ? 64 : 33)
+    ctx.beginPath()
+    ctx.roundRect(x, y, cardWidth, cardHeight, 20)
+    ctx.fillStyle = accent ? theme.accentSurface : theme.surface
+    ctx.fill()
+    ctx.strokeStyle = accent ? theme.accentBorder : theme.border
+    ctx.lineWidth = 1.5
+    ctx.stroke()
+    label(ctx, row.label, contentX, y + 45, { size: 21, weight: 600, color: accent ? theme.accentInk : theme.muted, width: contentWidth })
+
+    const drawPrevious = (previous: string | undefined, start: number, limit: number) => {
+      if (previous !== undefined) label(ctx, slide.previousLabel + ' · ' + previous, start, valueY + 33,
+        { size: 18, weight: 500, color: theme.muted, width: limit })
+    }
+    if ('rates' in row) {
+      const columnWidth = (contentWidth - 14) / 2
+      row.rates.forEach((rate, column) => {
+        const start = contentX + column * (columnWidth + 14)
+        label(ctx, rate.label, start, valueY - 36, { size: 18, weight: 500, color: theme.muted, width: columnWidth })
+        label(ctx, rate.value, start, valueY, { size: 34, weight: 730, color: theme.ink, width: columnWidth })
+        drawPrevious(rate.previous, start, columnWidth)
+      })
+      return
+    }
+    label(ctx, row.value, contentX, valueY, { size: 39, weight: 730, color: accent ? theme.accentInk : theme.ink, width: contentWidth })
+    drawPrevious(row.previous, contentX, contentWidth)
   })
 }
 
@@ -243,13 +299,21 @@ function drawCover(ctx: Drawing, deck: Deck, logo: HTMLImageElement) {
   label(ctx, deck.venue, 103, 605, { size: 34, color: muted, width: 1390 })
 }
 
-async function slideAssets() {
+async function loadLogo(theme: 'light' | 'dark') {
   const logo = new Image()
-  logo.src = '/brand/vrena-logo-full-light.png'
-  const font = new FontFace('VRena Slide Inter', 'url("/fonts/InterVariable.woff2")', { weight: '100 900' })
-  await Promise.all([logo.decode(), font.load()])
-  document.fonts.add(font)
+  logo.src = `/brand/vrena-logo-full-${theme}.png`
+  await logo.decode()
   return logo
+}
+
+async function slideAssets() {
+  const darkSummary = window.matchMedia('(prefers-color-scheme: dark)').matches
+  const font = new FontFace('VRena Slide Inter', 'url("/fonts/InterVariable.woff2")', { weight: '100 900' })
+  const [logo, summaryLogo] = await Promise.all([
+    loadLogo('light'), darkSummary ? loadLogo('dark') : null, font.load(),
+  ])
+  document.fonts.add(font)
+  return { logo, summaryLogo: summaryLogo ?? logo }
 }
 
 async function renderSlide(draw: (context: Drawing) => void) {
@@ -272,7 +336,7 @@ const drawings = {
 }
 
 export async function downloadReportPowerPoint(deck: Deck) {
-  const logo = await slideAssets()
+  const { logo, summaryLogo } = await slideAssets()
   const images = [{ title: 'VRena Report', image: await renderSlide(ctx => drawCover(ctx, deck, logo)) }]
   const slides = deck.slides.flatMap(slide => slide.kind === 'ranking' && slide.rows.length > 8
     ? Array.from({ length: Math.ceil(slide.rows.length / 8) }, (_, index) => ({
@@ -281,7 +345,9 @@ export async function downloadReportPowerPoint(deck: Deck) {
     })) : [slide])
   for (const [index, slide] of slides.entries()) {
     const image = await renderSlide(ctx => {
-      header(ctx, slide, deck.venue, logo, index + 2)
+      const theme = slide.kind === 'summary' ? slide.theme : undefined
+      if (theme) rect(ctx, 0, 0, width, height, theme.background)
+      header(ctx, slide, deck.venue, theme ? summaryLogo : logo, index + 2, theme)
       switch (slide.kind) {
         case 'trend': drawings.trend(ctx, slide); break
         case 'venue': drawings.venue(ctx, slide); break
