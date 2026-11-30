@@ -57,7 +57,7 @@ export type AccountantExportReportId =
   | 'accountant_journal'
   | 'audit_trail'
 
-export type StaffPaymentMethod = 'cash' | 'bank_transfer' | 'card_manual' | 'momo_manual' | 'vnpay'
+export type StaffPaymentMethod = 'cash' | 'bank_transfer' | 'card_manual' | 'momo_manual' | 'vnpay' | 'loyalty_points'
 
 export type StaffDiscountValueUnit = 'percentage' | 'fixed_amount'
 

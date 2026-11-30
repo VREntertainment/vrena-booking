@@ -11,7 +11,7 @@ values ('89000000-0000-4000-8000-000000000003','89000000-0000-4000-8000-00000000
 insert into public.staff_orders(id,order_number,session_id,game_id,arena_id,booking_date,booking_time,players_count,total,subtotal,order_status)
 values ('89000000-0000-4000-8000-000000000004','ORDERS-SPLITS-TEST','89000000-0000-4000-8000-000000000003',(select id from public.staff_games where slug='city-z'),'arena-1',current_date+190,'17:00',1,240000,240000,'confirmed');
 create temp table split_payloads(name text, payload jsonb);
-insert into split_payloads values ('valid','[{"id":"89000000-0000-4000-8000-000000000011","method":"cash","amount":40000},{"id":"89000000-0000-4000-8000-000000000012","method":"card_manual","amount":60000}]');
+insert into split_payloads values ('valid','[{"id":"89000000-0000-4000-8000-000000000011","method":"cash","amount":40000},{"id":"89000000-0000-4000-8000-000000000012","method":"loyalty_points","amount":60000}]');
 grant select on split_payloads to authenticated;
 select ok(not has_function_privilege('anon','public.staff_record_order_payments(uuid,jsonb)','execute'),'Anon cannot save split payments');
 select ok(not has_function_privilege('anon','public.staff_adjust_order_total(uuid,integer,text,timestamptz)','execute'),'Anon cannot reprice');
@@ -28,6 +28,8 @@ select lives_ok($q$select public.staff_record_order_payments('89000000-0000-4000
 select lives_ok($q$select public.staff_record_order_payments('89000000-0000-4000-8000-000000000004',(select payload from split_payloads where name='valid'))$q$,'Retry succeeds');
 select is((select count(*)::int from public.staff_order_payments where order_id='89000000-0000-4000-8000-000000000004'),2,'Retry does not duplicate splits');
 select is((select payment_status||'/'||payment_method from public.staff_orders where order_number='ORDERS-SPLITS-TEST'),'partially_paid/split','Partial split status is accurate');
+select is((select amount from public.staff_order_payments where order_id='89000000-0000-4000-8000-000000000004' and payment_method='loyalty_points'),60000,'Loyalty points are recorded as a separate receipt');
+select is((public.staff_business_net_sales(current_date+190,current_date+190)#>>'{days,0,gross_sales}')::int,40000,'Collected revenue excludes the loyalty tender');
 select throws_ok($q$select public.staff_adjust_order_total(id,300000,' ',updated_at) from public.staff_orders where order_number='ORDERS-SPLITS-TEST'$q$,'P0001','A reason is required for a price adjustment.','Blank reason rejected');
 select throws_ok($q$select public.staff_adjust_order_total(id,300000,'Package change','2000-01-01') from public.staff_orders where order_number='ORDERS-SPLITS-TEST'$q$,'P0001','This order has changed. Refresh it before saving.','Stale total edit rejected');
 select throws_ok($q$select public.staff_adjust_order_total(id,90000,'Package change',updated_at) from public.staff_orders where order_number='ORDERS-SPLITS-TEST'$q$,'P0001','The total cannot be lower than recorded payments.','Cannot reprice below receipts');

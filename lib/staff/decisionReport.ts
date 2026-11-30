@@ -132,7 +132,7 @@ export function decisionFinancial(orders: ReportOrderFact[], receipts: ReportRec
     group.push(receipt)
     paymentByOrder.set(receipt.order_id, group)
   }
-  const methodTotals = { cash: 0, bank_transfer: 0, card_manual: 0, momo_manual: 0, vnpay: 0 }
+  const methodTotals = { cash: 0, bank_transfer: 0, card_manual: 0, momo_manual: 0, vnpay: 0, loyalty_points: 0 }
   function recordMethod(method: string, amount: number) {
     if (Object.hasOwn(methodTotals, method)) methodTotals[method as keyof typeof methodTotals] += amount
   }

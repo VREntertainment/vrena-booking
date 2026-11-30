@@ -53,7 +53,8 @@ function VoucherEditor({ order, payments, language, onChanged }: Props) {
     })
     return () => { active = false }
   }, [order.id, version])
-  const selected = payments.find(p => p.id === receipt)
+  const convertiblePayments = payments.filter(p => p.amount > 0 && p.payment_method !== 'loyalty_points')
+  const selected = convertiblePayments.find(p => p.id === receipt)
   const historical = payments.length === 0 && order.payment_status === 'paid' && ['cash','bank_transfer','card_manual','momo_manual','vnpay'].includes(order.payment_method)
   const available = selected ? Math.min(order.total, Math.max(0, availablePaymentCredit(selected.id, selected.amount, vouchers) - Number(deletedCredits[selected.id] ?? 0))) : historical ? order.total : 0
   const paid = payments.length ? payments.reduce((sum, p) => sum + p.amount, 0) : order.payment_status === 'paid' ? order.total : 0
@@ -94,7 +95,7 @@ function VoucherEditor({ order, payments, language, onChanged }: Props) {
         <label>{vi ? 'Khoản thanh toán' : 'Receipt'}<select disabled={!!uncertain} value={receipt} onChange={e => { setReceipt(e.target.value); setAmount('') }}>
           {historical && <option value="">{vi ? 'Thanh toán cũ đã hoàn tất' : 'Historical completed payment'} · {formatVnd(order.total)}</option>}
           {!payments.some(p => p.amount > 0) && !historical && <option value="">{vi ? 'Chưa có biên nhận đủ điều kiện' : 'No eligible receipt'}</option>}
-          {payments.filter(p => p.amount > 0).map(p => <option key={p.id} value={p.id}>{paymentMethodLabel(p.payment_method, staffConsoleText[language])} · {formatVnd(p.amount)}</option>)}
+          {convertiblePayments.map(p => <option key={p.id} value={p.id}>{paymentMethodLabel(p.payment_method, staffConsoleText[language])} · {formatVnd(p.amount)}</option>)}
         </select></label>
         <p>{vi ? 'Có thể chuyển' : 'Available to convert'}: {formatVnd(available)}</p>
         <label>{vi ? 'Số tiền chuyển (VND)' : 'Conversion amount (VND)'}<input required inputMode="numeric" pattern="[0-9,]+" disabled={!!uncertain} value={voucherMoneyInput(amount)} onChange={e => setAmount(e.target.value.replaceAll(',', ''))} /></label>

@@ -261,6 +261,7 @@ export default function BusinessReport({ start, end, compareStart, compareEnd, c
     { label: text.paymentMethods.card_manual, value: financial.methodTotals.card_manual },
     { label: text.paymentMethods.momo_manual, value: financial.methodTotals.momo_manual },
     { label: text.paymentMethods.vnpay, value: financial.methodTotals.vnpay },
+    { label: text.paymentMethods.loyalty_points, value: financial.methodTotals.loyalty_points },
     { label: text.unpaid, value: financial.unpaidAmount },
   ].sort((a, b) => b.value - a.value)
   const paymentNotes = `${text.labels.totalPaid} ${money(financial.totalPaid)} · ${text.labels.discounts} ${money(financial.discounts)}`
