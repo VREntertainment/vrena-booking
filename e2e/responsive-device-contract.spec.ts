@@ -65,7 +65,7 @@ for (const venue of ['ha-do-centrosa', 'cafe-des-stagiaires']) {
           items.map(item => { const box = item.getBoundingClientRect(); return box.top + box.height / 2 }))
         expect(Math.max(...row) - Math.min(...row)).toBeLessThan(2)
         const header = await sidebar.evaluate(element => {
-          const controls = [...element.querySelectorAll('.sidebar-book-tab, .sidebar-staff-tab')]
+          const controls = [...element.querySelectorAll('.sidebar-book-tab, .profile-chip, .language-picker > button')]
             .map(control => control.getBoundingClientRect())
           return {
             bottomGap: element.getBoundingClientRect().bottom - Math.max(...controls.map(control => control.bottom)),
