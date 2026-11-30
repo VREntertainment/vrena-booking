@@ -13,6 +13,7 @@ import { supabase } from '../../lib/supabase/client'
 import { bookingCategoryCopy } from '../../lib/bookingMetadata'
 import { bookingSourceLabel } from '../../lib/staff/reportDisplay'
 import { loadDecisionReport } from './decisionReportData'
+import MonthlyRevenueChart from './MonthlyRevenueChart'
 import { ReportHeatmap, ReportPanel, ReportRanking, ReportTrend, ReportVenueBars, ReportVenueLegend, reportNumber, type ChartColor } from './reportCharts'
 import styles from './ReportCharts.module.css'
 
@@ -420,6 +421,8 @@ export default function BusinessReport({ start, end, compareStart, compareEnd, c
       <ReportPanel title={sourcesTitle} period={currentDates} description={selectedVenueLabel}>
         <ReportRanking rows={sources} valueLabel={count} empty={t.noData} />
       </ReportPanel>
+      <MonthlyRevenueChart language={language} venue={filter} venueLabel={selectedVenueLabel}
+        basis={revenueKey} revenueLabel={revenueLabel} color={dotColor} formatValue={money} formatTick={shortMoney} />
     </div>
   </div></>
 }

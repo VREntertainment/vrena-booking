@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { reportPresetRange } from './staff/dates.ts'
-import { decisionFinancial, decisionPeriod, type ReportOrderFact } from './staff/decisionReport.ts'
+import { decisionFinancial, decisionPeriod, monthlyReportRevenue, type ReportOrderFact } from './staff/decisionReport.ts'
 
 function order(id: string, overrides: Partial<ReportOrderFact> = {}): ReportOrderFact {
   return {
@@ -140,4 +140,24 @@ test('the free trial metric counts unique active sessions in the selected dates 
   assert.equal(count('2026-11-23', 'all'), 2)
   assert.equal(count('2026-11-22', 'ha-do-centrosa'), 1)
   assert.equal(count('2026-11-22', 'cafe-des-stagiaires'), 0)
+})
+
+test('monthly revenue starts in January, filters venues and stops at the end of the reporting day', () => {
+  const rows = [
+    { sale_date: '2025-12-31', venue_key: 'ha-do-centrosa', net_sales: 100 },
+    { sale_date: '2026-01-01', venue_key: 'ha-do-centrosa', net_sales: 18.5, gross_sales: 20 },
+    { sale_date: '2026-01-31', venue_key: 'ha-do-centrosa', net_sales: 9.25, gross_sales: 10 },
+    { sale_date: '2026-01-31', venue_key: 'cafe-des-stagiaires', net_sales: 9.25 },
+    { sale_date: '2026-03-01', venue_key: 'ha-do-centrosa', net_sales: 37, gross_sales: 40 },
+    { sale_date: '2026-03-02', venue_key: 'ha-do-centrosa', net_sales: 100 },
+  ]
+  const through = '2026-03-01'
+  assert.deepEqual(monthlyReportRevenue(through, rows, new Set(['ha-do-centrosa'])), [
+    { start: '2026-01-01', netSales: 27.75, grossSales: 30 },
+    { start: '2026-02-01', netSales: 0, grossSales: 0 },
+    { start: '2026-03-01', netSales: 37, grossSales: 40 },
+  ])
+  assert.deepEqual(monthlyReportRevenue(through, rows, 'all')[0], {
+    start: '2026-01-01', netSales: 37, grossSales: null,
+  })
 })
