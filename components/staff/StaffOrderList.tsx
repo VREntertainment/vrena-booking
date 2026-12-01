@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState, type ReactNode, type Ref } from 're
 import { ChevronDown, Ellipsis, Wallet } from 'lucide-react'
 import { staffDateLabel, normalizeTime } from '../../lib/staff/dates'
 import { formatVnd } from '../../lib/staff/formatting'
+import { centreMallName, centreMallVenue } from '../../lib/centreMallEvent'
 import { reportVenue, type ReportVenue } from '../../lib/staff/decisionReport'
 import { paymentMethodLabel, paymentStatusLabel } from '../../lib/staff/payments'
 import { staffConsoleText } from '../../lib/staff/copy'
@@ -104,7 +105,7 @@ export function StaffOrderTableRow({
 }: TableRowProps) {
   const labels = copy[language]
   const text = staffConsoleText[language]
-  const venueName = venue === 'cafe-des-stagiaires' ? 'Vrena Thao Dien' : venue === 'ha-do-centrosa' ? 'Hà Đô Centrosa' : labels.unspecified
+  const venueName = venue === 'cafe-des-stagiaires' ? 'Vrena Thao Dien' : venue === 'ha-do-centrosa' ? 'Hà Đô Centrosa' : venue === centreMallVenue ? centreMallName : labels.unspecified
   const hasBalance = balance !== null && balance > 0
   return (
     <tr role="row" className={`${styles.row}${highlighted ? ' staff-order-just-created' : ''}`}

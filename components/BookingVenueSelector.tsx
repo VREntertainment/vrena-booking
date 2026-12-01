@@ -1,13 +1,24 @@
 'use client'
 
-import { type ReactNode, useEffect, useRef } from 'react'
+import { type ReactNode, useEffect, useRef, useSyncExternalStore } from 'react'
+import Link from 'next/link'
+import { centreMallCopy, centreMallName, centreMallPath } from '../lib/centreMallEvent'
+import type { LanguageCode } from '../lib/i18n/languages'
 import { MapPin, ArrowUpRight } from 'lucide-react'
 import type { TranslationMap } from '../lib/i18n/loadTranslation'
+
+const centreMallClosesAt = Date.parse('2027-01-03T15:00:00Z')
+function subscribeEventAvailability(update: () => void) {
+  const timer = window.setInterval(update, 60_000)
+  return () => window.clearInterval(timer)
+}
+const centreMallIsOpenForBooking = () => Date.now() < centreMallClosesAt
 
 export type BookingVenueId = 'ha-do-centrosa' | 'cafe-des-stagiaires'
 
 type BookingVenueSelectorProps = {
   gameGuideTrigger?: ReactNode
+  language: LanguageCode
   allowedVenueKeys?: string[]
   onChange: (venue: BookingVenueId) => void
   text: TranslationMap
@@ -54,8 +65,9 @@ function VenueHoursPill({ label }: { label: string }) {
   )
 }
 
-export default function BookingVenueSelector({ allowedVenueKeys, gameGuideTrigger, onChange, text, value }: BookingVenueSelectorProps) {
+export default function BookingVenueSelector({ allowedVenueKeys, gameGuideTrigger, language, onChange, text, value }: BookingVenueSelectorProps) {
   const carouselRef = useRef<HTMLDivElement>(null)
+  const showCentreMall = useSyncExternalStore(subscribeEventAvailability, centreMallIsOpenForBooking, () => false)
   useEffect(() => {
     const carousel = carouselRef.current
     const selected = carousel?.querySelector<HTMLElement>('[aria-checked="true"]')?.parentElement
@@ -114,6 +126,22 @@ export default function BookingVenueSelector({ allowedVenueKeys, gameGuideTrigge
               venue="cafe-des-stagiaires"
             />
           </div>
+          {allowedVenueKeys === undefined && showCentreMall && (
+            <div className="booking-venue-option-shell" role="presentation">
+              <Link href={centreMallPath + '?lang=' + language} className="booking-venue-option">
+                <span className="booking-venue-map-placeholder" aria-hidden="true" />
+                <span className="booking-venue-copy">
+                  <strong>{centreMallName}</strong>
+                  <VenueHoursPill label={new Intl.DateTimeFormat(language, { dateStyle: 'medium', timeZone: 'UTC' }).formatRange(new Date('2027-01-01'), new Date('2027-01-03'))} />
+                  <small>{centreMallCopy[language][0]}</small>
+                </span>
+              </Link>
+              <a className="booking-venue-map" aria-label={centreMallName + ' · Google Maps'} target="_blank" rel="noopener noreferrer"
+                href="https://www.google.com/maps/search/?api=1&query=Centre+Mall+Vo+Van+Kiet+1466">
+                <MapPin size={28} aria-hidden="true" />
+              </a>
+            </div>
+          )}
         </div>
       <div className="booking-venue-guide">{gameGuideTrigger}</div>
     </section>

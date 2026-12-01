@@ -5,6 +5,7 @@ import { Banknote, MapPin } from 'lucide-react'
 import { ReportToolbarMenu } from './ReportToolbarMenu'
 import { brandedGameName } from '../../lib/anvio'
 import { orderedRange, previousPeriodRange, reportPresetRange } from '../../lib/staff/dates'
+import { centreMallName, centreMallVenue } from '../../lib/centreMallEvent'
 import { decisionFinancial, decisionPeriod, reportDayCount, reportVenue, reportVenueKeys, type ReportVenue, type ReportVenueFilter } from '../../lib/staff/decisionReport'
 import { reportOccupancy } from '../../lib/staff/reportOccupancy'
 import type { StaffConsoleCopy } from '../../lib/staff/copy'
@@ -26,7 +27,7 @@ type VenueMetric = 'revenue' | 'bookings' | 'players' | 'paidPlayers'
 type Facts = Awaited<ReturnType<typeof loadDecisionReport>>
 type CatalogEntry = { id: string; title: string; parent_slug: string; kind: string }
 type Snapshot = { key: string; current: Facts; previous: Facts | null; locations: string[]; games: CatalogEntry[] }
-const colors: Record<ReportVenue, ChartColor> = { 'ha-do-centrosa': 'hado', 'cafe-des-stagiaires': 'thao', other: 'other' }
+const colors: Record<ReportVenue, ChartColor> = { 'ha-do-centrosa': 'hado', 'cafe-des-stagiaires': 'thao', [centreMallVenue]: 'secondary', other: 'other' }
 const wholeDate = (date: string) => new Date(`${date}T00:00:00Z`)
 const labelDate = (date: string, language: string) => new Intl.DateTimeFormat(language === 'vi' ? 'vi-VN' : 'en-GB', {
   day: 'numeric', month: 'short', timeZone: 'UTC',
@@ -120,7 +121,7 @@ export default function BusinessReport({ start, end, compareStart, compareEnd, c
   }, [from, to, compare, compareFrom, compareTo, key])
 
   const loaded = snapshot?.key === key ? snapshot : null
-  const venueNames = { 'ha-do-centrosa': 'Hà Đô Centrosa', 'cafe-des-stagiaires': 'Thảo Điền', other: t.other }
+  const venueNames = { 'ha-do-centrosa': 'Hà Đô Centrosa', 'cafe-des-stagiaires': 'Thảo Điền', [centreMallVenue]: centreMallName, other: t.other }
   const locations = reportVenueKeys.filter((item) => snapshot?.locations.includes(item) || snapshot?.current.orders.some((order) =>
     item === reportVenue(order.sessions?.venue_key, order.arena_id)))
   const selected = selectedVenues ? locations.filter((item) => selectedVenues.has(item)) : locations

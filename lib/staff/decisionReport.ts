@@ -1,4 +1,6 @@
-export const reportVenueKeys = ['ha-do-centrosa', 'cafe-des-stagiaires', 'other'] as const
+import { centreMallVenue } from '../centreMallEvent.ts'
+
+export const reportVenueKeys = ['ha-do-centrosa', 'cafe-des-stagiaires', centreMallVenue, 'other'] as const
 export type ReportVenue = typeof reportVenueKeys[number]
 export type ReportVenueFilter = ReportVenue | 'all'
 type LinkedSession = { date: string; venue_key: string | null; status?: string; booking_category?: string | null; deleted_at?: string | null }
@@ -13,7 +15,8 @@ export type ReportPlayedFact = { session_id: string; game_ids: string[]; session
 const excluded = new Set(['draft', 'cancelled', 'refunded'])
 
 export function reportVenue(key: string | null | undefined, arena?: string | null): ReportVenue {
-  if (key) return key === 'ha-do-centrosa' || key === 'cafe-des-stagiaires' ? key : 'other'
+  if (key) return key === 'ha-do-centrosa' || key === 'cafe-des-stagiaires' || key === centreMallVenue ? key : 'other'
+  if (arena === 'centre-mall:arena-1') return centreMallVenue
   if (arena === 'cafe:arena-1') return 'cafe-des-stagiaires'
   return arena && ['arena-1', 'arena-2', 'sim-racing-1', 'sim-racing-2'].includes(arena) ? 'ha-do-centrosa' : 'other'
 }
@@ -129,7 +132,7 @@ export function decisionPeriod(start: string, end: string, orders: ReportOrderFa
       || record.sessions.status === 'cancelled' || !record.game_ids.length) continue
     recordedSessions.add(record.session_id)
     for (const id of new Set(record.game_ids)) {
-      const tally = games.get(id) ?? { 'ha-do-centrosa': 0, 'cafe-des-stagiaires': 0, other: 0 }
+      const tally = games.get(id) ?? { 'ha-do-centrosa': 0, 'cafe-des-stagiaires': 0, [centreMallVenue]: 0, other: 0 }
       tally[gameVenue]++
       games.set(id, tally)
     }
