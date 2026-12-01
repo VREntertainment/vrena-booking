@@ -113,7 +113,17 @@ export function ReportTrend({ label, labels, series, mode = 'line', showAllLabel
 }) {
   const [focus, setFocus] = useState<number | null>(null)
   const [showData, setShowData] = useState(false)
-  const values = series.flatMap((item) => item.values.filter((value): value is number => value != null && Number.isFinite(value)))
+  const totalLabel = language === 'vi' ? 'Tổng cộng' : 'Total'
+  const totals = showTotal ? labels.map((_, index) => {
+    const points = series.map(item => item.values[index])
+    return points.some(point => point == null || !Number.isFinite(point))
+      ? null
+      : points.reduce<number>((total, point) => total + (point ?? 0), 0)
+  }) : []
+  const plotSeries: (Series & { total?: boolean })[] = showTotal && mode === 'columns'
+    ? [...series, { label: totalLabel, color: 'other', values: totals, total: true }]
+    : series
+  const values = plotSeries.flatMap((item) => item.values.filter((value): value is number => value != null && Number.isFinite(value)))
   if (!labels.length || !values.length) return <p className={styles.empty}>{language === 'vi' ? 'Không có dữ liệu trong kỳ này.' : 'No data for this period.'}</p>
 
   const scale = reportScale(values)
@@ -127,12 +137,9 @@ export function ReportTrend({ label, labels, series, mode = 'line', showAllLabel
     : Math.round((position - 0.02) * last / 0.96)))
   const path = (points: ChartPoint[]) => points.map((point, index) => point == null ? ''
     : `${index === 0 || points[index - 1] == null ? 'M' : 'L'} ${x(index)} ${scale.y(point)}`).join(' ')
-  const totalLabel = language === 'vi' ? 'Tổng cộng' : 'Total'
   const totalAt = (index: number) => {
-    const points = series.map(item => item.values[index])
-    return points.some(point => point == null || !Number.isFinite(point))
-      ? '—'
-      : valueLabel(points.reduce<number>((total, point) => total + (point ?? 0), 0))
+    const total = totals[index]
+    return total == null ? '—' : valueLabel(total)
   }
   const summary = [
     ...(showTotal ? [`${totalLabel}: ${totalAt(active)}`] : []),
@@ -144,7 +151,8 @@ export function ReportTrend({ label, labels, series, mode = 'line', showAllLabel
 
   return <div className={styles.trend}>
     <div className={styles.legend}>
-      {series.map((line) => <span key={line.label}><i data-color={line.color} data-comparison={line.comparison || undefined} />{line.label}</span>)}
+      {plotSeries.map((line) => <span key={line.label}><i data-color={line.color}
+        data-comparison={line.comparison || undefined} data-total={line.total || undefined} />{line.label}</span>)}
     </div>
     <div className={styles.plotFrame}>
       <div className={styles.scale} aria-hidden="true">
@@ -171,16 +179,18 @@ export function ReportTrend({ label, labels, series, mode = 'line', showAllLabel
         <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
           {scale.ticks.map((tick) => <line key={tick} className={tick === 0 ? styles.baseline : styles.gridline} x2="100" y1={scale.y(tick)} y2={scale.y(tick)} />)}
           <line className={styles.cursor} x1={x(active)} x2={x(active)} y2="100" />
-          {series.map((line, lineIndex) => mode === 'line'
+          {plotSeries.map((line, lineIndex) => mode === 'line'
             ? <path key={line.label} data-color={line.color} className={styles.path} data-comparison={line.comparison || undefined} d={path(line.values)} />
-            : <g key={line.label} data-color={line.color} className={styles.columns} data-comparison={line.comparison || undefined}>
+            : <g key={line.label} data-color={line.color} className={styles.columns} data-comparison={line.comparison || undefined} data-total={line.total || undefined}>
               {line.values.map((point, index) => {
                 if (point == null || !Number.isFinite(point) || point === 0) return null
-                const width = Math.min(8, 72 / labels.length) / series.length
+                const groupWidth = Math.min(8, 72 / labels.length)
+                const width = groupWidth / series.length
+                const groupLeft = x(index) - groupWidth / 2
                 const from = scale.y(0)
                 const to = scale.y(point)
-                return <rect key={index} x={x(index) + (lineIndex - series.length / 2) * width}
-                  y={Math.min(from, to)} width={width * 0.87} height={Math.abs(to - from)} />
+                return <rect key={index} x={line.total ? groupLeft - width * 0.07 : groupLeft + lineIndex * width}
+                  y={Math.min(from, to)} width={line.total ? groupWidth : width * 0.87} height={Math.abs(to - from)} />
               })}
             </g>)}
         </svg>
