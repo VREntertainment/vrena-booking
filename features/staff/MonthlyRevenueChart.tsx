@@ -50,7 +50,7 @@ export default function MonthlyRevenueChart({ language, allVenues, venues, basis
 
   return <ReportPanel title={title} period={period.formatRange(date(start), date(end))}
     description={revenueLabel} wide>
-    {revenue ? <ReportTrend label={title} labels={months} showAllLabels showTotal mode="columns"
+    {revenue ? <ReportTrend label={title} labels={months} showAllLabels showTotal={series.length > 1} mode="columns"
       series={series}
       valueLabel={formatValue} tickLabel={formatTick} language={language} />
       : loaded ? <p role="alert" className={styles.note}>

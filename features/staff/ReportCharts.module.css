@@ -110,6 +110,7 @@
 .legend span { display: inline-flex; align-items: center; gap: 6px; }
 .legend i { width: 13px; border-top: 3px solid var(--series); }
 .legend i[data-comparison] { border-top-style: dashed; }
+.legend i[data-total] { height: 9px; border: 1px dashed var(--report-ink); }
 .trend { min-width: 0; }
 .plotFrame { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 8px; margin-right: 12px; }
 .scale { position: relative; min-width: 3.25em; color: var(--report-muted); font-size: .65rem; text-align: right; }
@@ -125,6 +126,13 @@
 .path[data-comparison] { stroke-dasharray: 5 4; opacity: .72; }
 .columns { fill: var(--series); }
 .columns[data-comparison] { opacity: .5; }
+.columns[data-total] rect {
+  fill: none;
+  stroke: var(--report-ink);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 3;
+  vector-effect: non-scaling-stroke;
+}
 .dot { position: absolute; width: 8px; height: 8px; border-radius: 50%; background: var(--series); outline: 2px solid var(--report-surface); transform: translate(-50%, -50%); pointer-events: none; }
 .axis { grid-column: 2; position: relative; height: 26px; font-size: .68rem; color: var(--report-muted); }
 .axis span { position: absolute; top: 8px; transform: translateX(-50%); white-space: nowrap; }
