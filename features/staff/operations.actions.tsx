@@ -1,6 +1,7 @@
 'use client'
 
 import dynamic from 'next/dynamic'
+import { centreMallArenaId } from '../../lib/centreMallEvent'
 import type { OrderPaymentEntry } from '../../components/StaffOrderPaymentForm'
 
 const StaffOrderPaymentForm = dynamic(() => import('../../components/StaffOrderPaymentForm'), { ssr: false })
@@ -481,7 +482,7 @@ export function createStaffOperationsActions(getContext: () => OperationsActionC
   function orderPaymentForm(order: StaffOrder, payments?: Map<string, StaffOrderPayment[]>) {
     const { resolvedLanguage, saving, orderPaymentsByOrderId, setPaymentOrderId, currentTab, loadRecentOrders, loadReportData } = getContext()
 
-    return <StaffOrderPaymentForm language={resolvedLanguage} disabled={saving}
+    return <StaffOrderPaymentForm language={resolvedLanguage} disabled={saving} centreMall={order.arena_id === centreMallArenaId}
       balance={Math.max(0, order.total - orderPaidAmount(order, payments || orderPaymentsByOrderId))}
       onCancel={() => {
         setPaymentOrderId(null)

@@ -8,13 +8,17 @@ import type { StaffOrderPayment, StaffPaymentMethod } from '../lib/staff/types'
 import { visitCopy } from '../lib/staffVisit'
 
 export type OrderPaymentEntry = { id: string; method: StaffPaymentMethod; amount: number }
+const centreMallPaymentMethods = ['cash', 'bank_transfer'] as const satisfies readonly StaffPaymentMethod[]
+
 type Split = { id: string; method: StaffPaymentMethod; amount: string }
-export default function StaffOrderPaymentForm({ language, balance, disabled, existing, onSave, onCancel }: {
+export default function StaffOrderPaymentForm({ language, balance, disabled, existing, centreMall = false, onSave, onCancel }: {
   language: 'en' | 'vi'; balance: number; disabled: boolean
   existing?: StaffOrderPayment[]
+  centreMall?: boolean
   onSave: (entries: OrderPaymentEntry[], reason?: string) => Promise<boolean>; onCancel: () => void
 }) {
   const text = visitCopy[language]
+  const methods: readonly StaffPaymentMethod[] = centreMall ? centreMallPaymentMethods : paymentMethods
   const edit = Boolean(existing)
   const title = edit ? (language === 'vi' ? 'Sửa thanh toán' : 'Edit payments') : text.recordPayment
   const [reason, setReason] = useState('')
@@ -29,7 +33,7 @@ export default function StaffOrderPaymentForm({ language, balance, disabled, exi
   const request = useRef<{ signature: string; entries: OrderPaymentEntry[] } | null>(null)
   const busy = useRef(false)
   const sum = splits.reduce((total, split) => total + Number(split.amount), 0)
-  const valid = splits.length > 0 && splits.every((split) => split.amount.trim() !== '' && Number.isSafeInteger(Number(split.amount)) && Number(split.amount) > 0) && sum <= balance
+  const valid = splits.length > 0 && splits.every((split) => split.amount.trim() !== '' && Number.isSafeInteger(Number(split.amount)) && Number(split.amount) > 0 && methods.includes(split.method)) && sum <= balance
     && (!edit || reason.trim().length >= 3)
   const patch = (id: string, value: Partial<Split>) => setSplits((rows) => rows.map((row) => row.id === id ? { ...row, ...value } : row))
   return <form className="staff-visit-editor staff-order-payment-editor" aria-label={title} onSubmit={async (event) => {
@@ -50,7 +54,7 @@ export default function StaffOrderPaymentForm({ language, balance, disabled, exi
       <div className="staff-payment-splits">
         <div className="staff-list-head"><strong>{language === 'vi' ? 'Chia thanh toán' : 'Payment splits'}</strong><button className="staff-payment-add secondary" type="button" disabled={Boolean(error) || splits.length >= 10 || balance <= 0} onClick={() => setSplits((rows) => [...rows, { id: crypto.randomUUID(), method: 'cash', amount: String(Math.max(0, balance - sum)) }])}><Plus size={14} />{language === 'vi' ? 'Thêm khoản' : 'Add split'}</button></div>
         <div className="staff-payment-split-list">{splits.map((split, index) => <div className="staff-payment-split-row" key={split.id}>
-          <label>{language === 'vi' ? 'Hình thức thanh toán đơn' : 'Order payment method'}<select disabled={Boolean(error)} value={split.method} onChange={(event) => patch(split.id, { method: event.target.value as StaffPaymentMethod })}>{paymentMethods.map((value) => <option key={value} value={value}>{staffConsoleText[language].paymentMethods[value]}</option>)}</select></label>
+          <label>{language === 'vi' ? 'Hình thức thanh toán đơn' : 'Order payment method'}<select disabled={Boolean(error)} value={split.method} onChange={(event) => patch(split.id, { method: event.target.value as StaffPaymentMethod })}>{methods.map((value) => <option key={value} value={value}>{centreMall && value === 'bank_transfer' ? (language === 'vi' ? 'Mã QR' : 'QR code') : staffConsoleText[language].paymentMethods[value]}</option>)}</select></label>
           <label>{text.amount}<input
             disabled={Boolean(error)}
             required

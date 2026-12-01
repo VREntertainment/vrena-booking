@@ -6,6 +6,10 @@ const venueCard = /Centre Mall Võ Văn Kiệt/
 
 test.beforeEach(async ({ page }) => {
   await page.context().addCookies([{ name: 'vrena-cookie-consent', value: 'essential', url: process.env.E2E_BASE_URL || 'http://localhost:3000' }])
+  await page.route('**/rest/v1/staff_games?**', route => route.fulfill({ json: [
+    { slug: 'laser-tag', active: true, name: 'Laser Tag', game_type: 'pvp', duration_minutes: 30, max_players_per_arena: 8 },
+    { slug: 'portal-mafia', active: true, name: 'Portal Mafia', game_type: 'pve', duration_minutes: 30, max_players_per_arena: 6 },
+  ] }))
   await page.route('**/rest/v1/rpc/centre_mall_availability', async route => {
     const opening = route.request().postDataJSON().p_date === '2027-01-01' ? '09:30:00' : '09:00:00'
     await route.fulfill({ json: [{ start_time: opening, remaining: 8 }] })
@@ -32,6 +36,25 @@ test('Centre Mall uses the normal venue selector, ticket form and scoped game gu
     await expect(guide.getByText(game, { exact: true }).first()).toBeVisible()
   }
   await expect(guide.getByText('Laser Tag', { exact: true })).toHaveCount(0)
+  const location = guide.getByRole('combobox', { name: 'Location' })
+  await expect(location).toHaveValue(venue)
+  await location.selectOption('ha-do-centrosa')
+  await expect(guide.getByRole('article', { name: 'Laser Tag' })).toBeVisible()
+  await location.selectOption('cafe-des-stagiaires')
+  await expect(guide.getByRole('article', { name: 'Portal Mafia' })).toBeVisible()
+  await expect(guide.getByRole('article', { name: 'Laser Tag' })).toHaveCount(0)
+  await location.selectOption(venue)
+  await expect(guide.getByRole('article')).toHaveCount(4)
+  await guide.getByRole('button', { name: 'Close game guide' }).click()
+
+  const paymentNote = 'Pay at the VRena booth by cash or QR code only.'
+  await expect(page.locator('.ticket-mobile-total')).toContainText(paymentNote)
+  await page.getByText('Booking details & help', { exact: true }).click()
+  await expect(page.locator('.ticket-help-content')).toContainText(paymentNote)
+  await page.getByRole('radio', { name: /Hà Đô Centrosa/ }).click()
+  await expect(page.locator('.ticket-mobile-total')).toContainText('Pay at the venue')
+  await page.getByRole('radio', { name: /Thao Dien|Thảo Điền/ }).click()
+  await expect(page.locator('.ticket-mobile-total')).toContainText('Pay at the venue')
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true)
 })
 
