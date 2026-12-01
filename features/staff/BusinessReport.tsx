@@ -421,8 +421,9 @@ export default function BusinessReport({ start, end, compareStart, compareEnd, c
       <ReportPanel title={sourcesTitle} period={currentDates} description={selectedVenueLabel}>
         <ReportRanking rows={sources} valueLabel={count} empty={t.noData} />
       </ReportPanel>
-      <MonthlyRevenueChart language={language} venue={filter} venueLabel={selectedVenueLabel}
-        basis={revenueKey} revenueLabel={revenueLabel} color={dotColor} formatValue={money} formatTick={shortMoney} />
+      <MonthlyRevenueChart language={language} allVenues={filter === 'all'}
+        venues={reportVenueKeys.map(key => ({ key, label: venueNames[key], color: colors[key], selected: selected.includes(key) }))}
+        basis={revenueKey} revenueLabel={revenueLabel} formatValue={money} formatTick={shortMoney} />
     </div>
   </div></>
 }
