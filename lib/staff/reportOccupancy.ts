@@ -1,3 +1,4 @@
+import { centreMallDays, centreMallVenue } from '../centreMallEvent.ts'
 import { CAFE_CLOSE_MINUTES, CAFE_OPEN_MINUTES, CAFE_SOFT_OPENING_DATE, CLOSE_MINUTES, OPEN_MINUTES, timeToMinutes } from '../booking/availability.ts'
 import { reportDayCount, reportVenue, type ReportOrderFact, type ReportVenue } from './decisionReport.ts'
 
@@ -12,6 +13,10 @@ const hours = {
   'ha-do-centrosa': { open: OPEN_MINUTES, close: CLOSE_MINUTES },
   'cafe-des-stagiaires': { open: CAFE_OPEN_MINUTES, close: CAFE_CLOSE_MINUTES },
 } as const
+function centreMallHours(date: string) {
+  if (!centreMallDays.some(day => day === date)) return null
+  return { open: date === centreMallDays[0] ? 570 : 540, close: 1320 }
+}
 const activeOrder = (order: ReportOrderFact) => !['draft', 'cancelled', 'refunded', 'no_show'].includes(order.order_status)
   && order.payment_status !== 'refunded'
 
@@ -19,6 +24,14 @@ export function reportOccupancy(start: string, end: string, venues: readonly Rep
   let availableMinutes = 0
   for (const venue of venues) {
     if (venue === 'other') continue
+    if (venue === centreMallVenue) {
+      for (const day of centreMallDays) {
+        if (day < start || day > end) continue
+        const schedule = centreMallHours(day)!
+        availableMinutes += schedule.close - schedule.open
+      }
+      continue
+    }
     const firstDay = venue === 'cafe-des-stagiaires' && start < CAFE_SOFT_OPENING_DATE ? CAFE_SOFT_OPENING_DATE : start
     if (firstDay <= end) availableMinutes += reportDayCount(firstDay, end) * (hours[venue].close - hours[venue].open)
   }
@@ -43,7 +56,9 @@ export function reportOccupancy(start: string, end: string, venues: readonly Rep
       || (venue === 'cafe-des-stagiaires' && session.date < CAFE_SOFT_OPENING_DATE)
       || session.arena_count === 0 || session.confirmed_game_id === 'sim-racing' || order?.active === false) continue
 
-    const { open, close } = hours[venue]
+    const schedule = venue === centreMallVenue ? centreMallHours(session.date) : hours[venue]
+    if (!schedule) continue
+    const { open, close } = schedule
     const bookingStart = timeToMinutes(session.start_time)
     const from = Math.max(open, bookingStart)
     const to = Math.min(close, bookingStart + session.duration_minutes)

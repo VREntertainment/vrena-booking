@@ -1,5 +1,6 @@
 'use client'
 
+import { centreMallVenue } from '../../lib/centreMallEvent'
 import { supabase } from '../../lib/supabase/client'
 import type { ReportNetSale, ReportOrderFact, ReportPlayedFact, ReportReceipt } from '../../lib/staff/decisionReport'
 import type { ReportOccupancySession } from '../../lib/staff/reportOccupancy'
@@ -53,7 +54,7 @@ export async function loadDecisionReport(range: Range, signal: AbortSignal, incl
     let query = supabase.from('sessions').select(
       'id,date,venue_key,start_time,duration_minutes,arena_count,confirmed_game_id,ticket_player_count,session_participants(deleted_at)'
     ).gte('date', range.start).lte('date', range.end).is('deleted_at', null).in('status', ['open', 'completed'])
-      .in('venue_key', ['ha-do-centrosa', 'cafe-des-stagiaires']).order('id').limit(pageSize)
+      .in('venue_key', ['ha-do-centrosa', 'cafe-des-stagiaires', centreMallVenue]).order('id').limit(pageSize)
     if (cursor) query = query.gt('id', cursor)
     return query.abortSignal(signal).returns<ReportOccupancySession[]>()
   }, (session) => session.id).catch(() => null)

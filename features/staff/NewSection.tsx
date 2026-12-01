@@ -1,5 +1,8 @@
 'use client'
 
+import Link from 'next/link'
+
+import { centreMallName, centreMallPath, centreMallVenue } from '../../lib/centreMallEvent'
 import { reservationPhone, officialReservationContact, guestEmailIsValid } from '../../lib/reservationContact'
 import { bookingCategories, bookingCategoryCopy, type BookingCategory } from '../../lib/bookingMetadata'
 import { useStaffLocations } from '../../hooks/useStaffLocations'
@@ -214,6 +217,8 @@ export default function NewSection({
             <ButtonIconText icon={<CalendarDays aria-hidden="true" size={15} />}>{text.actions.calendar}</ButtonIconText>
           </button>
         </div>
+        {canCreateOrders && locations.some(location => location.venue_key === centreMallVenue) &&
+          <Link className="secondary" href={centreMallPath + '?staff=1&lang=' + resolvedLanguage}>{centreMallName}</Link>}
         {!canCreateOrders && <p className="staff-readonly-note">{text.messages.readOnlyBooking}</p>}
         <fieldset className="staff-readonly-fieldset" disabled={!canCreateOrders || saving}>
           <section className="staff-new-section" aria-labelledby="staff-new-details">
@@ -228,7 +233,7 @@ export default function NewSection({
                   time: !current.allowOutsideHours && event.target.value === 'cafe-des-stagiaires' && current.time < '15:30' ? '15:30' : current.time,
                 }))}>
                   <option value="" disabled>{resolvedLanguage === 'vi' ? 'Chọn địa điểm được phép' : 'Choose an allowed location'}</option>
-                  {locations.map((location) => <option key={location.venue_key} value={location.venue_key}>{location.name}</option>)}
+                  {locations.filter(location => location.venue_key !== centreMallVenue).map((location) => <option key={location.venue_key} value={location.venue_key}>{location.name}</option>)}
                 </select>
               </label>
               <label>
