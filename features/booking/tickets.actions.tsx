@@ -1,6 +1,7 @@
 'use client'
 
-import { guestEmailIsValid } from '../../lib/reservationContact'
+import { centreMallVenue } from '../../lib/centreMallEvent'
+import { guestEmailIsValid, reservationPhone } from '../../lib/reservationContact'
 
 import { needsBookingEmail } from '../../lib/bookingAccountContact'
 import { ageBandFromBirthday, isMinorBirthday } from '../../lib/agePolicy'
@@ -58,6 +59,8 @@ export type TicketsActionContext = {
   isSpecialTicketType: boolean
   currentTicketTotalPrice: number
   isHaDoBookingVenue: boolean
+  isCentreMallTicket: boolean
+  refreshCentreMallAvailability: () => void
   setTicketConfirmation: React.Dispatch<React.SetStateAction<import("../../lib/bookingWidgetDomain").TicketBookingConfirmation | null>>
   activeTicketArenaCount: number
   currentTicketUnitPrice: number
@@ -115,6 +118,7 @@ export function createBookingTicketsActions(getContext: () => TicketsActionConte
       ticketDuration,
       ticketSpecialNote,
       isHaDoBookingVenue,
+      isCentreMallTicket,
       activeTicketArenaCount,
       setPendingTicketAuthAction,
       goToLogin,
@@ -134,7 +138,7 @@ export function createBookingTicketsActions(getContext: () => TicketsActionConte
         : null
     if (ticketAuthAction === 'book-after-login') {
       writePendingTicketAccountBooking({
-        venue: isHaDoBookingVenue ? 'ha-do-centrosa' : 'cafe-des-stagiaires',
+        venue: isCentreMallTicket ? centreMallVenue : isHaDoBookingVenue ? 'ha-do-centrosa' : 'cafe-des-stagiaires',
         arenaCount: activeTicketArenaCount,
         authMode: 'login',
         createdAt: Date.now(),
@@ -164,6 +168,7 @@ export function createBookingTicketsActions(getContext: () => TicketsActionConte
       ticketDuration,
       ticketSpecialNote,
       isHaDoBookingVenue,
+      isCentreMallTicket,
       activeTicketArenaCount,
       setPendingTicketAuthAction,
       setLoginPromptOpen,
@@ -186,7 +191,7 @@ export function createBookingTicketsActions(getContext: () => TicketsActionConte
         : null
     if (ticketAuthAction === 'book-after-login') {
       writePendingTicketAccountBooking({
-        venue: isHaDoBookingVenue ? 'ha-do-centrosa' : 'cafe-des-stagiaires',
+        venue: isCentreMallTicket ? centreMallVenue : isHaDoBookingVenue ? 'ha-do-centrosa' : 'cafe-des-stagiaires',
         arenaCount: activeTicketArenaCount,
         authMode: 'create',
         createdAt: Date.now(),
@@ -233,6 +238,7 @@ export function createBookingTicketsActions(getContext: () => TicketsActionConte
       isSpecialTicketType,
       currentTicketTotalPrice,
       isHaDoBookingVenue,
+      isCentreMallTicket,
       setTicketConfirmation,
       setPendingTicketAuthAction,
       activeTicketArenaCount,
@@ -248,6 +254,7 @@ export function createBookingTicketsActions(getContext: () => TicketsActionConte
       setTicketLoyaltyRedemption,
       ticketLoyaltyRedeemValue,
       showActionToast,
+      refreshCentreMallAvailability,
       setTicketTime,
       setTicketUseLoyaltyPoints,
       setTicketLoyaltyPointsToRedeem,
@@ -321,7 +328,7 @@ export function createBookingTicketsActions(getContext: () => TicketsActionConte
       if (!allowed) return false
 
       const ticketAnalytics = {
-        venue: isHaDoBookingVenue ? 'ha_do_centrosa' as const : 'thao_dien' as const,
+        venue: isCentreMallTicket ? 'centre_mall_vo_van_kiet' as const : isHaDoBookingVenue ? 'ha_do_centrosa' as const : 'thao_dien' as const,
         ticketType,
         ticketLabel: ticketTypeLabel(ticketType, looseText),
         date: ticketDate,
@@ -338,7 +345,16 @@ export function createBookingTicketsActions(getContext: () => TicketsActionConte
       showTicketStatus(text.bookingTickets)
       setTicketConfirmation(null)
 
-      const request = buildTicketBookingRequest({
+      const request = isCentreMallTicket ? {
+        name: 'reserve_centre_mall_ticket' as const,
+        args: {
+          p_date: ticketDate, p_start_time: ticketTime, p_players: ticketPlayers,
+          p_name: activeProfile?.full_name?.trim() || activeProfile?.nickname || guestTicketContact.name.trim() || looseText.guest || 'VRena',
+          p_phone: activeProfile ? reservationPhone(activeProfile.phone || '') : guestContactValidation.normalizedPhone,
+          p_email: activeProfile?.email || guestTicketContact.email?.trim(),
+          p_walk_in: false,
+        },
+      } : buildTicketBookingRequest({
         isHaDo: isHaDoBookingVenue,
         authenticated: Boolean(activeProfile),
         ticketType,
@@ -360,21 +376,28 @@ export function createBookingTicketsActions(getContext: () => TicketsActionConte
       })
       if (paymentVoucherCode && !/^[A-Z2-9]{8}$/.test(paymentVoucherCode)) { showTicketStatus('Enter the 8-character voucher code.', 'error'); return false }
       const signature = JSON.stringify({ request, paymentVoucherCode })
-      if (ticketVoucherRequestRef.current?.signature !== signature) ticketVoucherRequestRef.current = { signature, id: crypto.randomUUID() }
+      const requestId = ticketVoucherRequestRef.current?.signature === signature
+        ? ticketVoucherRequestRef.current.id : crypto.randomUUID()
+      ticketVoucherRequestRef.current = { signature, id: requestId }
       const client = await getSupabase()
-      const { data: auth } = await client.auth.getSession()
-      const response = await fetch('/api/bookings/tickets', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          ...(auth.session?.access_token ? { Authorization: `Bearer ${auth.session.access_token}` } : {}),
-        },
-        body: JSON.stringify({ ...request, paymentVoucherCode: paymentVoucherCode || undefined, paymentVoucherRequestId: ticketVoucherRequestRef.current.id, sourceUrl: window.location.origin + window.location.pathname }),
-      })
-      const { data, error } = await response.json()
+      const { data, error } = request.name === 'reserve_centre_mall_ticket'
+        ? await client.rpc(request.name, { ...request.args, p_request_id: requestId })
+        : await (async () => {
+          const { data: auth } = await client.auth.getSession()
+          const response = await fetch('/api/bookings/tickets', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              ...(auth.session?.access_token ? { Authorization: `Bearer ${auth.session.access_token}` } : {}),
+            },
+            body: JSON.stringify({ ...request, paymentVoucherCode: paymentVoucherCode || undefined, paymentVoucherRequestId: requestId, sourceUrl: window.location.origin + window.location.pathname }),
+          })
+            return response.json()
+        })()
+      if (isCentreMallTicket) refreshCentreMallAvailability()
 
       if (error) {
-        showTicketStatus(error.message || text.ticketBookingError, 'error')
+        showTicketStatus(isCentreMallTicket ? text.ticketBookingError : error.message || text.ticketBookingError, 'error')
         await loadSessions({ focusDate: ticketDate })
         return false
       }
@@ -398,7 +421,7 @@ export function createBookingTicketsActions(getContext: () => TicketsActionConte
       }
       const confirmation: TicketBookingConfirmation = {
         voucherCode: booking.voucher_code, voucherCredit: booking.voucher_credit, amountDue: booking.amount_due,
-        venue: isHaDoBookingVenue ? 'ha-do-centrosa' : 'cafe-des-stagiaires',
+        venue: isCentreMallTicket ? centreMallVenue : isHaDoBookingVenue ? 'ha-do-centrosa' : 'cafe-des-stagiaires',
         durationMinutes: activeTicketDuration,
         sessionId: booking.session_id || '',
         reference: booking.ticket_reference || '',
@@ -409,18 +432,18 @@ export function createBookingTicketsActions(getContext: () => TicketsActionConte
         players: ticketPlayers,
         totalPrice: isSpecialTicketType
           ? 0
-          : isHaDoBookingVenue
+          : isHaDoBookingVenue && !isCentreMallTicket
             ? currentTicketTotalPrice
             : Math.max(0, Math.floor(Number(booking.ticket_total_price ?? currentTicketPricing.totalPrice) || 0)),
         guestPhone: activeProfile ? undefined : guestContactValidation.normalizedPhone,
         guestName: activeProfile ? undefined : guestTicketContact.name.trim() || undefined,
-        discountCode: !isSpecialTicketType
+        discountCode: !isCentreMallTicket && !isSpecialTicketType
           ? !isHaDoBookingVenue ? normalizedTicketDiscountCode || undefined : activeProfile ? booking.discount_code || undefined : undefined
           : undefined,
         discountAmount: activeProfile && !isSpecialTicketType ? Math.max(0, Math.floor(Number(booking.discount_amount ?? 0) || 0)) : 0,
         loyaltyPointsRedeemed: activeProfile && !isSpecialTicketType ? appliedTicketLoyaltyPoints : 0,
         loyaltyDiscountAmount: activeProfile && !isSpecialTicketType ? ticketLoyaltyDiscountAmount : 0,
-        manualDiscountReview: !isHaDoBookingVenue,
+        manualDiscountReview: !isCentreMallTicket && !isHaDoBookingVenue,
       }
 
       if (!activeProfile && confirmation.guestPhone && confirmation.reference) {

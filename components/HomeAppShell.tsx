@@ -1,5 +1,7 @@
 'use client'
 
+import { centreMallVenue } from '../lib/centreMallEvent'
+
 import dynamic from 'next/dynamic'
 import { usePathname, useSearchParams } from 'next/navigation'
 import { Suspense, useCallback, useEffect, useRef } from 'react'
@@ -81,6 +83,7 @@ function RoutedAppShell({ initialView = 'tickets' }: HomeAppShellProps) {
   return (
     <BookingWidget
       initialView={routedInitialView || initialView}
+      initialCentreMallSelected={pathname === '/tickets' && search.get('venue') === centreMallVenue}
       initialBookingVenue={search.get('venue') === 'cafe-des-stagiaires' ? 'cafe-des-stagiaires' : 'ha-do-centrosa'}
       initialBirthdayPackageId={pathname === '/tickets/birthday' ? (birthdayPackageById(search.get('package'))?.id ?? (search.get('package') === 'custom' ? 'custom' : 'mini-mission')) : undefined}
       initialCalendarNavigation={calendarNavigation(search.toString())}

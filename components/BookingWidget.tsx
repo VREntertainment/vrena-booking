@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { centreMallName, centreMallPath, centreMallVenue } from '../lib/centreMallEvent'
+import { centreMallBookingServerSnapshot, centreMallBookingSnapshot, centreMallCapacity, centreMallDays, centreMallDuration, centreMallGames, centreMallName, centreMallPath, centreMallPrice, centreMallVenue, firstCentreMallBookingDay, isCentreMallBookingOpen, subscribeCentreMallBooking, type TicketVenue } from '../lib/centreMallEvent'
 import type { ShareLanguage } from './ShareLanguageButton'
 import { CircleCheck, Crown } from 'lucide-react'
 
@@ -36,6 +36,7 @@ import { useBookingProfilesState } from '../features/booking/useBookingProfilesS
 import { useBookingRemindersState } from '../features/booking/useBookingRemindersState'
 import { useBookingSessionEditorState } from '../features/booking/useBookingSessionEditorState'
 import { useBookingSessionsState } from '../features/booking/useBookingSessionsState'
+import { useCentreMallAvailability } from '../features/booking/useCentreMallAvailability'
 import { useBookingTicketsState } from '../features/booking/useBookingTicketsState'
 import { useBookingTournamentsState } from '../features/booking/useBookingTournamentsState'
 
@@ -89,7 +90,8 @@ import {
   useEffectEvent,
   useMemo,
   useRef,
-  useState
+  useState,
+  useSyncExternalStore
 } from 'react'
 import { useForegroundRefresh } from '../hooks/useForegroundRefresh'
 import { useCreateSessionCalendar } from '../hooks/useCreateSessionCalendar'
@@ -272,6 +274,7 @@ function BookingWorkspace({
   initialView = 'tickets',
   initialCalendarNavigation,
   initialBookingVenue,
+  initialCentreMallSelected = false,
   initialBirthdayPackageId,
   onActiveViewChange,
   onProfileChange,
@@ -771,6 +774,19 @@ function BookingWorkspace({
   } = useBookingSessionEditorState({ incomingCalendar, initialView: entryView })
   const [bookingVenue, setBookingVenue] = useState<BookingVenueId>(incomingCalendar?.venue || initialBookingVenue || 'ha-do-centrosa')
   const isHaDoBookingVenue = bookingVenue === 'ha-do-centrosa'
+  const [centreMallSelected, setCentreMallSelected] = useState(initialCentreMallSelected)
+  const showCentreMall = useSyncExternalStore(subscribeCentreMallBooking, centreMallBookingSnapshot, centreMallBookingServerSnapshot)
+  const isCentreMallTicket = centreMallSelected && showCentreMall
+  const publicTicketVenue: TicketVenue = isCentreMallTicket ? centreMallVenue : bookingVenue
+  const { timeOptions: centreMallTimeOptions, refresh: refreshCentreMallAvailability } = useCentreMallAvailability(isCentreMallTicket && activeView === 'tickets', ticketDate, ticketPlayers)
+  useEffect(() => {
+    if (!isCentreMallTicket || activeView !== 'tickets' || centreMallDays.some(day => day === ticketDate)) return
+    return schedulePostEffectStateUpdate(() => {
+      setTicketDate(firstCentreMallBookingDay(Date.now()))
+      setTicketTime('')
+    })
+  }, [activeView, isCentreMallTicket, setTicketDate, setTicketTime, ticketDate])
+
   const [simRacingSelected, setSimRacingSelected] = useState(false)
   useEffect(() => {
     const selectProduct = () => { if (window.location.hash === '#sim-racing') { setSimRacingSelected(true); setBookingVenue('ha-do-centrosa') } }
@@ -2579,10 +2595,10 @@ function BookingWorkspace({
         : activeView === 'tickets' && calendarTicketDraft
           ? { mode: 'client-ticket', date: ticketDate, time: ticketTime, venue: bookingVenue }
           : activeView === 'tickets'
-            ? { venue: bookingVenue, ...(ticketType === 'birthday' ? { birthday: '1', package: activeBirthdayPackage?.id ?? 'custom' } : {}) }
+            ? { venue: publicTicketVenue, ...(ticketType === 'birthday' ? { birthday: '1', package: activeBirthdayPackage?.id ?? 'custom' } : {}) }
             : null
     onActiveViewChange?.(activeView, navigation ? new URLSearchParams(navigation).toString() : activeView === 'create' ? '' : undefined)
-  }, [activeView, activeBirthdayPackage?.id, ticketType, bookingVenue, calendarBookingDraft, calendarTicketDraft, calendarWeekStart, createSessionMode, onActiveViewChange, ticketDate, ticketTime])
+  }, [activeView, activeBirthdayPackage?.id, ticketType, bookingVenue, publicTicketVenue, calendarBookingDraft, calendarTicketDraft, calendarWeekStart, createSessionMode, onActiveViewChange, ticketDate, ticketTime])
 
   useEffect(() => {
     onProfileChange?.(profile)
@@ -2651,7 +2667,8 @@ function BookingWorkspace({
     if (!pendingBooking) return undefined
 
     return schedulePostEffectStateUpdate(() => {
-      if (pendingBooking.venue) setBookingVenue(pendingBooking.venue)
+      setCentreMallSelected(pendingBooking.venue === centreMallVenue)
+      if (pendingBooking.venue && pendingBooking.venue !== centreMallVenue) setBookingVenue(pendingBooking.venue)
       setTicketType(pendingBooking.ticketType)
       setTicketDate(pendingBooking.date)
       setTicketTime(pendingBooking.time)
@@ -2659,7 +2676,7 @@ function BookingWorkspace({
       setTicketDuration(pendingBooking.duration)
       setTicketSpecialNote(pendingBooking.specialNote)
       const preset = selectedBirthdayPackage(pendingBooking.ticketType, pendingBooking.players, pendingBooking.duration, pendingBooking.specialNote)
-      setTicketArenaCount(pendingBooking.arenaCount ?? (preset ? birthdayPackageSelection(preset.id, pendingBooking.venue ?? bookingVenue)!.arenas : 1))
+      setTicketArenaCount(pendingBooking.arenaCount ?? (preset ? birthdayPackageSelection(preset.id, pendingBooking.venue === centreMallVenue ? bookingVenue : pendingBooking.venue ?? bookingVenue)!.arenas : 1))
       setPendingTicketAuthAction('book-after-login')
       setAuthMode(pendingBooking.authMode)
       setAuthStep('email')
@@ -3043,12 +3060,12 @@ function BookingWorkspace({
   }, [editSessionArenaCount, editSessionDate, editSessionDuration, editingSessionId, getAvailableTimeOptions])
 
   const activeTicketService = selectedTicketService(ticketType)
-  const activeTicketPriceBlockMinutes = ticketPriceBlockMinutesForDate(ticketDate)
-  const activeTicketDuration = Math.min(ticketMaxCustomerDurationMinutes, Math.max(activeTicketPriceBlockMinutes, ticketDuration))
-  const activeTicketArenaCount = isHaDoBookingVenue ? ticketArenaCountForPlayers(ticketArenaCount) : 1
-  const ticketTimeOptions = useMemo(() => {
-    return getTicketTimeOptions(ticketDate, activeTicketDuration, activeTicketArenaCount)
-  }, [activeTicketArenaCount, activeTicketDuration, getTicketTimeOptions, ticketDate])
+  const activeTicketPriceBlockMinutes = isCentreMallTicket ? centreMallDuration : ticketPriceBlockMinutesForDate(ticketDate)
+  const activeTicketDuration = isCentreMallTicket ? centreMallDuration : Math.min(ticketMaxCustomerDurationMinutes, Math.max(activeTicketPriceBlockMinutes, ticketDuration))
+  const activeTicketArenaCount = isHaDoBookingVenue && !isCentreMallTicket ? ticketArenaCountForPlayers(ticketArenaCount) : 1
+  const regularTicketTimeOptions = useMemo(() => getTicketTimeOptions(ticketDate, activeTicketDuration, activeTicketArenaCount),
+    [activeTicketArenaCount, activeTicketDuration, getTicketTimeOptions, ticketDate])
+  const ticketTimeOptions = isCentreMallTicket ? centreMallTimeOptions : regularTicketTimeOptions
   useEffect(() => {
     if (activeView !== 'tickets' || ticketTimeOptions.length === 0) return
 
@@ -3065,11 +3082,11 @@ function BookingWorkspace({
     })
   }, [activeView, setTicketConfirmation, setTicketTime, ticketTime, ticketTimeOptions])
   const ticketNextAvailableSearchEndDate = useMemo(() => {
-    if (!ticketDate) return ''
+    if (isCentreMallTicket || !ticketDate) return ''
 
     const searchStartDate = ticketDate < localDateString() ? localDateString() : ticketDate
     return addDaysToDateValue(searchStartDate, TICKET_NEXT_AVAILABLE_SCAN_DAYS)
-  }, [ticketDate])
+  }, [isCentreMallTicket, ticketDate])
   const nextTicketDateWithAvailability = useMemo(() => {
     if (!ticketDate || ticketTimeOptions.length > 0 || !ticketNextAvailableSearchEndDate) return ''
 
@@ -3140,8 +3157,8 @@ function BookingWorkspace({
     setTicketDiscountQuote,
     setTicketAutomaticDiscountQuote,
     setTicketDiscountStatus,
-    currentTicketPricing,
-    currentTicketUnitPrice,
+    currentTicketPricing: standardTicketPricing,
+    currentTicketUnitPrice: standardTicketUnitPrice,
     isSpecialTicketType,
     activeTicketDiscountAmount,
     activeTicketDiscountSource,
@@ -3150,7 +3167,7 @@ function BookingWorkspace({
     maxTicketLoyaltyPoints,
     appliedTicketLoyaltyPoints,
     ticketLoyaltyDiscountAmount,
-    currentTicketTotalPrice,
+    currentTicketTotalPrice: standardTicketTotalPrice,
     estimatedTicketLoyaltyPointsEarned,
     estimatedTicketLoyaltyReductionValue,
     ticketDiscountCodeInvalidText,
@@ -3163,21 +3180,34 @@ function BookingWorkspace({
     activeTicketDuration,
     activeTicketArenaCount,
     bookingVenue,
-    isHaDoBookingVenue,
+    isHaDoBookingVenue: isHaDoBookingVenue && !isCentreMallTicket,
     activeView,
     profile,
     text,
   })
+  const currentTicketTotalPrice = isCentreMallTicket ? centreMallPrice * ticketPlayers : standardTicketTotalPrice
+  const currentTicketUnitPrice = isCentreMallTicket ? centreMallPrice : standardTicketUnitPrice
+  const currentTicketPricing = isCentreMallTicket ? {
+    arenaCount: 1, durationBlocks: 1, chargedPlayersPerBlock: ticketPlayers, chargedPlayerSpots: ticketPlayers,
+    grossPrice: currentTicketTotalPrice, discountRate: 0, discountAmount: 0, totalPrice: currentTicketTotalPrice,
+    baseUnitPrice: centreMallPrice, unitPrice: centreMallPrice, requiredSlots: 1,
+  } : standardTicketPricing
   const gameGuideGames = useMemo(() => {
+    if (isCentreMallTicket && activeView === 'tickets') return centreMallGames.map(eventGame => {
+      const game = gameGuideCatalog.find(item => item.id === eventGame.id)
+      return { ...eventGame, ...game, title: eventGame.title, popUp: true, venues: [], durationMinutes: centreMallDuration,
+        maxPlayersPerArena: Math.min(game?.maxPlayersPerArena || centreMallCapacity, centreMallCapacity) }
+    })
     if (!gameGuideGameId) return gameGuideCatalog
     const focusedGame = gameGuideCatalog.find((game) => game.id === gameGuideGameId)
     if (!focusedGame) return gameGuideCatalog
     return [focusedGame, ...gameGuideCatalog.filter((game) => game.id !== gameGuideGameId)]
-  }, [gameGuideGameId, gameGuideCatalog])
+  }, [activeView, gameGuideGameId, gameGuideCatalog, isCentreMallTicket])
   const effectiveEditTicketDuration = editSessionDuration
   const editTicketPricing = ticketPricingSummary(editTicketType, editSessionDate, editSessionTime, editSessionMaxPlayers, effectiveEditTicketDuration, editSessionArenaCount)
   const minimumTicketDuration = ticketDurationForPlayers(ticketType, ticketPlayers, activeTicketArenaCount, ticketDate, bookingVenue)
   const ticketDurationOptions = useMemo(() => {
+    if (isCentreMallTicket) return [centreMallDuration]
     if (activeBirthdayPackage) return [birthdayPackageDurationMinutes]
     const durationOptions = customerBookingDurations(ticketDate)
 
@@ -3189,18 +3219,19 @@ function BookingWorkspace({
       if (ticketTime) return options.some((option) => option.value === ticketTime)
       return options.length > 0
     })
-  }, [activeBirthdayPackage, activeTicketArenaCount, activeTicketPriceBlockMinutes, getTicketTimeOptions, minimumTicketDuration, ticketDate, ticketTime])
+  }, [activeBirthdayPackage, activeTicketArenaCount, getTicketTimeOptions, isCentreMallTicket, minimumTicketDuration, ticketDate, ticketTime])
   const ticketPlayerOptions = useMemo(() => {
+    if (isCentreMallTicket) return Array.from({ length: centreMallCapacity }, (_, index) => index + 1)
     return Array.from(
       { length: Math.min(16, activeTicketService.maxPlayers) - activeTicketService.minPlayers + 1 },
       (_, index) => activeTicketService.minPlayers + index
     )
-  }, [activeTicketService.maxPlayers, activeTicketService.minPlayers])
+  }, [activeTicketService.maxPlayers, activeTicketService.minPlayers, isCentreMallTicket])
 
   useEffect(() => {
     // A new date's occupancy is asynchronous. Keep the calendar draft intact
     // until we can validate it; clearing it early also clears its route params.
-    if (!arenaOccupancy) return
+    if (isCentreMallTicket || !arenaOccupancy) return
     return schedulePostEffectStateUpdate(() => {
       if (ticketDurationOptions.length === 0) {
         if (ticketTime) setTicketTime('')
@@ -3213,7 +3244,7 @@ function BookingWorkspace({
         setTicketConfirmation(null)
       }
     })
-  }, [activeTicketDuration, arenaOccupancy, setTicketConfirmation, setTicketDuration, setTicketTime, ticketDurationOptions, ticketTime])
+  }, [activeTicketDuration, arenaOccupancy, isCentreMallTicket, setTicketConfirmation, setTicketDuration, setTicketTime, ticketDurationOptions, ticketTime])
 
   const sessionDurationRecommendation = durationRecommendation(sessionMaxPlayers, sessionDuration)
   const editSessionDurationRecommendation = durationRecommendation(editSessionMaxPlayers, editSessionDuration)
@@ -3228,10 +3259,11 @@ function BookingWorkspace({
   }
 
   const restoreVenueFromHistory = useEffectEvent(() => {
-    const venue = new URLSearchParams(window.location.search).get('venue') === 'cafe-des-stagiaires'
-      ? 'cafe-des-stagiaires'
-      : 'ha-do-centrosa'
-    if (venue !== bookingVenue) handleBookingVenueChange(venue)
+    const requested = new URLSearchParams(window.location.search).get('venue')
+    const venue = requested === centreMallVenue && isCentreMallBookingOpen(Date.now()) ? centreMallVenue
+      : requested === 'cafe-des-stagiaires' ? requested : 'ha-do-centrosa'
+    if (venue !== publicTicketVenue && window.location.pathname === '/tickets') handlePublicTicketVenueChange(venue)
+    else if (venue !== centreMallVenue && venue !== bookingVenue) handleBookingVenueChange(venue)
   })
 
   useEffect(() => {
@@ -3239,6 +3271,37 @@ function BookingWorkspace({
     window.addEventListener('popstate', restore)
     return () => window.removeEventListener('popstate', restore)
   }, [])
+
+  function handlePublicTicketVenueChange(value: TicketVenue) {
+    if (value !== centreMallVenue) {
+      if (centreMallSelected) {
+        setCentreMallSelected(false)
+        setTicketDate(localDateString())
+        setTicketDuration(ticketDurationForPlayers('individual', ticketPlayers, 1, localDateString(), value))
+      }
+      handleBookingVenueChange(value)
+      return
+    }
+    if (!isCentreMallBookingOpen(Date.now()) || isCentreMallTicket) return
+    setCentreMallSelected(true)
+    setCalendarTicketDraft(false)
+    setTicketDate(firstCentreMallBookingDay(Date.now()))
+    setTicketType('individual')
+    setTicketArenaCount(1)
+    setTicketDuration(centreMallDuration)
+    setTicketPlayers(players => Math.min(centreMallCapacity, Math.max(1, players)))
+    setTicketTime('')
+    setTicketSpecialNote('')
+    setTicketConfirmation(null)
+    setPaymentVoucherCode('')
+    setTicketDiscountCode('')
+    setTicketDiscountQuote(null)
+    setTicketAutomaticDiscountQuote(null)
+    setTicketDiscountStatus('')
+    setTicketLoyaltyPointsToRedeem('')
+    clearTicketStatus()
+    setActiveView('tickets')
+  }
 
   function handleBookingVenueChange(value: BookingVenueId) {
     setPaymentVoucherCode('')
@@ -3368,10 +3431,12 @@ function BookingWorkspace({
       return false
     }
 
-    if (ticketPlayers < service.minPlayers || ticketPlayers > service.maxPlayers) {
+    if (ticketPlayers < service.minPlayers || ticketPlayers > (isCentreMallTicket ? centreMallCapacity : service.maxPlayers)) {
       showTicketStatus(text.ticketPlayersInvalid, 'error')
       return false
     }
+
+    if (isCentreMallTicket) return true
 
     if (isHaDoBookingVenue && activeProfile && ticketUseLoyaltyPoints && isLoadingTicketLoyalty) {
       showTicketStatus(text.ticketLoyaltyLoading)
@@ -3456,6 +3521,11 @@ function BookingWorkspace({
   }
 
   function handleTicketPlayersChange(value: number) {
+    if (isCentreMallTicket) {
+      setTicketPlayers(Math.min(centreMallCapacity, Math.max(1, value)))
+      setTicketConfirmation(null)
+      return
+    }
     if (activeBirthdayPackage && value !== activeBirthdayPackage.players) setTicketSpecialNote(withoutBirthdayPackageNote(ticketSpecialNote))
     const nextArenaCount = !isHaDoBookingVenue ? 1 : activeTicketArenaCount
     const nextMinimumDuration = ticketDurationForPlayers(ticketType, value, nextArenaCount, ticketDate, bookingVenue)
@@ -5305,6 +5375,8 @@ function BookingWorkspace({
     isSpecialTicketType,
     currentTicketTotalPrice,
     isHaDoBookingVenue,
+    isCentreMallTicket,
+    refreshCentreMallAvailability,
     setTicketConfirmation,
     activeTicketArenaCount,
     currentTicketUnitPrice,
@@ -5387,7 +5459,7 @@ function BookingWorkspace({
   const appMain = (
     <main lang={language}>
       {(activeView === 'sessions' || activeView === 'tickets' || activeView === 'create') && (
-        <BookingVenueSelector language={language} gameGuideTrigger={renderGameGuideTrigger(null, 'ticket-game-guide-link')} allowedVenueKeys={canAccessStaffConsole ? staffLocations.map((location) => location.venue_key) : undefined} onChange={handleBookingVenueChange} text={text} value={bookingVenue} />
+        <BookingVenueSelector showCentreMall={activeView === 'tickets' && showCentreMall} language={language} gameGuideTrigger={renderGameGuideTrigger(null, 'ticket-game-guide-link')} allowedVenueKeys={canAccessStaffConsole ? staffLocations.map((location) => location.venue_key) : undefined} onChange={activeView === 'tickets' ? handlePublicTicketVenueChange : venue => { if (venue !== centreMallVenue) handleBookingVenueChange(venue) }} text={text} value={activeView === 'tickets' ? publicTicketVenue : bookingVenue} />
       )}
 
       {activeView === 'sessions' && isHaDoBookingVenue && (
@@ -5538,14 +5610,16 @@ function BookingWorkspace({
 
       {(activeView === 'tickets' || (!isHaDoBookingVenue && (activeView === 'sessions' || (activeView === 'create' && createSessionMode !== 'calendar')))) && (
         <div className="ticket-booking-layout">
-          {isHaDoBookingVenue && <div className="sim-racing-product-picker" role="group" aria-label={language === 'vi' ? 'Trải nghiệm' : 'Experience'}>
+          {isHaDoBookingVenue && !isCentreMallTicket && <div className="sim-racing-product-picker" role="group" aria-label={language === 'vi' ? 'Trải nghiệm' : 'Experience'}>
             <button type="button" className={simRacingSelected ? 'secondary' : 'primary'} aria-pressed={!simRacingSelected} onClick={() => setSimRacingSelected(false)}>VR</button>
             <button type="button" className={simRacingSelected ? 'primary' : 'secondary'} aria-pressed={simRacingSelected} onClick={() => setSimRacingSelected(true)}>SIM Racing</button>
           </div>}
-          {isHaDoBookingVenue && simRacingSelected ? <SimRacingBooking onProfileChange={updated => { setProfile(updated); setProfileEmail(updated.email || ''); const phone = splitPhoneNumber(updated.phone || ''); setProfileCountryCode(phone.countryInput); setProfilePhone(phone.localPhone); syncProfileEverywhere(updated) }} language={language} text={looseText} profile={profile} onBooked={() => { void loadSessions() }} /> : <TicketBookingView
+          {isHaDoBookingVenue && !isCentreMallTicket && simRacingSelected ? <SimRacingBooking onProfileChange={updated => { setProfile(updated); setProfileEmail(updated.email || ''); const phone = splitPhoneNumber(updated.phone || ''); setProfileCountryCode(phone.countryInput); setProfilePhone(phone.localPhone); syncProfileEverywhere(updated) }} language={language} text={looseText} profile={profile} onBooked={() => { void loadSessions() }} /> : <TicketBookingView
             paymentVoucherCode={paymentVoucherCode}
             onPaymentVoucherCodeChange={setPaymentVoucherCode}
-            paymentVoucherVenue={bookingVenue}
+            paymentVoucherVenue={publicTicketVenue}
+            eventBooking={isCentreMallTicket ? { firstDay: centreMallDays[0], lastDay: centreMallDays[2],
+              games: centreMallGames.map(game => game.title) } : undefined}
             activeTicketDuration={activeTicketDuration}
             activeTicketArenaCount={activeTicketArenaCount}
             currentTicketPricing={currentTicketPricing}
@@ -5562,8 +5636,8 @@ function BookingWorkspace({
             isAuthLoading={isProfileAuthLoading || Boolean(userId && !profile)}
             needsAccountEmail={Boolean(profile && needsBookingEmail(profile.email))}
             needsAccountPhone={Boolean(profile && validateGuestTicketContact({ name: '', phone: profile.phone || '' }, looseText).error)}
-            manualDiscountReview={!isHaDoBookingVenue}
-            singleArenaOnly={!isHaDoBookingVenue}
+            manualDiscountReview={!isHaDoBookingVenue && !isCentreMallTicket}
+            singleArenaOnly={!isHaDoBookingVenue || isCentreMallTicket}
             estimatedLoyaltyPointsEarned={estimatedTicketLoyaltyPointsEarned}
             estimatedLoyaltyReductionValue={estimatedTicketLoyaltyReductionValue}
             loyaltyDiscountAmount={ticketLoyaltyDiscountAmount}
@@ -5581,6 +5655,7 @@ function BookingWorkspace({
             onTicketDiscountCodeChange={handleTicketDiscountCodeChange}
             onTicketLoyaltyPointsChange={handleTicketLoyaltyPointsChange}
             onTicketDateChange={(value) => {
+              if (isCentreMallTicket && !centreMallDays.some(day => day === value)) return
               setTicketDate(value)
               setTicketTime('')
               setTicketConfirmation(null)
@@ -5596,7 +5671,7 @@ function BookingWorkspace({
             }}
             onTicketTypeChange={handleTicketTypeChange}
             onTicketUseLoyaltyPointsChange={handleTicketUseLoyaltyPointsChange}
-            tariffTrigger={renderTariffTrigger('ticket-tariff-link')}
+            tariffTrigger={isCentreMallTicket ? renderGameGuideTrigger(null, 'ticket-game-guide-link') : renderTariffTrigger('ticket-tariff-link')}
             text={looseText}
             ticketConfirmation={ticketConfirmation}
             ticketDate={ticketDate}

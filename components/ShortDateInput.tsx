@@ -23,6 +23,7 @@ export default function ShortDateInput({
   disabled = false,
   includeYear = false,
   min,
+  max,
 }: {
   value: string
   onChange: (value: string) => void
@@ -33,6 +34,7 @@ export default function ShortDateInput({
   disabled?: boolean
   includeYear?: boolean
   min?: string
+  max?: string
 }) {
   const inputId = useId()
   const inputRef = useRef<HTMLInputElement>(null)
@@ -65,6 +67,7 @@ export default function ShortDateInput({
         ref={inputRef}
         type="date"
         min={min}
+        max={max}
         value={value}
         onChange={(event) => onChange(event.currentTarget.value)}
       />

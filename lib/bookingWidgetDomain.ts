@@ -54,7 +54,7 @@ export type StaffGameGuide = {
 }
 
 export type TicketBookingConfirmation = {
-  venue: 'ha-do-centrosa' | 'cafe-des-stagiaires'
+  venue: import('./centreMallEvent').TicketVenue
   durationMinutes: number
   sessionId: string
   reference: string

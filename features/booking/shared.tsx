@@ -47,6 +47,7 @@ export type BookingWidgetProps = {
   initialSelectedPlayerSessionId?: string
   initialView?: AppView
   initialBirthdayPackageId?: import('../../lib/birthdayPackages').BirthdayPackageId | 'custom'
+  initialCentreMallSelected?: boolean
   initialBookingVenue?: CalendarNavigation['venue']
   initialCalendarNavigation?: CalendarNavigation | null
   onActiveViewChange?: (view: AppView, query?: string) => void
