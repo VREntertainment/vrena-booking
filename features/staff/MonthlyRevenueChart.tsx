@@ -2,23 +2,22 @@
 
 import { useEffect, useState } from 'react'
 import { reportPresetRange } from '../../lib/staff/dates'
-import { monthlyReportRevenue, type ReportNetSale, type ReportVenue, type ReportVenueFilter } from '../../lib/staff/decisionReport'
+import { monthlyReportRevenue, reportVenue, type ReportNetSale, type ReportVenue } from '../../lib/staff/decisionReport'
 import { loadReportNetSales } from './decisionReportData'
 import { ReportPanel, ReportTrend, type ChartColor } from './reportCharts'
 import styles from './ReportCharts.module.css'
 
 type Props = {
   language: 'en' | 'vi'
-  venue: ReportVenueFilter | ReadonlySet<ReportVenue>
-  venueLabel: string
+  allVenues: boolean
+  venues: { key: ReportVenue; label: string; color: ChartColor; selected: boolean }[]
   basis: 'netSales' | 'grossSales'
   revenueLabel: string
-  color: ChartColor
   formatValue: (value: number) => string
   formatTick: (value: number) => string
 }
 
-export default function MonthlyRevenueChart({ language, venue, venueLabel, basis, revenueLabel, color, formatValue, formatTick }: Props) {
+export default function MonthlyRevenueChart({ language, allVenues, venues, basis, revenueLabel, formatValue, formatTick }: Props) {
   const [end] = reportPresetRange('today')
   const start = `${end.slice(0, 4)}-01-01`
   const [result, setResult] = useState<{ end: string; rows: ReportNetSale[] | null } | null>(null)
@@ -42,12 +41,17 @@ export default function MonthlyRevenueChart({ language, venue, venueLabel, basis
   const month = new Intl.DateTimeFormat(locale, { month: 'short', timeZone: 'UTC' })
   const loaded = result?.end === end ? result : null
   const revenue = loaded?.rows
-  const months = revenue ? monthlyReportRevenue(end, revenue, venue) : []
+  const sourceVenues = new Set(revenue?.map(row => reportVenue(row.venue_key)))
+  const includedVenues = venues.filter(item => item.selected || allVenues && sourceVenues.has(item.key))
+  const months = Array.from({ length: Number(end.slice(5, 7)) }, (_, index) => month.format(new Date(Date.UTC(Number(end.slice(0, 4)), index, 1))))
+  const series = includedVenues.map(({ key, label, color }) => ({
+    label, color, values: monthlyReportRevenue(end, revenue ?? [], key).map(item => item[basis]),
+  }))
 
   return <ReportPanel title={title} period={period.formatRange(date(start), date(end))}
-    description={venueLabel} wide>
-    {revenue ? <ReportTrend label={title} labels={months.map(item => month.format(date(item.start)))} showAllLabels mode="columns"
-      series={[{ label: revenueLabel, color, values: months.map(item => item[basis]) }]}
+    description={revenueLabel} wide>
+    {revenue ? <ReportTrend label={title} labels={months} showAllLabels mode="stacked"
+      series={series}
       valueLabel={formatValue} tickLabel={formatTick} language={language} />
       : loaded ? <p role="alert" className={styles.note}>
         {vi ? 'Không thể tải doanh thu theo tháng.' : 'Monthly revenue could not load.'}{' '}
