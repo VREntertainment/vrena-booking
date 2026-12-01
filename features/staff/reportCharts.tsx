@@ -107,8 +107,8 @@ export function ReportPanel({ title, period, description, children, wide, action
   </section>
 }
 
-export function ReportTrend({ label, labels, series, mode = 'line', showAllLabels = false, valueLabel, tickLabel = valueLabel, language }: {
-  label: string; labels: string[]; series: Series[]; mode?: 'line' | 'columns' | 'stacked'; showAllLabels?: boolean
+export function ReportTrend({ label, labels, series, mode = 'line', showAllLabels = false, showTotal = false, valueLabel, tickLabel = valueLabel, language }: {
+  label: string; labels: string[]; series: Series[]; mode?: 'line' | 'columns'; showAllLabels?: boolean; showTotal?: boolean
   valueLabel: (value: number) => string; tickLabel?: (value: number) => string; language: 'en' | 'vi'
 }) {
   const [focus, setFocus] = useState<number | null>(null)
@@ -116,28 +116,13 @@ export function ReportTrend({ label, labels, series, mode = 'line', showAllLabel
   const values = series.flatMap((item) => item.values.filter((value): value is number => value != null && Number.isFinite(value)))
   if (!labels.length || !values.length) return <p className={styles.empty}>{language === 'vi' ? 'Không có dữ liệu trong kỳ này.' : 'No data for this period.'}</p>
 
-  const stacked = mode === 'stacked'
-  const stacks = stacked ? labels.map((_, index) => {
-    let positive = 0
-    let negative = 0
-    const segments = series.map(({ values }) => {
-      const point = values[index]
-      if (point == null || !Number.isFinite(point) || point === 0) return null
-      const from = point > 0 ? positive : negative
-      const to = from + point
-      if (point > 0) positive = to
-      else negative = to
-      return { from, to }
-    })
-    return { segments, positive, negative }
-  }) : []
-  const scale = reportScale(stacked ? stacks.flatMap(({ positive, negative }) => [positive, negative]) : values)
+  const scale = reportScale(values)
   const last = labels.length - 1
   const active = Math.min(focus ?? last, last)
-  const x = (index: number) => mode !== 'line'
+  const x = (index: number) => mode === 'columns'
     ? (index + 0.5) * 100 / labels.length
     : last === 0 ? 50 : 2 + index * 96 / last
-  const indexAt = (position: number) => Math.max(0, Math.min(last, mode !== 'line'
+  const indexAt = (position: number) => Math.max(0, Math.min(last, mode === 'columns'
     ? Math.floor(position * labels.length)
     : Math.round((position - 0.02) * last / 0.96)))
   const path = (points: ChartPoint[]) => points.map((point, index) => point == null ? ''
@@ -147,10 +132,10 @@ export function ReportTrend({ label, labels, series, mode = 'line', showAllLabel
     const points = series.map(item => item.values[index])
     return points.some(point => point == null || !Number.isFinite(point))
       ? '—'
-      : valueLabel((stacks[index]?.positive ?? 0) + (stacks[index]?.negative ?? 0))
+      : valueLabel(points.reduce<number>((total, point) => total + (point ?? 0), 0))
   }
   const summary = [
-    ...(stacked ? [`${totalLabel}: ${totalAt(active)}`] : []),
+    ...(showTotal ? [`${totalLabel}: ${totalAt(active)}`] : []),
     ...series.map(line => `${line.label}: ${line.values[active] == null ? '—' : valueLabel(line.values[active])}`),
   ].join(', ')
   const axisLabels = showAllLabels
@@ -191,14 +176,11 @@ export function ReportTrend({ label, labels, series, mode = 'line', showAllLabel
             : <g key={line.label} data-color={line.color} className={styles.columns} data-comparison={line.comparison || undefined}>
               {line.values.map((point, index) => {
                 if (point == null || !Number.isFinite(point) || point === 0) return null
-                const segment = stacked ? stacks[index]?.segments[lineIndex] : { from: 0, to: point }
-                if (!segment) return null
-                const width = Math.min(8, 72 / labels.length) / (stacked ? 1 : series.length)
-                const left = stacked ? x(index) - width * 0.87 / 2 : x(index) + (lineIndex - series.length / 2) * width
-                const from = scale.y(segment.from)
-                const to = scale.y(segment.to)
-                return <rect key={index} x={left} y={Math.min(from, to)}
-                  width={width * 0.87} height={Math.abs(to - from)} />
+                const width = Math.min(8, 72 / labels.length) / series.length
+                const from = scale.y(0)
+                const to = scale.y(point)
+                return <rect key={index} x={x(index) + (lineIndex - series.length / 2) * width}
+                  y={Math.min(from, to)} width={width * 0.87} height={Math.abs(to - from)} />
               })}
             </g>)}
         </svg>
@@ -215,15 +197,15 @@ export function ReportTrend({ label, labels, series, mode = 'line', showAllLabel
     </div>
     <div className={styles.readout} aria-live="off">
       <strong>{labels[active]}</strong>
-      {stacked && <span data-color="other">{totalLabel}<b>{totalAt(active)}</b></span>}
+      {showTotal && <span data-color="other">{totalLabel}<b>{totalAt(active)}</b></span>}
       {series.map((line) => <span key={line.label} data-color={line.color}>{line.label}{line.dates?.[active] && line.dates[active] !== labels[active] ? ` · ${line.dates[active]}` : ''}
         <b>{line.values[active] == null ? '—' : valueLabel(line.values[active])}</b></span>)}
     </div>
     <details className={styles.details} onToggle={(event) => setShowData(event.currentTarget.open)}>
       <summary>{language === 'vi' ? 'Xem số liệu' : 'View data'}</summary>
       {showData && <div className={styles.tableWrap}><table>
-        <thead><tr><th scope="col">{label}</th>{stacked && <th scope="col">{totalLabel}</th>}{series.map((line) => <th scope="col" key={line.label}>{line.label}</th>)}</tr></thead>
-        <tbody>{labels.map((item, index) => <tr key={index}><th scope="row">{item}</th>{stacked && <td>{totalAt(index)}</td>}{series.map((line) =>
+        <thead><tr><th scope="col">{label}</th>{showTotal && <th scope="col">{totalLabel}</th>}{series.map((line) => <th scope="col" key={line.label}>{line.label}</th>)}</tr></thead>
+        <tbody>{labels.map((item, index) => <tr key={index}><th scope="row">{item}</th>{showTotal && <td>{totalAt(index)}</td>}{series.map((line) =>
           <td key={line.label}>{line.dates?.[index] && line.dates[index] !== item && <small>{line.dates[index]} · </small>}
             {line.values[index] == null ? '—' : valueLabel(line.values[index])}</td>)}</tr>)}</tbody>
       </table></div>}
