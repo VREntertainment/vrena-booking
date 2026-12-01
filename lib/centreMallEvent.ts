@@ -6,6 +6,39 @@ export const centreMallName = 'Centre Mall Võ Văn Kiệt'
 export const centreMallDays = ['2027-01-01', '2027-01-02', '2027-01-03'] as const
 export const centreMallPrice = 170_000
 export const centreMallCapacity = 8
+export const centreMallDuration = 15
+export const centreMallGames = [
+  { id: 'spatial-ops', title: 'Spatial Ops', image: '/games/spatial-ops.webp', category: 'Pop-Up event', audience: ['teamwork', 'competitive'] },
+  { id: 'laser-limbo', title: 'Laser Limbo', image: '/games/laser-limbo.avif', category: 'Pop-Up event', audience: ['teamwork', 'fun'] },
+  { id: 'party-games', title: 'Party Games', image: '/games/party-games.png', category: 'Kid birthday', audience: ['familyFriendly', 'fun'] },
+  { id: 'portal-zombie', title: 'Portal Zombie', image: '/games/portal-zombie.png', category: 'PVE', audience: ['scary', 'teamwork'] },
+] satisfies Pick<import('./gameGuideCatalog').PublicGameGuideGame, 'id' | 'title' | 'image' | 'category' | 'audience'>[]
+export const centreMallClosesAt = Date.parse('2027-01-03T15:00:00Z')
+export type TicketVenue = 'ha-do-centrosa' | 'cafe-des-stagiaires' | typeof centreMallVenue
+
+export function isCentreMallBookingOpen(now: number) {
+  return now < centreMallClosesAt
+}
+
+export function firstCentreMallBookingDay(now: number) {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Ho_Chi_Minh', year: 'numeric', month: '2-digit', day: '2-digit',
+  }).formatToParts(now)
+  const date = ['year', 'month', 'day'].map(type => parts.find(part => part.type === type)?.value).join('-')
+  return centreMallDays.find(day => day >= date) ?? centreMallDays[0]
+}
+
+export function subscribeCentreMallBooking(update: () => void) {
+  const refresh = window.setInterval(update, 30_000)
+  window.addEventListener('focus', update)
+  return () => {
+    window.clearInterval(refresh)
+    window.removeEventListener('focus', update)
+  }
+}
+
+export const centreMallBookingSnapshot = () => isCentreMallBookingOpen(Date.now())
+export const centreMallBookingServerSnapshot = () => false
 
 type EventCopy = readonly [title: string, lobby: string, date: string, time: string, players: string, fullName: string, email: string, phone: string, pay: string, reserve: string, confirm: string, confirmed: string, total: string, minutes: string, unavailable: string, retry: string, back: string, language: string, walkIn: string]
 

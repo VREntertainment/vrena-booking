@@ -60,7 +60,7 @@ function trackEvent(eventName: string, parameters: Record<string, unknown>) {
 }
 
 type TicketAnalyticsInput = {
-  venue?: 'ha_do_centrosa' | 'thao_dien'
+  venue?: 'ha_do_centrosa' | 'thao_dien' | 'centre_mall_vo_van_kiet'
   ticketType: 'individual' | 'birthday' | 'corporate'
   ticketLabel: string
   date: string
@@ -81,7 +81,7 @@ function ticketItem(input: TicketAnalyticsInput) {
 }
 
 export function trackTicketCheckoutStarted(input: TicketAnalyticsInput, contact?: BookingMatchContact) {
-  if (input.venue) void measureOpenAiCheckout(input.venue, input.ticketType, contact)
+  if (input.venue && input.venue !== 'centre_mall_vo_van_kiet') void measureOpenAiCheckout(input.venue, input.ticketType, contact)
   trackEvent('begin_checkout', {
     ...(input.ticketType === 'individual' ? { currency: 'VND', value: input.totalPrice } : {}),
     items: ticketItem(input),
@@ -98,7 +98,7 @@ export function trackTicketBookingCompleted(
   contact?: BookingMatchContact,
 ) {
   if (!input.transactionId.trim()) return
-  if (input.venue) void measureOpenAiBooking(input.bookingId, input.venue, contact)
+  if (input.venue && input.venue !== 'centre_mall_vo_van_kiet') void measureOpenAiBooking(input.bookingId, input.venue, contact)
   try {
     const key = 'vrena:ga4:booking:' + input.transactionId
     if (analyticsConsentGranted() && typeof window.gtag === 'function' && !sessionStorage.getItem(key)) {

@@ -68,6 +68,7 @@ type TicketStatusVariant = 'info' | 'error'
 type GuestTicketActionPreparation = 'ready' | 'blocked'
 
 export type TicketBookingViewProps = {
+  eventBooking?: { firstDay: string; lastDay: string; games: string[] }
   text: Record<string, string>
   language: LanguageCode
   isLoggedIn: boolean
@@ -141,6 +142,7 @@ export type TicketBookingViewProps = {
 }
 
 export default function TicketBookingView({
+  eventBooking,
   text,
   language,
   isLoggedIn,
@@ -303,6 +305,8 @@ export default function TicketBookingView({
                     onChange={onTicketDateChange}
                     placeholder={text.chooseDate}
                     value={ticketDate}
+                    min={eventBooking?.firstDay}
+                    max={eventBooking?.lastDay}
                   />
                 </div>
                 <div className="ticket-control ticket-control-time">
@@ -364,7 +368,7 @@ export default function TicketBookingView({
                 </div>
               </div>
 
-              {!isSpecialTicket && (
+              {!eventBooking && !isSpecialTicket && (
                 <details className="ticket-voucher-details">
                   <summary>{text.ticketDiscountCodeLabel}{ticketDiscountCode ? ` · ${ticketDiscountCode}` : ''}</summary>
                   <label className="ticket-discount-code-field">
@@ -402,7 +406,7 @@ export default function TicketBookingView({
                 </details>
               )}
 
-              {(!isSpecialTicket || birthdayPackage) && <PaymentVoucherCheckout code={paymentVoucherCode} onChange={onPaymentVoucherCodeChange} venue={paymentVoucherVenue} total={birthdayPackage?.price ?? currentTicketTotalPrice} language={language} />}
+              {!eventBooking && (!isSpecialTicket || birthdayPackage) && <PaymentVoucherCheckout code={paymentVoucherCode} onChange={onPaymentVoucherCodeChange} venue={paymentVoucherVenue} total={birthdayPackage?.price ?? currentTicketTotalPrice} language={language} />}
 
               <div className="ticket-price-summary">
                 {showLoyaltyTools && (
@@ -456,14 +460,14 @@ export default function TicketBookingView({
               <summary>{clarity.help}</summary>
               <div className="ticket-help-content">
                 <div className="ticket-quick-actions">{tariffTrigger}</div>
-                <p className="field-help">{ticketType === 'birthday' ? birthdayCopy.note : bookingDurationCopy[language].hint}</p>
+                {eventBooking ? <p className="field-help">{eventBooking.games.join(' · ')}</p> : <p className="field-help">{ticketType === 'birthday' ? birthdayCopy.note : bookingDurationCopy[language].hint}</p>}
                 {isSpecialTicket && <p className="field-help">{text.ticketSpecialBookingNote}</p>}
                 <p className="field-help">{text.sessionTariffPayment}</p>
                 {ticketType === 'birthday' && <p className="field-help">{text.birthdayTicketDescription}</p>}
-                <ContactChannels venue={manualDiscountReview ? 'cafe-des-stagiaires' : 'ha-do-centrosa'} className="ticket-venue-contact" label={text.contactUs} showPhone={false} />
+                {!eventBooking && <ContactChannels venue={manualDiscountReview ? 'cafe-des-stagiaires' : 'ha-do-centrosa'} className="ticket-venue-contact" label={text.contactUs} showPhone={false} />}
               </div>
             </details>
-            <div className="ticket-type-list ticket-event-options">
+            {!eventBooking && <div className="ticket-type-list ticket-event-options">
               <div className="ticket-service-grid">
                 {specialTicketServices.map((service) => (
                   <button
@@ -477,7 +481,7 @@ export default function TicketBookingView({
                   </button>
                 ))}
               </div>
-            </div>
+            </div>}
           </div>
 
           <div id="vrena-ticket-privacy-choices-slot" />

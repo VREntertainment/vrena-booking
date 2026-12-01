@@ -163,6 +163,7 @@ select case when (
 ) = array[
   'booking_arena_occupancy(date,date)',
   'booking_calendar_list_page(date,date,integer,integer,boolean)',
+  'centre_mall_availability(date,boolean)',
   'claim_guest_ticket_booking(text,text)',
   'clubs_list_page()',
   'consume_booking_attempt_rate_limit(text)',
@@ -191,6 +192,7 @@ select case when (
   'log_tournament_audit(uuid,text,jsonb,jsonb)',
   'profile_search(text,integer,integer,text,boolean,text)',
   'public_profile_search(text,integer)',
+  'reserve_centre_mall_ticket(date,time without time zone,integer,text,text,text,boolean,uuid)',
   'restore_soft_deleted_record(text,uuid)',
   'session_detail(uuid)',
   'sessions_list_page(date,date,integer,integer,boolean)',
