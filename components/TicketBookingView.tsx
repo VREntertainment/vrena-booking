@@ -5,6 +5,7 @@ import PaymentVoucherCheckout from './PaymentVoucherCheckout'
 import { birthdayPackages, birthdayPackageById, birthdayPackageNote, withoutBirthdayPackageNote } from '../lib/birthdayPackages'
 import { birthdayPackageCopy } from '../lib/birthdayPackageCopy'
 import { ArrowRight, X } from 'lucide-react'
+import { centreMallPaymentText, centreMallVenue } from '../lib/centreMallEvent'
 import { ticketClarityCopy } from '../lib/ticketClarityCopy'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { CONSENT_CHANGE_EVENT } from '../lib/googleAnalytics'
@@ -439,7 +440,7 @@ export default function TicketBookingView({
                   <span>{birthdayPackage ? birthdayCopy.label : text.totalPrice}{ticketTotalReductionLabel && ` · ${ticketTotalReductionLabel}`}</span>
                   {showDiscountedTotal && <small className="ticket-total-original">{formatVnd(currentTicketPricing.grossPrice)}</small>}
                   <strong>{ticketTotalDisplay}</strong>
-                  <small>{isSpecialTicket ? clarity.confirm : clarity.pay}</small>
+                  <small>{eventBooking ? centreMallPaymentText(language) : isSpecialTicket ? clarity.confirm : clarity.pay}</small>
                 </div>
                 <button
                   className={isBookingTickets ? 'secondary create-button loading' : 'secondary create-button'}
@@ -462,7 +463,7 @@ export default function TicketBookingView({
                 <div className="ticket-quick-actions">{tariffTrigger}</div>
                 {eventBooking ? <p className="field-help">{eventBooking.games.join(' · ')}</p> : <p className="field-help">{ticketType === 'birthday' ? birthdayCopy.note : bookingDurationCopy[language].hint}</p>}
                 {isSpecialTicket && <p className="field-help">{text.ticketSpecialBookingNote}</p>}
-                <p className="field-help">{text.sessionTariffPayment}</p>
+                <p className="field-help">{eventBooking ? centreMallPaymentText(language) : text.sessionTariffPayment}</p>
                 {ticketType === 'birthday' && <p className="field-help">{text.birthdayTicketDescription}</p>}
                 {!eventBooking && <ContactChannels venue={manualDiscountReview ? 'cafe-des-stagiaires' : 'ha-do-centrosa'} className="ticket-venue-contact" label={text.contactUs} showPhone={false} />}
               </div>
@@ -544,7 +545,7 @@ export default function TicketBookingView({
                 <span>{text.bookingConfirmed}</span>{' '}
                 <strong>{ticketConfirmation.ticketLabel}</strong>
               </div>
-              <p>{text.sessionTariffPayment}</p>
+              <p>{ticketConfirmation.venue === centreMallVenue ? centreMallPaymentText(language) : text.sessionTariffPayment}</p>
               <div className="ticket-confirmation-grid">
                 {ticketConfirmation.voucherCode && <p>{language === 'vi' ? 'Voucher đã sử dụng' : 'Voucher applied'}: <strong>{ticketConfirmation.voucherCode} · {formatVnd(ticketConfirmation.voucherCredit || 0)}</strong><br />{language === 'vi' ? 'Còn phải trả' : 'Remaining to pay'}: <strong>{formatVnd(ticketConfirmation.amountDue || 0)}</strong></p>}
                 <span>{formatShortDate(ticketConfirmation.date, language)}</span>

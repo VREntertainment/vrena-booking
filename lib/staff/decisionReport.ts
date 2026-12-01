@@ -1,4 +1,4 @@
-import { centreMallVenue } from '../centreMallEvent.ts'
+import { centreMallArenaId, centreMallVenue } from '../centreMallEvent.ts'
 
 export const reportVenueKeys = ['ha-do-centrosa', 'cafe-des-stagiaires', centreMallVenue, 'other'] as const
 export type ReportVenue = typeof reportVenueKeys[number]
@@ -16,7 +16,7 @@ const excluded = new Set(['draft', 'cancelled', 'refunded'])
 
 export function reportVenue(key: string | null | undefined, arena?: string | null): ReportVenue {
   if (key) return key === 'ha-do-centrosa' || key === 'cafe-des-stagiaires' || key === centreMallVenue ? key : 'other'
-  if (arena === 'centre-mall:arena-1') return centreMallVenue
+  if (arena === centreMallArenaId) return centreMallVenue
   if (arena === 'cafe:arena-1') return 'cafe-des-stagiaires'
   return arena && ['arena-1', 'arena-2', 'sim-racing-1', 'sim-racing-2'].includes(arena) ? 'ha-do-centrosa' : 'other'
 }

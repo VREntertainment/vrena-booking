@@ -17,6 +17,7 @@ import type { Session } from '../lib/bookingWidgetDomain'
 import { staffConsoleText } from '../lib/staff/copy'
 import { formatVnd } from '../lib/staff/formatting'
 import { paymentMethods } from '../lib/staff/options'
+import { centreMallArenaId } from '../lib/centreMallEvent'
 import { hasRecordedOrderPayment, paymentMethodLabel } from '../lib/staff/payments'
 import StaffOrderPaymentForm, { type OrderPaymentEntry } from './StaffOrderPaymentForm'
 import StaffPaymentVouchers from './StaffPaymentVouchers'
@@ -315,10 +316,10 @@ export default function StaffCalendarBookingDialog({ sessionId, language, onClos
         {paymentReceipts.length === 0 && prices[paymentOrder.id].paid > 0 && <p>
           {text.paid}: {formatVnd(prices[paymentOrder.id].paid)}
         </p>}
-        {editingPayments ? <StaffOrderPaymentForm key={`edit-${paymentOrder.id}`} language={language} disabled={saving}
+        {editingPayments ? <StaffOrderPaymentForm key={`edit-${paymentOrder.id}`} language={language} disabled={saving} centreMall={paymentOrder.arena_id === centreMallArenaId}
           balance={paymentOrder.total} existing={paymentReceipts}
           onSave={(entries, reason) => finishPayment(paymentOrder, entries, reason)}
-          onCancel={() => setEditingPayments(false)} /> : canRecordPayment ? <StaffOrderPaymentForm key={paymentOrder.id} language={language} disabled={saving}
+          onCancel={() => setEditingPayments(false)} /> : canRecordPayment ? <StaffOrderPaymentForm key={paymentOrder.id} language={language} disabled={saving} centreMall={paymentOrder.arena_id === centreMallArenaId}
           balance={paymentBalance}
           onSave={(entries) => finishPayment(paymentOrder, entries)}
           onCancel={() => void finishPayment(paymentOrder).catch((cause: unknown) => {

@@ -3192,17 +3192,17 @@ function BookingWorkspace({
     grossPrice: currentTicketTotalPrice, discountRate: 0, discountAmount: 0, totalPrice: currentTicketTotalPrice,
     baseUnitPrice: centreMallPrice, unitPrice: centreMallPrice, requiredSlots: 1,
   } : standardTicketPricing
+  const centreMallGuideGames = useMemo(() => centreMallGames.map(eventGame => {
+    const game = gameGuideCatalog.find(item => item.id === eventGame.id)
+    return { ...eventGame, ...game, title: eventGame.title, popUp: true, venues: [], durationMinutes: centreMallDuration,
+      maxPlayersPerArena: Math.min(game?.maxPlayersPerArena || centreMallCapacity, centreMallCapacity) }
+  }), [gameGuideCatalog])
   const gameGuideGames = useMemo(() => {
-    if (isCentreMallTicket && activeView === 'tickets') return centreMallGames.map(eventGame => {
-      const game = gameGuideCatalog.find(item => item.id === eventGame.id)
-      return { ...eventGame, ...game, title: eventGame.title, popUp: true, venues: [], durationMinutes: centreMallDuration,
-        maxPlayersPerArena: Math.min(game?.maxPlayersPerArena || centreMallCapacity, centreMallCapacity) }
-    })
     if (!gameGuideGameId) return gameGuideCatalog
     const focusedGame = gameGuideCatalog.find((game) => game.id === gameGuideGameId)
     if (!focusedGame) return gameGuideCatalog
     return [focusedGame, ...gameGuideCatalog.filter((game) => game.id !== gameGuideGameId)]
-  }, [activeView, gameGuideGameId, gameGuideCatalog, isCentreMallTicket])
+  }, [gameGuideGameId, gameGuideCatalog])
   const effectiveEditTicketDuration = editSessionDuration
   const editTicketPricing = ticketPricingSummary(editTicketType, editSessionDate, editSessionTime, editSessionMaxPlayers, effectiveEditTicketDuration, editSessionArenaCount)
   const minimumTicketDuration = ticketDurationForPlayers(ticketType, ticketPlayers, activeTicketArenaCount, ticketDate, bookingVenue)
@@ -6242,6 +6242,8 @@ function BookingWorkspace({
         <GameGuideModal
           closeText={text.gameGuideClose}
           games={gameGuideGames}
+          centreMallGames={activeView === 'tickets' && showCentreMall ? centreMallGuideGames : undefined}
+          initialVenue={activeView === 'tickets' ? publicTicketVenue : 'all'}
           loading={gameGuideLoading}
           loadError={gameGuideLoadError}
           onRetry={() => { void ensureStaffGameGuidesLoaded() }}

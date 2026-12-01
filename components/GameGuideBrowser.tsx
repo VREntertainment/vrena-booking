@@ -12,6 +12,9 @@ import { gameGuideCollections, collectionText } from '../lib/gameGuideCollection
 import { withPopUpGuides, gameCategoryDisplay } from '../lib/gameGuideCatalog'
 import styles from './GameGuideBrowser.module.css'
 import { gameGuidePosters } from '../lib/gameGuidePosters'
+import { centreMallName, centreMallVenue } from '../lib/centreMallEvent'
+
+export type GameGuideVenue = GuideFilters['venue'] | typeof centreMallVenue
 
 const fallbackArtwork = '/brand/vrena-mark-light.svg'
 
@@ -20,7 +23,8 @@ type Props = {
   staffGuides: Partial<Record<string, StaffGameGuide>>
   language: LanguageCode
   text: Record<string, string>
-  initialVenue?: GuideFilters['venue']
+  initialVenue?: GameGuideVenue
+  centreMallGames?: PublicGameGuideGame[]
   variant?: 'page' | 'modal'
   loading?: boolean
   loadError?: boolean
@@ -52,18 +56,20 @@ function guideContent(game: PublicGameGuideGame, guide: StaffGameGuide | undefin
   }
 }
 
-export default function GameGuideBrowser({ games, staffGuides, language, text, initialVenue = 'all', variant = 'page', loading = false, loadError = false, onRetry }: Props) {
+export default function GameGuideBrowser({ games, centreMallGames, staffGuides, language, text, initialVenue = 'all', variant = 'page', loading = false, loadError = false, onRetry }: Props) {
   const GameHeading = variant === 'modal' ? 'h3' : 'h2'
   const id = useId()
   const copy = { ...gameGuideCopy[language], ...collectionLabels[language] }
-  const [filters, setFilters] = useState<GuideFilters>({ search: '', venue: initialVenue, category: 'all', playerAge: 'all' })
-  const catalog = withPopUpGuides(games)
-  const filtered = filterGuideGames(catalog, filters)
+  const [filters, setFilters] = useState<Omit<GuideFilters, 'venue'> & { venue: GameGuideVenue }>({ search: '', venue: initialVenue, category: 'all', playerAge: 'all' })
+  const venue = filters.venue === centreMallVenue && !centreMallGames ? 'all' : filters.venue
+  const catalog = venue === centreMallVenue ? centreMallGames ?? [] : withPopUpGuides(games)
+  const filtered = filterGuideGames(catalog, { ...filters, venue: venue === centreMallVenue ? 'all' : venue })
   const categoryLabels = { 'PVP': copy.shooting, 'PVP / PVE': 'PVP / PVE', PVE: 'PVE', Escape: copy.escape, Other: copy.other, Tournament: copy.tournament, 'Kid birthday': copy.kidBirthday, 'Pop-Up event': copy.popUpEvent }
   const categories = Object.keys(categoryLabels) as PublicGameGuideGame['category'][]
   const venueLabel = (venue: string) => venue === 'ha-do-centrosa' ? text.bookingVenueHaDoName : text.bookingVenueCafeName
-  const changed = Boolean(filters.search || filters.venue !== 'all' || filters.category !== 'all' || filters.playerAge !== 'all')
-  const reset = () => setFilters({ search: '', venue: 'all', category: 'all', playerAge: 'all' })
+  const defaultVenue = initialVenue === centreMallVenue && !centreMallGames ? 'all' : initialVenue
+  const changed = Boolean(filters.search || venue !== defaultVenue || filters.category !== 'all' || filters.playerAge !== 'all')
+  const reset = () => setFilters({ search: '', venue: defaultVenue, category: 'all', playerAge: 'all' })
 
   return (
     <div className={`${styles.browser} ${variant === 'modal' ? styles.modal : ''}`}>
@@ -75,10 +81,15 @@ export default function GameGuideBrowser({ games, staffGuides, language, text, i
         </label>
         <label className={styles.select} htmlFor={`${id}-venue`}>
           <span className={styles.srOnly}>{copy.location}</span>
-          <select id={`${id}-venue`} value={filters.venue} onChange={(event) => setFilters({ ...filters, venue: event.target.value as GuideFilters['venue'] })}>
+          <select id={`${id}-venue`} value={venue} onChange={(event) => {
+            const nextVenue = event.target.value as GameGuideVenue
+            const changingCatalog = (venue === centreMallVenue) !== (nextVenue === centreMallVenue)
+            setFilters({ ...filters, venue: nextVenue, category: changingCatalog ? 'all' : filters.category })
+          }}>
             <option value="all">{copy.allLocations}</option>
             <option value="ha-do-centrosa">Hà Đô</option>
             <option value="cafe-des-stagiaires">Thảo Điền</option>
+            {centreMallGames && <option value={centreMallVenue}>{centreMallName}</option>}
           </select>
         </label>
         <label className={styles.select} htmlFor={`${id}-category`}>
@@ -111,7 +122,7 @@ export default function GameGuideBrowser({ games, staffGuides, language, text, i
           const collection = gameGuideCollections[game.id]
           const age = gameMinimumAge(game)
           const ageText = text[age === 16 ? 'playerAgeLimit16' : age === 12 ? 'playerAgeLimit12' : 'playerAgeLimit']
-          const capacity = filters.venue === 'ha-do-centrosa' ? Math.min(4, game.maxPlayersPerArena) : game.maxPlayersPerArena
+          const capacity = venue === 'ha-do-centrosa' ? Math.min(4, game.maxPlayersPerArena) : game.maxPlayersPerArena
           return (
             <article key={game.id} className={styles.game} aria-labelledby={`${id}-${game.id}`}>
               <div className={styles.gameTop}>

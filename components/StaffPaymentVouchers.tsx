@@ -1,6 +1,7 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
 import { supabase } from '../lib/supabase/client'
+import { centreMallArenaId } from '../lib/centreMallEvent'
 import { availablePaymentCredit, voucherAmount, voucherMoneyInput, paymentVoucherVenues, type PaymentVoucher } from '../lib/paymentVouchers'
 import type { StaffOrder, StaffOrderPayment } from '../lib/staff/types'
 import { formatVnd } from '../lib/staff/formatting'
@@ -116,7 +117,7 @@ function VoucherEditor({ order, payments, language, onChanged }: Props) {
       </fieldset>
     </form></details>}
     {loaded && vouchers.length === 0 && available <= 0 && <p>{vi ? 'Chưa có voucher cho đơn này.' : 'No vouchers for this order yet.'}</p>}
-    {due > 0 && !['cancelled','refunded','no_show'].includes(order.order_status) && <form onSubmit={event => { event.preventDefault(); void submit('redeem') }}>
+    {order.arena_id !== centreMallArenaId && due > 0 && !['cancelled','refunded','no_show'].includes(order.order_status) && <form onSubmit={event => { event.preventDefault(); void submit('redeem') }}>
       <fieldset disabled={busy || uncertain === 'convert'}><legend>{vi ? 'Thanh toán bằng voucher' : 'Pay with a voucher'}</legend>
         <label>{vi ? 'Mã voucher' : 'Voucher code'}<input required autoCapitalize="characters" autoComplete="off" disabled={!!uncertain} value={code} onChange={e => setCode(e.target.value)} /></label>
         <label>{vi ? 'Số tiền sử dụng (VND)' : 'Redemption amount (VND)'}<input required inputMode="numeric" pattern="[0-9,]+" disabled={!!uncertain} value={voucherMoneyInput(redeemAmount)} onChange={e => setRedeemAmount(e.target.value.replaceAll(',', ''))} /></label>
