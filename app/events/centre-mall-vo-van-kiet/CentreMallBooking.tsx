@@ -44,8 +44,11 @@ export default function CentreMallBooking({ language, explicitLanguage, staff }:
     if (!staff) return
     let active = true
     void (async () => {
-      const { data } = await supabase.rpc('staff_access_locations')
-      if (active) setAccess(Array.isArray(data) && data.some(location => location.venue_key === centreMallVenue))
+      const [{ data: locations }, { data: rank }] = await Promise.all([
+        supabase.rpc('staff_access_locations'),
+        supabase.rpc('current_staff_role_rank'),
+      ])
+      if (active) setAccess(Number(rank) >= 50 && Array.isArray(locations) && locations.some(location => location.venue_key === centreMallVenue))
     })()
     return () => { active = false }
   }, [staff])
