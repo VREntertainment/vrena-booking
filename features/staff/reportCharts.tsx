@@ -184,11 +184,13 @@ export function ReportTrend({ label, labels, series, mode = 'line', showAllLabel
             : <g key={line.label} data-color={line.color} className={styles.columns} data-comparison={line.comparison || undefined} data-total={line.total || undefined}>
               {line.values.map((point, index) => {
                 if (point == null || !Number.isFinite(point) || point === 0) return null
-                const width = Math.min(8, 72 / labels.length) / plotSeries.length
+                const groupWidth = Math.min(8, 72 / labels.length)
+                const width = groupWidth / series.length
+                const groupLeft = x(index) - groupWidth / 2
                 const from = scale.y(0)
                 const to = scale.y(point)
-                return <rect key={index} x={x(index) + (lineIndex - plotSeries.length / 2) * width}
-                  y={Math.min(from, to)} width={width * 0.87} height={Math.abs(to - from)} />
+                return <rect key={index} x={line.total ? groupLeft - width * 0.07 : groupLeft + lineIndex * width}
+                  y={Math.min(from, to)} width={line.total ? groupWidth : width * 0.87} height={Math.abs(to - from)} />
               })}
             </g>)}
         </svg>
