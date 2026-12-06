@@ -126,12 +126,30 @@ for (const venue of ['ha-do-centrosa', 'cafe-des-stagiaires']) {
       const closeButton = dialog.getByRole('button', { name: 'Close', exact: true })
       await expect(closeButton).toHaveCount(1)
       await expect(dialog.getByRole('button', { name: 'Share', exact: true })).toHaveText('')
+      // A tall tablet can show the entire collapsed form. Expand a real
+      // section there so this still exercises scrolling and the sticky close.
+      const heading = dialog.getByRole('heading', { name: 'Edit booking', exact: true })
+      if (await dialog.evaluate(el => el.scrollHeight - el.clientHeight < 80)) {
+        await dialog.getByText('Record games played', { exact: true }).click()
+      }
+      // Keep the scroll contract meaningful even if an expanded form still
+      // fits a tall tablet: resize vertically without changing its breakpoint.
+      const originalViewport = page.viewportSize()!
+      const needsShorterViewport = await dialog.evaluate(el => el.scrollHeight - el.clientHeight < 80)
+      if (needsShorterViewport) {
+        await page.setViewportSize({ ...originalViewport, height: Math.min(originalViewport.height, 600) })
+      }
+      const scrollBox = (await dialog.boundingBox())!
       await dialog.evaluate(element => { element.scrollTop = element.scrollHeight })
+      await expect.poll(() => dialog.evaluate(el => el.scrollTop)).toBeGreaterThan(0)
+      await expect.poll(async () => {
+        const scrolledHeading = (await heading.boundingBox())!
+        return scrolledHeading.y + scrolledHeading.height
+      }).toBeLessThan(scrollBox.y)
       const scrolledClose = (await closeButton.boundingBox())!
-      const scrolledHeading = (await dialog.getByRole('heading', { name: 'Edit booking', exact: true }).boundingBox())!
-      expect(scrolledClose.y).toBeGreaterThanOrEqual(box!.y)
-      expect(scrolledClose.y - box!.y).toBeLessThan(48)
-      expect(scrolledHeading.y + scrolledHeading.height).toBeLessThan(box!.y)
+      expect(scrolledClose.y).toBeGreaterThanOrEqual(scrollBox.y)
+      expect(scrolledClose.y - scrollBox.y).toBeLessThan(48)
+      if (needsShorterViewport) await page.setViewportSize(originalViewport)
       const remove = dialog.getByRole('button', { name: 'Delete booking', exact: true })
       await expect(remove).toHaveText('')
       await remove.click()
