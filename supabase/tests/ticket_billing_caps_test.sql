@@ -1,5 +1,20 @@
 begin;
 create extension if not exists pgtap with schema extensions;
+-- Supply a fresh already-verified proof for each legitimate guest fixture.
+-- This temporary helper is never installed as a deployed database function.
+create function pg_temp.verified_booking_email(p_email text) returns text
+language plpgsql volatile security definer set search_path=pg_catalog as $verified_guest_fixture$
+declare
+  v_proof text := encode(extensions.gen_random_bytes(32), 'hex');
+begin
+  insert into private.guest_booking_email_challenges
+      (id,email_digest,client_digest,code_digest,expires_at,proof_digest,proof_expires_at)
+    values (gen_random_uuid(),encode(extensions.digest(p_email,'sha256'),'hex'),
+      repeat('1',64),repeat('2',64),now()+interval '5 minutes',
+      encode(extensions.digest(v_proof,'sha256'),'hex'),now()+interval '5 minutes');
+  perform set_config('request.headers',jsonb_build_object('x-vrena-guest-email-proof',v_proof)::text,true);
+  return p_email;
+end $verified_guest_fixture$;
 set local search_path = public, extensions;
 select no_plan();
 do $$ begin
@@ -27,7 +42,7 @@ select set_config('request.jwt.claim.sub','',true);
 insert into billing_results select 'guest',id,public.create_guest_ticket_booking('individual',current_date+200+id,'10:00',minutes,guests,arenas,array['laser-tag'],
 public.ticket_tariff_unit_price('ha-do-centrosa','individual',current_date+200+id,'10:00'),
 round(public.ticket_tariff_unit_price('ha-do-centrosa','individual',current_date+200+id,'10:00')*billed*(minutes/30)*(1-rate))::int,
-'+8498800'||lpad(id::text,4,'0'),'Billing fixture', null, 'guest@example.org') from billing_cases;
+'+8498800'||lpad(id::text,4,'0'),'Billing fixture', null, pg_temp.verified_booking_email('guest@example.org')) from billing_cases;
 select is(s.ticket_total_price,round(public.ticket_tariff_unit_price('ha-do-centrosa','individual',s.date,'10:00')*c.billed*(c.minutes/30)*(1-c.rate))::int,
 format('Guest Ha Do: %s guests, %s arenas, %s minutes',c.guests,c.arenas,c.minutes))
 from billing_results r join billing_cases c using(id) join public.sessions s on s.id=(r.result->>'session_id')::uuid where r.kind='guest';
@@ -38,11 +53,11 @@ select throws_ok($q$select public.create_cafe_ticket_booking_request('individual
 select throws_ok(format($q$select public.create_cafe_ticket_booking_request(%L,current_date+245,'16:00',30,17,1,array['revolta'],'+84988009994','Fixture', null, 'guest@example.org')$q$,kind),
 'P0001','Invalid player count.',format('Cafe rejects 17 guests for %s',kind)) from (values ('birthday'),('corporate')) t(kind);
 select is((public.create_cafe_ticket_booking_request(kind,current_date+246+id,'16:00',30,16,1,array['revolta'],
-'+8498811'||lpad(id::text,4,'0'),'Event fixture', null, 'guest@example.org')->>'ticket_total_price')::int,0,format('Cafe accepts 16 guests for %s as a quote request',kind))
+'+8498811'||lpad(id::text,4,'0'),'Event fixture', null, pg_temp.verified_booking_email('guest@example.org'))->>'ticket_total_price')::int,0,format('Cafe accepts 16 guests for %s as a quote request',kind))
 from (values (1,'birthday'),(2,'corporate')) t(id,kind);
 -- Actual Cafe endpoint totals cover every discount boundary and multiple blocks.
 select is((public.create_cafe_ticket_booking_request('individual',current_date+260+id,'16:00',minutes,guests,1,array['revolta'],
-'+8498810'||lpad(id::text,4,'0'),'Cafe fixture', null, 'guest@example.org')->>'ticket_total_price')::int,expected,
+'+8498810'||lpad(id::text,4,'0'),'Cafe fixture', null, pg_temp.verified_booking_email('guest@example.org'))->>'ticket_total_price')::int,expected,
 format('Cafe: %s guests, %s minutes',guests,minutes))
 from (values (1,4,30,960000),(2,5,30,1140000),(3,8,30,1824000),(4,9,30,1824000),(5,16,30,1824000),
 (6,16,60,3648000),(7,16,90,5760000),(8,3,90,2052000)) c(id,guests,minutes,expected);

@@ -19,6 +19,7 @@ import {
 import { trackTicketBookingCompleted, trackTicketCheckoutStarted } from '../../lib/googleAnalytics'
 import { validateGuestTicketContact } from '../../lib/guestTicketBooking'
 import { type TranslationMap } from '../../lib/i18n/loadTranslation'
+import { clearGuestBookingEmailProof, guestEmailRequiredMessage, postGuestVerifiedBooking, verifyGuestBookingEmail } from '../../lib/guestBookingEmailClient'
 import { buildTicketBookingRequest } from '../../lib/ticketBookingRequest'
 
 export type TicketsActionContext = {
@@ -379,8 +380,21 @@ export function createBookingTicketsActions(getContext: () => TicketsActionConte
       const requestId = ticketVoucherRequestRef.current?.signature === signature
         ? ticketVoucherRequestRef.current.id : crypto.randomUUID()
       ticketVoucherRequestRef.current = { signature, id: requestId }
+      const email = guestTicketContact.email?.trim() || ''
+      const guestProof = !activeProfile ? await verifyGuestBookingEmail(email) : null
+      if (!activeProfile && !guestProof) { showTicketStatus(''); return false }
+
       const client = await getSupabase()
-      const { data, error } = request.name === 'reserve_centre_mall_ticket'
+      const { data, error } = guestProof
+        ? await postGuestVerifiedBooking({
+            ...request,
+            args: request.name === 'reserve_centre_mall_ticket' ? { ...request.args, p_request_id: requestId } : request.args,
+            emailProof: guestProof,
+            sourceUrl: window.location.origin + window.location.pathname,
+            paymentVoucherCode: request.name !== 'reserve_centre_mall_ticket' ? paymentVoucherCode || undefined : undefined,
+            paymentVoucherRequestId: requestId,
+          })
+        : request.name === 'reserve_centre_mall_ticket'
         ? await client.rpc(request.name, { ...request.args, p_request_id: requestId })
         : await (async () => {
           const { data: auth } = await client.auth.getSession()
@@ -392,8 +406,11 @@ export function createBookingTicketsActions(getContext: () => TicketsActionConte
             },
             body: JSON.stringify({ ...request, paymentVoucherCode: paymentVoucherCode || undefined, paymentVoucherRequestId: requestId, sourceUrl: window.location.origin + window.location.pathname }),
           })
-            return response.json()
+          return response.json()
         })()
+      if (guestProof && (!error || error.message === guestEmailRequiredMessage)) {
+        clearGuestBookingEmailProof(email, guestProof)
+      }
       if (isCentreMallTicket) refreshCentreMallAvailability()
 
       if (error) {

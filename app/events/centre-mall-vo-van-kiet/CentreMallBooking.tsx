@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } fro
 import { centreMallCapacity, centreMallCopy, centreMallDays, centreMallName, centreMallPrice, centreMallVenue } from '@/lib/centreMallEvent'
 import { getStoredLanguage, LANGUAGE_CHANGE_EVENT, storeLanguage } from '@/lib/i18n/detectLanguage'
 import { languageOptions, type LanguageCode } from '@/lib/i18n/languages'
+import { clearGuestBookingEmailProof, guestEmailRequiredMessage, postGuestVerifiedBooking, verifyGuestBookingEmail } from '@/lib/guestBookingEmailClient'
 import { guestEmailIsValid, officialReservationContact, reservationPhone } from '@/lib/reservationContact'
 import { supabase } from '@/lib/supabase/client'
 import styles from './event.module.css'
@@ -83,20 +84,28 @@ export default function CentreMallBooking({ language, explicitLanguage, staff }:
     setBusy(true)
     setFailed(false)
     try {
-      const { data, error } = await supabase.rpc('reserve_centre_mall_ticket', {
+      const user = staff ? null : (await supabase.auth.getUser()).data.user
+      const requiresVerification = !staff && (!user || user.is_anonymous)
+      const guestProof = requiresVerification ? await verifyGuestBookingEmail(contactEmail, locale) : null
+      if (requiresVerification && !guestProof) return
+      const args = {
         p_date: day, p_start_time: selected.start_time, p_players: players, p_name: fullName,
         p_phone: contactPhone, p_email: contactEmail || null, p_walk_in: staff, p_request_id: bookingRequest.current.id,
-      })
+      }
+      const { data, error } = guestProof
+        ? await postGuestVerifiedBooking({ name: 'reserve_centre_mall_ticket', args, emailProof: guestProof })
+        : await supabase.rpc('reserve_centre_mall_ticket', args)
+      if (guestProof && (!error || error.message === guestEmailRequiredMessage)) clearGuestBookingEmailProof(contactEmail, guestProof)
       if (error || !data?.ticket_reference || data.ticket_status !== 'confirmed') {
         setFailed(true)
-        setCheckout(false)
+        if (staff) setCheckout(false)
         refresh(value => value + 1)
         return
       }
       setReference(data.ticket_reference)
     } catch {
       setFailed(true)
-      setCheckout(false)
+      if (staff) setCheckout(false)
       refresh(value => value + 1)
     } finally {
       setBusy(false)

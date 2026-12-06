@@ -1,3 +1,4 @@
+import { enterGuestEmailCode, stubGuestEmailDelivery } from './support/guestEmailVerification'
 import { readFile } from 'node:fs/promises'
 import { expect, test } from '@playwright/test'
 import { chooseCafeVenue } from './support/admin'
@@ -16,6 +17,7 @@ for (const venue of ['ha-do-centrosa', 'cafe-des-stagiaires'] as const) {
     await page.route('https://bzrcdn.openai.com/**', route => route.fulfill({ contentType: 'application/javascript', body: '' }))
     await page.route('https://bzr.openai.com/**', route => route.abort())
     const conversions = () => page.evaluate(() => window.oaiq?.q?.filter(call => call[1] === 'appointment_scheduled') || [])
+    await stubGuestEmailDelivery(page)
     // Intercept all booking writes: this regression never creates a real reservation.
     await page.route('**/api/bookings/tickets', async (route) => {
       if (venue === 'cafe-des-stagiaires') {
@@ -68,6 +70,8 @@ for (const venue of ['ha-do-centrosa', 'cafe-des-stagiaires'] as const) {
     expect(await conversions()).toHaveLength(0)
     await expect(confirm).toBeEnabled()
     await confirm.dblclick()
+    expect(bookingRequests).toBe(0)
+    await enterGuestEmailCode(page)
     const calendar = page.getByRole('dialog', { name: 'Your booking is confirmed' })
     await expect(calendar).toBeVisible()
     const bounds = await calendar.boundingBox()

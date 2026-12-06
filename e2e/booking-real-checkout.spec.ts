@@ -1,3 +1,4 @@
+import { enterGuestEmailCode, stubGuestEmailDelivery } from './support/guestEmailVerification'
 import { randomUUID } from 'node:crypto'
 import { createClient } from '@supabase/supabase-js'
 import { expect, test } from '@playwright/test'
@@ -21,6 +22,7 @@ for (const venue of ['ha-do-centrosa', 'cafe-des-stagiaires']) {
       expect((await admin.from('profiles').select('id').eq('phone', phone)).data).toEqual([])
       await page.context().addCookies([{ name: 'vrena-cookie-consent', value: 'essential', url: baseURL! }])
       try {
+        if (!signedIn) await stubGuestEmailDelivery(page, { realVerification: true })
         if (signedIn) {
           const password = randomUUID()
           const created = await admin.auth.admin.createUser({ email, password, email_confirm: true })
@@ -55,6 +57,7 @@ for (const venue of ['ha-do-centrosa', 'cafe-des-stagiaires']) {
         }
         const responsePromise = page.waitForResponse(response => response.url().endsWith('/api/bookings/tickets') && response.request().method() === 'POST')
         await dialog.getByRole('button', { name: signedIn ? 'Save & confirm booking' : 'Confirm reservation', exact: true }).click()
+        if (!signedIn) await enterGuestEmailCode(page)
         const response = await responsePromise
         const result = await response.json()
         reservationId = result.data?.session_id || ''

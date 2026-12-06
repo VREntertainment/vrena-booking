@@ -1,3 +1,4 @@
+import { enterGuestEmailCode, stubGuestEmailDelivery } from './support/guestEmailVerification'
 import { expect, test, type Page } from '@playwright/test'
 import { accountFixture } from './support/accountFixture'
 import { futureDate } from './support/admin'
@@ -89,6 +90,7 @@ for (const language of languageOptions) {
     await accountFixture(page, '', false)
     await page.addInitScript(lang => localStorage.setItem('vrena-language', lang), language)
     let writes = 0
+    await stubGuestEmailDelivery(page)
     await page.route('**/api/bookings/tickets', async route => {
       writes++
       expect(route.request().headers().authorization).toBeUndefined()
@@ -101,6 +103,7 @@ for (const language of languageOptions) {
     await page.locator('#guest-booking-phone').fill('0900000994')
     await page.locator('#guest-booking-email').fill('guest@example.org')
     await page.locator('.guest-ticket-modal').getByRole('button', { name: text.confirmReservation, exact: true }).click()
+    await enterGuestEmailCode(page)
     await expect(page.locator('.ticket-confirmation')).toContainText('QA-GUEST-LANGUAGE')
     expect(writes).toBe(1)
     await contained(page)

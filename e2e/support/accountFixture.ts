@@ -3,8 +3,8 @@ import { expect, type Page } from '@playwright/test'
 const userId = '00000000-0000-4000-8000-000000000991'
 const bookingId = '00000000-0000-4000-8000-000000000992'
 
-export async function accountFixture(page: Page, phone: string, signedIn = true, staff = false, email = 'booking-regression@vrena.local') {
-  const user = { id: userId, aud: 'authenticated', role: 'authenticated', email: 'booking-regression@vrena.local', app_metadata: {}, user_metadata: {}, factors: staff ? [{ id: '00000000-0000-4000-8000-000000000997', factor_type: 'totp', status: 'verified', friendly_name: 'Fixture authenticator' }] : [] }
+export async function accountFixture(page: Page, phone: string, signedIn = true, staff = false, email = 'booking-regression@vrena.local', anonymousAuth = false) {
+  const user = { id: userId, aud: 'authenticated', role: 'authenticated', email: anonymousAuth ? undefined : 'booking-regression@vrena.local', is_anonymous: anonymousAuth, app_metadata: {}, user_metadata: {}, factors: staff ? [{ id: '00000000-0000-4000-8000-000000000997', factor_type: 'totp', status: 'verified', friendly_name: 'Fixture authenticator' }] : [] }
   const token = [Buffer.from(JSON.stringify({ alg: 'HS256' })).toString('base64url'), Buffer.from(JSON.stringify({ sub: userId, exp: Math.floor(Date.now()/1000)+3600, aal: staff ? 'aal2' : 'aal1', amr: staff ? [{ method: 'totp', timestamp: Math.floor(Date.now()/1000) }] : [] })).toString('base64url'), 'fixture'].join('.')
   let profile = { id: userId, phone, full_name: 'Booking Tester', email, birthday: '1990-01-01', role: staff ? 'admin' : 'player', nickname: 'Tester', marketing_consent: false, loyalty_points_total: 1250, onboarding_tour_completed_at: '2026-01-01T00:00:00Z' }
   const requests: Array<{ name: string; args: Record<string, unknown> }> = []
