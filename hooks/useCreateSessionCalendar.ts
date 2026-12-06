@@ -40,16 +40,22 @@ export function useCreateSessionCalendar({
   const [isCalendarLoading, setIsCalendarLoading] = useState(Boolean(initialCalendarDate))
   const [calendarError, setCalendarError] = useState('')
   const calendarRequest = useRef(0)
+  const trailingRefreshWeek = useRef<string | null>(null)
   const pendingRequest = useRef<{ id: number; startDate: string; controller: AbortController } | null>(null)
 
   useEffect(() => () => {
     calendarRequest.current++
     pendingRequest.current?.controller.abort()
+    trailingRefreshWeek.current = null
   }, [])
 
   async function loadCalendarWeek(startDate = calendarWeekStart, options: { background?: boolean } = {}) {
     // Focus, visibility and reconnect often arrive together on Android.
-    if (options.background && pendingRequest.current?.startDate === startDate) return
+    if (options.background && pendingRequest.current?.startDate === startDate) {
+      trailingRefreshWeek.current = startDate
+      return
+    }
+    trailingRefreshWeek.current = null
     const weekEnd = addDaysToDateValue(startDate, 6)
     const request = ++calendarRequest.current
     pendingRequest.current?.controller.abort()
@@ -82,6 +88,10 @@ export function useCreateSessionCalendar({
       if (request === calendarRequest.current) {
         pendingRequest.current = null
         setIsCalendarLoading(false)
+        if (trailingRefreshWeek.current === startDate) {
+          trailingRefreshWeek.current = null
+          void loadCalendarWeek(startDate, { background: true })
+        }
       }
     }
   }

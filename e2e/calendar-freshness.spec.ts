@@ -41,7 +41,9 @@ for (const venue of ['ha-do-centrosa', 'cafe-des-stagiaires']) {
       const card = page.locator('.calendar-session-block').filter({ hasText: name })
       await expect(panel).toHaveAttribute('aria-busy', 'false')
       await expect(card).toHaveCount(0)
-      // No socket event: a booking made elsewhere appears when Android resumes.
+      // A visible foreground resume is the production trigger on every device.
+      await page.bringToFront()
+      await expect.poll(() => page.evaluate(() => document.visibilityState)).toBe('visible')
       published = true
       let reads = calendarReads
       await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
