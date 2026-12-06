@@ -75,6 +75,10 @@ test.describe('booking venue selection', () => {
 
 test('Thao Dien calendar offers continuous booking starts across all seven days', async ({ page }) => {
   await keepConsentOutOfTheBookingFlow(page)
+  // This opening-hours assertion needs an empty week, regardless of fixtures
+  // left by other suites. Calendar data loading has its own real-service tests.
+  await page.route('**/rest/v1/rpc/booking_calendar_list_page', route =>
+    route.fulfill({ json: { sessions: [], blockedTimes: [] } }))
   await page.goto(`/create-session?mode=calendar&date=${futureDate(30)}&venue=cafe-des-stagiaires`)
   const calendar = page.locator('.calendar-panel')
   await expect(calendar).toHaveAttribute('aria-busy', 'false')

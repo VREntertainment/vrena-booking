@@ -208,7 +208,7 @@
   font-size: 16px;
   font-weight: 430;
 }
-.app .staff-console .staff-new-section .staff-phone-control .country-button { height: 46px; }
+.app .staff-console .staff-new-section .staff-phone-control :is(.country-button, input[type="tel"]) { box-sizing: border-box; height: 46px; min-height: 46px; }
 .app .staff-console .staff-new-section .staff-new-checkbox {
   display: flex;
   align-self: end;

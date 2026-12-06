@@ -363,7 +363,7 @@ export default function BusinessReport({ start, end, compareStart, compareEnd, c
     </div>)}</dl>
     <div className={styles.grid}>
       <ReportPanel title={t.trend} period={comparedDates} description={t.trendDescription} wide actions={<div className={styles.controls}>
-        <label>{t.metric}<select value={metric} onChange={(event) => setMetric(event.target.value as typeof metric)}>
+        <label>{t.metric}<select aria-label={t.metric} value={metric} onChange={(event) => setMetric(event.target.value as typeof metric)}>
           {Object.entries(metrics).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
         </select></label>
       </div>}>
