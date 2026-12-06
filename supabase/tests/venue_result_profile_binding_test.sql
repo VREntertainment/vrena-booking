@@ -127,7 +127,7 @@ select throws_ok(
     )
   $sql$,
   'P0001',
-  'Venue result participant is outside the authenticated venue or result context.',
+  'Matched session is outside the authenticated venue.',
   'a venue credential cannot reuse a participant from another venue'
 );
 
