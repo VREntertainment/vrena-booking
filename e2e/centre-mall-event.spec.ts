@@ -5,7 +5,8 @@ const url = '/tickets?venue=' + venue + '&lang=en'
 const venueCard = /Centre Mall Võ Văn Kiệt/
 
 test.beforeEach(async ({ page }) => {
-  await page.context().addCookies([{ name: 'vrena-cookie-consent', value: 'essential', url: process.env.E2E_BASE_URL || 'http://localhost:3000' }])
+  const origin = new URL(test.info().project.use.baseURL!).origin
+  await page.context().addCookies([{ name: 'vrena-cookie-consent', value: 'essential', url: origin }])
   await page.route('**/rest/v1/staff_games?**', route => route.fulfill({ json: [
     { slug: 'laser-tag', active: true, name: 'Laser Tag', game_type: 'pvp', duration_minutes: 30, max_players_per_arena: 8 },
     { slug: 'portal-mafia', active: true, name: 'Portal Mafia', game_type: 'pve', duration_minutes: 30, max_players_per_arena: 6 },

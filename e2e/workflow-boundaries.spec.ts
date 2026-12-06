@@ -22,18 +22,22 @@ test('staff draft survives switching independently loaded workflows', async ({ p
   expect(errors).toEqual([])
 })
 
-test('employee access shows the access fields and keeps Zalo settings available', async ({ page }) => {
+test('employee access keeps access fields and generates a six-digit PIN', async ({ page }) => {
   const errors: string[] = []
   page.on('pageerror', (error) => errors.push(error.message))
   await loginAsAdmin(page)
   await page.goto('/hr')
   await expect(page.getByRole('heading', { name: 'Employee Access', exact: true })).toBeVisible()
-  await expect(page.getByLabel('Full name', { exact: true })).toBeVisible()
-  await expect(page.getByLabel('Contract end date and PIN expiry', { exact: true })).toBeVisible()
-  await expect(page.getByLabel('Store access level', { exact: true })).toBeVisible()
+  await expect(page.getByRole('textbox', { name: /^Full name(?: \*)?$/ })).toBeVisible()
+  await expect(page.getByLabel(/Contract end date/)).toBeVisible()
+  await expect(page.getByText('The PIN also expires on this date.', { exact: true })).toBeVisible()
+  await expect(page.getByRole('combobox', { name: 'Access level', exact: true })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Payroll', exact: true })).toHaveCount(0)
-  await page.getByRole('button', { name: 'Zalo Mini App', exact: true }).click()
-  await expect(page.locator('.staff-zalo-settings')).toBeVisible()
+  // The Employee Access redesign intentionally removed this configuration shortcut.
+  await expect(page.getByRole('button', { name: 'Zalo Mini App', exact: true })).toHaveCount(0)
+  await page.getByRole('button', { name: 'Add employee', exact: true }).click()
+  await expect(page.getByRole('group', { name: 'Store access', exact: true })).toBeVisible()
+  await expect(page.locator('.hr-access-pin input')).toHaveValue(/^\d{6}$/)
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true)
   expect(errors).toEqual([])
 })
