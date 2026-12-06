@@ -1,7 +1,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path=public,extensions;
-select plan(12);
+select plan(13);
 
 select ok(not has_function_privilege('anon','public.issue_guest_booking_email_challenge(uuid,text,text,text)','execute'), 'Only the email service can issue a challenge');
 select ok(not has_function_privilege('authenticated','public.verify_guest_booking_email_challenge(uuid,text,text)','execute'), 'Only the email service can verify a challenge');
@@ -12,6 +12,12 @@ select ok((select count(*)=4 from pg_proc p join pg_namespace n on n.oid=p.prona
     'create_cafe_ticket_booking_request','create_guest_ticket_booking','create_sim_racing_booking','reserve_centre_mall_ticket'
   ) and pg_get_functiondef(p.oid) ~* 'insert[[:space:]]+into[[:space:]]+private[.]guest_reservation_contacts'),
   'All four canonical public guest checkout paths persist a guarded contact');
+
+select ok((select count(*)=5 from pg_proc p join pg_namespace n on n.oid=p.pronamespace
+  where n.nspname in ('private','public') and p.prokind='f'
+  and p.proname in ('create_ticket_booking','create_cafe_ticket_booking_request','create_guest_ticket_booking','create_sim_racing_booking','reserve_centre_mall_ticket')
+  and position('perform private.require_non_anonymous_booking_account();' in pg_get_functiondef(p.oid))>0),
+  'All five online account paths distinguish registered from anonymous authentication');
 
 select set_config('test.guest_id',gen_random_uuid()::text,true);
 select set_config('test.guest_proof',encode(extensions.gen_random_bytes(32),'hex'),true);

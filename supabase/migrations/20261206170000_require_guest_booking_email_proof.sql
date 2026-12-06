@@ -35,4 +35,48 @@ create trigger require_guest_booking_email_proof
 before insert on private.guest_reservation_contacts
 for each row execute function private.require_guest_booking_email_proof();
 
+-- A Supabase anonymous session can carry an auth.uid(), but it is not
+-- a signed-in account for this purpose. Public booking routes must not
+-- treat it as such before choosing the account/guest paths.
+create function private.require_non_anonymous_booking_account() returns void
+language plpgsql stable security definer
+set search_path = pg_catalog
+as $
+declare
+  v_actor uuid := auth.uid();
+begin
+  if v_actor is not null and coalesce(auth.role(),'') <> 'service_role' and (
+    auth.jwt()->>'is_anonymous' = 'true'
+    or exists (select 1 from auth.users where id=v_actor and is_anonymous)
+  ) then
+    raise exception using errcode='28000', message='Sign out and verify your email to book as a guest.';
+  end if;
+end;
+$;
+revoke all on function private.require_non_anonymous_booking_account() from public, anon, authenticated, service_role;
+
+do $migration$
+declare
+  target regprocedure;
+  definition text;
+  marker constant text := 'perform private.require_online_booking_minimum_age();';
+  guard constant text := 'perform private.require_non_anonymous_booking_account();';
+begin
+  foreach target in array array[
+    'public.create_ticket_booking(text,date,time,integer,integer,integer,text[],integer,integer,integer,text,text)'::regprocedure,
+    'public.create_guest_ticket_booking(text,date,time,integer,integer,integer,text[],integer,integer,text,text,text,text)'::regprocedure,
+    'public.create_cafe_ticket_booking_request(text,date,time,integer,integer,integer,text[],text,text,text,text)'::regprocedure,
+    'private.create_sim_racing_booking(date,time,text,text)'::regprocedure,
+    'public.reserve_centre_mall_ticket(date,time,integer,text,text,text,boolean,uuid)'::regprocedure
+  ] loop
+    definition := pg_get_functiondef(target);
+    if (length(definition) - length(replace(definition,marker,''))) <> length(marker) then
+      raise exception 'Guest email proof: reviewed booking definition changed for %', target;
+    end if;
+    execute replace(definition,marker,guard||E'\n  '||marker);
+  end loop;
+end;
+$migration$;
+
+notify pgrst, 'reload schema';
 commit;
