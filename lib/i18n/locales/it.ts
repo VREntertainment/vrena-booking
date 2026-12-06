@@ -900,7 +900,7 @@ export const it = {
   phoneSetupSend: 'Invia e-mail di verifica',
   phoneSetupSending: 'Invio dell’e-mail…',
   phoneSetupSentTitle: 'Controlla la tua e-mail',
-  phoneSetupSentBody: 'Abbiamo inviato un link sicuro a {email}. Aprilo entro 30 minuti per creare la password.',
+  phoneSetupSentBody: 'Se questo indirizzo può essere usato, riceverai un link sicuro su {email}. Aprilo entro 30 minuti per creare la password.',
   phoneSetupResend: 'Usa un’altra e-mail o invia di nuovo',
   resetPasswordReady: 'Link reset verificato. Inserisci una nuova password.',
   resetPasswordSessionRequired: 'Apri prima il link reset dall’email, poi cambia password.',

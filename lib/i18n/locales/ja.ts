@@ -900,7 +900,7 @@ export const ja = {
   phoneSetupSend: '確認メールを送信',
   phoneSetupSending: '確認メールを送信中…',
   phoneSetupSentTitle: 'メールを確認',
-  phoneSetupSentBody: '{email} に安全な設定リンクを送信しました。30分以内に開いてパスワードを作成してください。',
+  phoneSetupSentBody: 'このアドレスを使用できる場合は、{email} に設定用のリンクが届きます。30分以内に開いてパスワードを作成してください。',
   phoneSetupResend: '別のメールまたは再送信',
   resetPasswordReady: '再設定リンクを確認済み。新しいパスワードを入力してください。',
   resetPasswordSessionRequired: 'メールの再設定リンクを先に開いてから、パスワードを更新してください。',

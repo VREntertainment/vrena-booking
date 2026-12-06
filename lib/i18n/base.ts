@@ -898,7 +898,7 @@ export const en = {
   phoneSetupSend: 'Send verification email',
   phoneSetupSending: 'Sending verification email…',
   phoneSetupSentTitle: 'Check your email',
-  phoneSetupSentBody: 'We sent a secure setup link to {email}. Open it within 30 minutes to create your password.',
+  phoneSetupSentBody: 'If this address can be used, a secure setup link will arrive at {email}. Open it within 30 minutes to create your password.',
   phoneSetupResend: 'Use a different email or resend',
   resetPasswordReady: 'Reset link verified. Enter a new password.',
   resetPasswordSessionRequired: 'Open the reset link from your email first, then update your password.',

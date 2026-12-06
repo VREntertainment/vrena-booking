@@ -46,10 +46,7 @@ export async function POST(request: NextRequest) {
   const adminClient = createClient(supabaseUrl, serviceRoleKey, {
     auth: { autoRefreshToken: false, persistSession: false },
   })
-  const [{ data: currentAuth, error: currentAuthError }, { data: duplicateProfile, error: duplicateError }] = await Promise.all([
-    adminClient.auth.admin.getUserById(authData.user.id),
-    adminClient.from('profiles').select('id').eq('email', email).neq('id', authData.user.id).limit(1).maybeSingle(),
-  ])
+  const { data: currentAuth, error: currentAuthError } = await adminClient.auth.admin.getUserById(authData.user.id)
 
   if (currentAuthError || !currentAuth.user || !isPendingPhoneAccountSetup(currentAuth.user.app_metadata)) {
     return jsonError('This account no longer needs first-login setup.', 409)
@@ -57,20 +54,35 @@ export async function POST(request: NextRequest) {
   if (phoneSetupTemporaryPasswordExpired(currentAuth.user.app_metadata)) {
     return jsonError('This temporary password has expired. Ask VRena staff to generate a new one.', 403)
   }
-  if (duplicateError) return jsonError('Could not check this email address.', 503)
-  if (duplicateProfile) return jsonError('This email is already connected to another account.', 409)
-
   const { error: rateLimitError } = await adminClient.rpc('consume_rate_limit', {
-    p_action: 'phone_account_setup_email',
+    p_action: 'otp_request',
     p_limit: 3,
     p_window_seconds: 10 * 60,
-    p_subject: `user:${authData.user.id}:ip:${trustedClientIp(request.headers)}`,
+    p_subject: `phone-account-setup-start:user:${authData.user.id}`,
   })
   if (rateLimitError) return jsonError('Too many setup emails were requested. Please wait and try again.', 429)
 
+  const { error: ipLimitError } = await adminClient.rpc('consume_rate_limit', {
+    p_action: 'otp_request',
+    p_limit: 30,
+    p_window_seconds: 10 * 60,
+    p_subject: `phone-account-setup-start:ip:${trustedClientIp(request.headers)}`,
+  })
+  if (ipLimitError) return jsonError('Too many setup emails were requested. Please wait and try again.', 429)
+
+  const tokenExpiresAt = new Date(Date.now() + PHONE_SETUP_TOKEN_TTL_MINUTES * 60_000).toISOString()
+  const accepted = () => NextResponse.json({
+    expiresAt: tokenExpiresAt,
+    maskedEmail: maskPhoneSetupEmail(email),
+  }, { headers: { 'Cache-Control': 'no-store' } })
+
+  const { data: duplicateProfile, error: duplicateError } = await adminClient
+    .from('profiles').select('id').eq('email', email).neq('id', authData.user.id).limit(1).maybeSingle()
+  if (duplicateError) return jsonError('Could not prepare the verification email.', 503)
+  if (duplicateProfile) return accepted()
+
   const token = randomBytes(32).toString('base64url')
   const tokenHash = createHash('sha256').update(token).digest('hex')
-  const tokenExpiresAt = new Date(Date.now() + PHONE_SETUP_TOKEN_TTL_MINUTES * 60_000).toISOString()
   const appMetadata = currentAuth.user.app_metadata as PhoneSetupAppMetadata
   const { error: metadataError } = await adminClient.auth.admin.updateUserById(authData.user.id, {
     app_metadata: {
@@ -103,8 +115,5 @@ export async function POST(request: NextRequest) {
     return jsonError(error instanceof Error ? error.message : 'Could not send the verification email.', 503)
   }
 
-  return NextResponse.json({
-    expiresAt: tokenExpiresAt,
-    maskedEmail: maskPhoneSetupEmail(email),
-  }, { headers: { 'Cache-Control': 'no-store' } })
+  return accepted()
 }

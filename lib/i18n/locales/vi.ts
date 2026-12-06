@@ -900,7 +900,7 @@ export const vi = {
   phoneSetupSend: 'Gửi email xác minh',
   phoneSetupSending: 'Đang gửi email xác minh…',
   phoneSetupSentTitle: 'Kiểm tra email của bạn',
-  phoneSetupSentBody: 'Chúng tôi đã gửi liên kết thiết lập bảo mật đến {email}. Hãy mở trong vòng 30 phút để tạo mật khẩu.',
+  phoneSetupSentBody: 'Nếu có thể dùng địa chỉ này, liên kết thiết lập bảo mật sẽ được gửi đến {email}. Hãy mở liên kết trong vòng 30 phút để tạo mật khẩu.',
   phoneSetupResend: 'Dùng email khác hoặc gửi lại',
   resetPasswordReady: 'Link đặt lại đã xác nhận. Nhập mật khẩu mới.',
   resetPasswordSessionRequired: 'Mở link đặt lại trong email trước, rồi đổi mật khẩu.',
