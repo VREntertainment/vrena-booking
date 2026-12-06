@@ -731,14 +731,6 @@ export default function StaffConsole({ profile, authEmail, language, kioskOperat
     return <StaffOrderList language={resolvedLanguage} empty={rows.length === 0}>{entries}</StaffOrderList>
   }
 
-  if (rank < 20) {
-    return (
-      <section className="section staff-console" data-testid="staff-console">
-        <h2>{text.title}</h2>
-        <p className="notice">{text.accessRequired}</p>
-      </section>
-    )
-  }
   const {
     setGuestBooking,
     handleCustomerNameChange,
@@ -971,6 +963,7 @@ export default function StaffConsole({ profile, authEmail, language, kioskOperat
   const { retryCurrentData, runStaffLoader, markStaffDataStale } = createStaffLoadingActions(() => ({ currentDataKeys, setDataErrors, setDataRetry, inFlightDataRef, loadedDataRef, setLoadingData, setStatus }))
 
   useEffect(() => {
+    if (rank < 20) return
     if (currentTab === 'new') {
       void Promise.all([loadGames(), loadPrices(), loadDiscounts(), loadProfiles()])
     } else if (currentTab === 'clientProfile') {
@@ -996,10 +989,10 @@ export default function StaffConsole({ profile, authEmail, language, kioskOperat
     }
     // Loaders are keyed by tab and internally dedupe with refs; adding loader functions would refetch on every render.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [currentTab, commerceTab, operationsDate, operationSessionScope, ordersQuery, dataRetry])
+  }, [rank, currentTab, commerceTab, operationsDate, operationSessionScope, ordersQuery, dataRetry])
 
   useEffect(() => {
-    if (currentTab !== 'report') return
+    if (rank < 20 || currentTab !== 'report') return
     if (reportView === 'qr') {
       void loadQrAnalytics(true)
       return
@@ -1007,8 +1000,17 @@ export default function StaffConsole({ profile, authEmail, language, kioskOperat
     void Promise.all([loadGames(), loadReportData(true)])
     // Report data is intentionally refreshed only by visible range/filter state.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [currentTab, reportView, reportStart, reportEnd, compareEnabled, compareStart, compareEnd, dataRetry])
+  }, [rank, currentTab, reportView, reportStart, reportEnd, compareEnabled, compareStart, compareEnd, dataRetry])
 
+
+  if (rank < 20) {
+    return (
+      <section className="section staff-console" data-testid="staff-console">
+        <h2>{text.title}</h2>
+        <p className="notice">{text.accessRequired}</p>
+      </section>
+    )
+  }
 
   return (
     <section className="section staff-console" data-testid="staff-console">
