@@ -202,7 +202,6 @@ select case when (
   'soft_delete_record(text,uuid,text)',
   'soft_delete_tournament_records(uuid,boolean,text)',
   'staff_access_locations()',
-  'staff_approve_attendance_period(date,date)',
   'staff_available_start_times(date,text,integer,integer,time without time zone)',
   'staff_award_profile_achievement(uuid,text,text,text,text,text)',
   'staff_business_net_sales(date,date)',
