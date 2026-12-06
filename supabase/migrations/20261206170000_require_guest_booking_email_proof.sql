@@ -73,7 +73,7 @@ begin
     if (length(definition) - length(replace(definition,marker,''))) <> length(marker) then
       raise exception 'Guest email proof: reviewed booking definition changed for %', target;
     end if;
-    execute replace(definition,marker,guard||E'\n  '||marker);
+    execute replace(definition,marker,marker||E'\n  '||guard);
   end loop;
 end;
 $migration$;

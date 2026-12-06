@@ -11,6 +11,7 @@ const calls = [], tasks = [], logs = []
 let rpcResult = { data: null, error: null }
 let clientOptions
 let authLookups = 0
+let anonymousAuth = false
 let profile = { email: ' Booking@Example.com ', phone: '+84908765432', birthday: '1990-01-01' }
 const env = { NEXT_PUBLIC_SUPABASE_URL: 'https://test.invalid', NEXT_PUBLIC_SUPABASE_ANON_KEY: 'test', OPENAI_ADS_CAPI_KEY: 'test-only', NEXT_PUBLIC_SITE_URL: 'https://booking.vre-vietnam.com', TRUSTED_CLIENT_IP_HEADER: 'x-vercel-forwarded-for' }
 const context = vm.createContext({ URL, Headers, Response, AbortSignal, Date, Set, Promise,
@@ -40,7 +41,7 @@ function load(file) {
         auth: { getUser: async jwt => {
           assert.equal(jwt, 'user-jwt')
           authLookups += 1
-          return { data: { user: { email: ' Account@Example.com ', id: 'Account-123' } }, error: null }
+          return { data: { user: { email: ' Account@Example.com ', id: 'Account-123', is_anonymous: anonymousAuth } }, error: null }
         } },
       }
     } }
@@ -55,9 +56,11 @@ function load(file) {
 const { POST } = load('app/api/bookings/tickets/route.ts')
 const { sendOpenAiBooking } = load('lib/server/openAiConversions.ts')
 const booking = { session_id: '00000000-0000-4000-8000-000000000993', ticket_reference: 'QA-UNIT', ticket_status: 'confirmed' }
-function request(name, consent = 'all', extras = {}) {
-  const headers = new Headers({ origin: 'https://booking.vre-vietnam.com', cookie: `vrena-cookie-consent=${consent}; vrena-openai-ads-matching=1; __oppref=opaque%2Fvalue; __obref=browser-ref`, 'user-agent': 'QA', authorization: 'Bearer user-jwt', 'x-vercel-forwarded-for': '203.0.113.1', ...extras })
-  return { headers, nextUrl: new URL('https://booking.vre-vietnam.com/api/bookings/tickets'), text: async () => JSON.stringify({ name, args: { p_player_count: 2, p_guest_phone: '+84901234567', p_guest_email: 'customer@example.com' }, sourceUrl: 'https://booking.vre-vietnam.com/tickets?phone=secret#private' }) }
+const fixtureProof = 'a'.repeat(64)
+function request(name, consent = 'all', extras = {}, bodyExtras = {}) {
+  const guest = name === 'create_guest_ticket_booking' || (name === 'create_cafe_ticket_booking_request' && extras.authorization === '')
+  const headers = new Headers({ origin: 'https://booking.vre-vietnam.com', cookie: `vrena-cookie-consent=${consent}; vrena-openai-ads-matching=1; __oppref=opaque%2Fvalue; __obref=browser-ref`, 'user-agent': 'QA', authorization: guest ? '' : 'Bearer user-jwt', 'x-vercel-forwarded-for': '203.0.113.1', ...extras })
+  return { headers, nextUrl: new URL('https://booking.vre-vietnam.com/api/bookings/tickets'), text: async () => JSON.stringify({ name, args: { p_player_count: 2, p_guest_phone: '+84901234567', p_guest_email: 'customer@example.com' }, sourceUrl: 'https://booking.vre-vietnam.com/tickets?phone=secret#private', ...(guest ? { emailProof: fixtureProof } : {}), ...bodyExtras }) }
 }
 for (const [rpc, venue] of [['create_guest_ticket_booking','ha_do_centrosa'], ['create_ticket_booking','ha_do_centrosa'], ['create_cafe_ticket_booking_request','thao_dien']]) {
   for (const result of [{data:null,error:{message:'capacity unavailable'}}, {data:{...booking,ticket_status:'pending'},error:null}, {data:{...booking,session_id:''},error:null}, {data:{...booking,ticket_reference:''},error:null}]) {
@@ -70,7 +73,9 @@ for (const [rpc, venue] of [['create_guest_ticket_booking','ha_do_centrosa'], ['
     const result = await POST(request(rpc, consent))
     assert.deepEqual((await result.json()).data, booking)
     assert.equal(calls.length,1,'booking response does not wait for conversion HTTP')
-    assert.equal(clientOptions.global.headers.Authorization,'Bearer user-jwt')
+    const isGuest = rpc === 'create_guest_ticket_booking'
+    assert.equal(clientOptions.global.headers.Authorization, isGuest ? undefined : 'Bearer user-jwt')
+    assert.equal(clientOptions.global.headers['x-vrena-guest-email-proof'], isGuest ? fixtureProof : undefined)
     authLookups = 0
     await tasks[0]()
     assert.equal(authLookups, consent === 'all' && rpc !== 'create_guest_ticket_booking' ? 1 : 0)
@@ -91,6 +96,7 @@ for (const [rpc, venue] of [['create_guest_ticket_booking','ha_do_centrosa'], ['
       assert.equal(event.user.external_ids_sha256?.[0], guest ? undefined : digest('Account-123'))
       assert.equal(calls[1][1].body.includes('@example.com'), false)
       assert.equal(calls[1][1].body.includes('Account-123'), false)
+      assert.equal(calls[1][1].body.includes(fixtureProof), false)
       assert.equal(payload.validate_only,undefined)
     }
   }
@@ -118,6 +124,18 @@ assert.equal(minorUser.emails_sha256, undefined)
 assert.equal(minorUser.phone_numbers_sha256, undefined)
 assert.equal(minorUser.external_ids_sha256, undefined)
 
+calls.length = 0
+tasks.length = 0
+assert.equal((await POST(request('create_guest_ticket_booking', 'all', {}, { emailProof: undefined }))).status, 400)
+assert.equal(calls.length, 0, 'an unverified guest does not call a booking RPC')
+assert.equal(tasks.length, 0, 'an unverified guest does not generate measurement')
+
+anonymousAuth = true
+assert.equal((await POST(request('create_cafe_ticket_booking_request', 'essential', {}, { emailProof: fixtureProof }))).status, 200)
+assert.equal(clientOptions.global.headers.Authorization, undefined, 'an anonymous Auth identity uses the guest checkout')
+assert.equal(clientOptions.global.headers['x-vrena-guest-email-proof'], fixtureProof)
+anonymousAuth = false
+tasks.length = 0
 calls.length = 0
 assert.equal((await POST(request('delete_session'))).status,400)
 assert.equal((await POST(request('create_ticket_booking','all',{origin:'https://evil.invalid'}))).status,403)

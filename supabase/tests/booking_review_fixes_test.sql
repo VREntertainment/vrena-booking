@@ -9,6 +9,22 @@ do $$ begin
   end if;
 end $$;
 
+-- Supply a fresh already-verified proof for each legitimate guest fixture.
+-- This temporary helper is never installed as a deployed database function.
+create function pg_temp.verified_booking_email(p_email text) returns text
+language plpgsql volatile security definer set search_path=pg_catalog as $verified_guest_fixture$
+declare
+  v_proof text := encode(extensions.gen_random_bytes(32), 'hex');
+begin
+  insert into private.guest_booking_email_challenges
+      (id,email_digest,client_digest,code_digest,expires_at,proof_digest,proof_expires_at)
+    values (gen_random_uuid(),encode(extensions.digest(p_email,'sha256'),'hex'),
+      repeat('1',64),repeat('2',64),now()+interval '5 minutes',
+      encode(extensions.digest(v_proof,'sha256'),'hex'),now()+interval '5 minutes');
+  perform set_config('request.headers',jsonb_build_object('x-vrena-guest-email-proof',v_proof)::text,true);
+  return p_email;
+end $verified_guest_fixture$;
+
 select plan(27);
 select set_config('request.jwt.claims', '{"role":"anon"}', true);
 select set_config('request.jwt.claim.role', 'anon', true);
@@ -24,7 +40,7 @@ select is(public.ticket_minimum_duration_minutes('ha-do-centrosa', date '2026-09
 -- duration validation and price calculation, for each relevant capacity boundary.
 select is(
   (public.create_cafe_ticket_booking_request('individual', current_date + 40 + players, time '16:00', duration, players, 1,
-    array['revolta'], '+8499900' || lpad(players::text, 4, '0'), 'Local booking regression', null, 'guest@example.org')->>'ticket_total_price')::integer,
+    array['revolta'], '+8499900' || lpad(players::text, 4, '0'), 'Local booking regression', null, pg_temp.verified_booking_email('guest@example.org'))->>'ticket_total_price')::integer,
   expected_total, format('Cafe endpoint accepts %s players / %s minutes with the correct price', players, duration)
 )
 from (values
