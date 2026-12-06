@@ -594,48 +594,9 @@ export default function StaffConsole({ profile, authEmail, language, kioskOperat
                         : currentTab === 'tournaments' ? []
                           : reportView === 'qr' ? ['qrReport'] : ['games', 'report']
   const currentTabError = currentDataKeys.map((key) => dataErrors[key]).filter(Boolean).join(' · ')
-  const currentTabLoading = currentDataKeys.some((key) => loadingData[key] || (!loadedDataRef.current[key] && !dataErrors[key]))
+  const currentTabLoading = currentDataKeys.some((key) => loadingData[key] === true || (loadingData[key] === undefined && !dataErrors[key]))
     || (currentTab === 'orders' && browsedOrders?.key !== ordersQueryKey && !dataErrors.orders)
   const currentTabReady = !currentTabLoading && !currentTabError
-
-  useEffect(() => {
-    if (currentTab === 'new') {
-      void Promise.all([loadGames(), loadPrices(), loadDiscounts(), loadProfiles()])
-    } else if (currentTab === 'clientProfile') {
-      const loaders: Array<Promise<void>> = []
-      if (canAwardAchievements) loaders.push(loadProfiles(), loadAchievementAwards())
-      void Promise.all(loaders)
-    } else if (currentTab === 'today') {
-      void Promise.all([loadGames(), loadProfiles(), loadTodayOrders(true), loadTodaySessions(true)])
-    } else if (currentTab === 'games') {
-      void loadGames()
-    } else if (currentTab === 'prices') {
-      void Promise.all([loadGames(), loadPrices()])
-    } else if (currentTab === 'discounts') {
-      const loaders: Array<Promise<void>> = [loadGames(), loadPrices(), loadDiscounts()]
-      if (commerceTab === 'loyalty') loaders.push(loadLoyaltyRules())
-      void Promise.all(loaders)
-    } else if (currentTab === 'roles') {
-      void loadProfiles()
-    } else if (currentTab === 'restore') {
-      void loadDeletedRecords()
-    } else if (currentTab === 'orders') {
-      void Promise.all([loadGames(), loadRecentOrders()])
-    }
-    // Loaders are keyed by tab and internally dedupe with refs; adding loader functions would refetch on every render.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [currentTab, commerceTab, operationsDate, operationSessionScope, ordersQuery, dataRetry])
-
-  useEffect(() => {
-    if (currentTab !== 'report') return
-    if (reportView === 'qr') {
-      void loadQrAnalytics(true)
-      return
-    }
-    void Promise.all([loadGames(), loadReportData(true)])
-    // Report data is intentionally refreshed only by visible range/filter state.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [currentTab, reportView, reportStart, reportEnd, compareEnabled, compareStart, compareEnd, dataRetry])
 
   async function consumeStaffRateLimit(action: RateLimitAction, subject: string) {
     const { error } = action === 'booking_attempt'
@@ -1008,6 +969,45 @@ export default function StaffConsole({ profile, authEmail, language, kioskOperat
   }))
   const { fetchOrderPayments, loadRecentOrders } = createStaffOrdersActions(() => ({ ordersRequestRef, ordersQueryKey, ordersQuery, runStaffLoader, ordersPageSize, setBrowsedOrders, setOrderPayments }))
   const { retryCurrentData, runStaffLoader, markStaffDataStale } = createStaffLoadingActions(() => ({ currentDataKeys, setDataErrors, setDataRetry, inFlightDataRef, loadedDataRef, setLoadingData, setStatus }))
+
+  useEffect(() => {
+    if (currentTab === 'new') {
+      void Promise.all([loadGames(), loadPrices(), loadDiscounts(), loadProfiles()])
+    } else if (currentTab === 'clientProfile') {
+      const loaders: Array<Promise<void>> = []
+      if (canAwardAchievements) loaders.push(loadProfiles(), loadAchievementAwards())
+      void Promise.all(loaders)
+    } else if (currentTab === 'today') {
+      void Promise.all([loadGames(), loadProfiles(), loadTodayOrders(true), loadTodaySessions(true)])
+    } else if (currentTab === 'games') {
+      void loadGames()
+    } else if (currentTab === 'prices') {
+      void Promise.all([loadGames(), loadPrices()])
+    } else if (currentTab === 'discounts') {
+      const loaders: Array<Promise<void>> = [loadGames(), loadPrices(), loadDiscounts()]
+      if (commerceTab === 'loyalty') loaders.push(loadLoyaltyRules())
+      void Promise.all(loaders)
+    } else if (currentTab === 'roles') {
+      void loadProfiles()
+    } else if (currentTab === 'restore') {
+      void loadDeletedRecords()
+    } else if (currentTab === 'orders') {
+      void Promise.all([loadGames(), loadRecentOrders()])
+    }
+    // Loaders are keyed by tab and internally dedupe with refs; adding loader functions would refetch on every render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentTab, commerceTab, operationsDate, operationSessionScope, ordersQuery, dataRetry])
+
+  useEffect(() => {
+    if (currentTab !== 'report') return
+    if (reportView === 'qr') {
+      void loadQrAnalytics(true)
+      return
+    }
+    void Promise.all([loadGames(), loadReportData(true)])
+    // Report data is intentionally refreshed only by visible range/filter state.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentTab, reportView, reportStart, reportEnd, compareEnabled, compareStart, compareEnd, dataRetry])
 
 
   return (
