@@ -67,6 +67,11 @@ export async function enterGuestEmailCode(page: Page) {
   await expect(dialog).toBeVisible()
   await dialog.locator('button[type=submit]').click()
   await dialog.locator('#guest-email-verification-code').fill(testCode)
+  const responsePromise = page.waitForResponse(response =>
+    new URL(response.url()).pathname === '/api/bookings/guest-email'
+    && response.request().method() === 'POST')
   await dialog.locator('button[type=submit]').click()
+  const response = await responsePromise
+  expect(response.ok(), `Guest code verification returned HTTP ${response.status()}`).toBe(true)
   await expect(dialog).toHaveCount(0)
 }

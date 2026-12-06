@@ -154,9 +154,12 @@ test('phone: completed receipt becomes a ready short-code JPEG voucher and redee
   // Guest checkout uses the exact short code from the JPEG. Its database RPC
   // commits reservation and debit together; no staff registration step occurs.
   await page.context().clearCookies()
-  await page.context().addCookies([{ name: 'vrena-cookie-consent', value: 'essential', url: 'http://127.0.0.1:3000' }])
   await page.evaluate(() => localStorage.clear())
-  await page.goto('/tickets')
+  // The local Next runner canonicalizes loopback API origins to localhost.
+  // Use that exact browser origin for the real OTP and voucher checkout POSTs.
+  const guestOrigin = 'http://localhost:3000'
+  await page.context().addCookies([{ name: 'vrena-cookie-consent', value: 'essential', url: guestOrigin }])
+  await page.goto(new URL('/tickets', guestOrigin).href)
   await page.getByRole('button', { name: 'SIM Racing', exact: true }).click()
   const simulator = page.locator('.sim-racing-booking')
   await simulator.locator('input[type=date]').fill(futureDate(24))
