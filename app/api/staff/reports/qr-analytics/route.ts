@@ -27,8 +27,10 @@ export async function GET(request: NextRequest) {
   if (auth instanceof Response) return auth
 
   try {
-    if (await staffKioskCurrentRank(auth) < 20) {
-      return staffKioskJsonError('Staff report access required.', 403)
+    // The upstream totals have no trusted venue dimension. Rank 100 is the
+    // same group-wide entitlement used by the database venue boundary.
+    if (await staffKioskCurrentRank(auth) < 100) {
+      return staffKioskJsonError('All-venue report access required.', 403)
     }
 
     const sharedSecret = process.env.VRENA_QR_ANALYTICS_SHARED_SECRET?.trim()

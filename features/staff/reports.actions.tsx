@@ -10,6 +10,7 @@ import {
 } from '../../lib/staff/dates'
 
 export type ReportsActionContext = {
+  canSeeGlobalReports: boolean
   setGames: React.Dispatch<React.SetStateAction<import("../../lib/staff/types").StaffGame[]>>
   loadedDataRef: React.RefObject<Partial<Record<import("../../lib/staff/types").StaffDataKey, boolean>>>
   reportStart: string
@@ -77,8 +78,9 @@ export function createStaffReportsActions(getContext: () => ReportsActionContext
   }
 
   function selectReportView(nextView: StaffReportView) {
-    const { setReportView, reportStart, reportEnd, setReportStart, setReportEnd } = getContext()
+    const { canSeeGlobalReports, setReportView, reportStart, reportEnd, setReportStart, setReportEnd } = getContext()
 
+    if (nextView === 'qr' && !canSeeGlobalReports) return
     setReportView(nextView)
     if (nextView !== 'business' && reportStart === todayString() && reportEnd === todayString()) {
       const [start, end] = reportPresetRange('last_30')
