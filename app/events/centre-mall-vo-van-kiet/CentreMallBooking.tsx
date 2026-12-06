@@ -84,9 +84,8 @@ export default function CentreMallBooking({ language, explicitLanguage, staff }:
     setBusy(true)
     setFailed(false)
     try {
-      const { data: sessionData } = await supabase.auth.getSession()
-      const realAccount = Boolean(sessionData.session?.user && !sessionData.session.user.is_anonymous)
-      const requiresVerification = !staff && !realAccount
+      const user = staff ? null : (await supabase.auth.getUser()).data.user
+      const requiresVerification = !staff && (!user || user.is_anonymous)
       const guestProof = requiresVerification ? await verifyGuestBookingEmail(contactEmail, locale) : null
       if (requiresVerification && !guestProof) return
       const args = {

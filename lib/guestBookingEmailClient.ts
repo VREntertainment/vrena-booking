@@ -1,4 +1,4 @@
-import { getStoredLanguage } from './i18n/detectLanguage'
+import { getRequestedLanguage, getStoredLanguage } from './i18n/detectLanguage'
 import type { LanguageCode } from './i18n/languages'
 
 export const guestEmailVerificationEvent = 'vrena:guest-email-verification'
@@ -18,7 +18,7 @@ export function verifyGuestBookingEmail(email: string, language?: LanguageCode) 
   return new Promise<string | null>(resolve => {
     const detail: GuestEmailVerificationRequest = {
       email: normalized,
-      language: language || getStoredLanguage() || 'en',
+      language: language || getRequestedLanguage(window.location.search) || getStoredLanguage() || 'en',
       complete: proof => {
         if (proof) pendingProof.set(normalized, { proof, expiresAt: Date.now() + 14 * 60_000 })
         resolve(proof)

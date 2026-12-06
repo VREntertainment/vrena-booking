@@ -137,7 +137,9 @@ export function createBookingAuthSessionActions(getContext: () => AuthSessionAct
         return null
       }
 
-      if (!authUser) {
+      // An anonymous Supabase identity is not a customer account. The
+      // booking UI must offer the email-verified guest form instead.
+      if (!authUser || authUser.is_anonymous) {
         setUserId('')
         setAuthEmail('')
         setProfile(null)

@@ -29,11 +29,24 @@ export async function POST(request: NextRequest) {
   const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
   if (!url || !anonKey) return reply({ error: { message: 'Booking unavailable.' } }, 503)
   // Preserve the caller's JWT and existing database validation/RLS. Never use a service-role key.
-  const authorization = request.headers.get('authorization')
+  let authorization = request.headers.get('authorization')
+  if (authorization) {
+    const jwt = authorization.match(/^Bearer\s+(\S+)$/i)?.[1]
+    if (!jwt) return reply({ error: { message: 'Sign in again or book as a guest.' } }, 401)
+    const authClient = createClient(url, anonKey, {
+      auth: { persistSession: false, autoRefreshToken: false },
+    })
+    const { data: { user }, error } = await authClient.auth.getUser(jwt)
+    if (error || !user) return reply({ error: { message: 'Sign in again or book as a guest.' } }, 401)
+    if (user.is_anonymous) authorization = null
+  }
   const args = body.args as Record<string, unknown>
   const centreMall = body.name === 'reserve_centre_mall_ticket'
   const simRacing = body.name === 'create_sim_racing_booking'
   if (centreMall && args.p_walk_in !== false) return reply({ error: { message: 'Invalid online booking.' } }, 400)
+  if (body.name === 'create_ticket_booking' && !authorization) {
+    return reply({ error: { message: 'Sign in again or book as a guest.' } }, 401)
+  }
   const guest = body.name === 'create_guest_ticket_booking'
     || (!authorization && (body.name === 'create_cafe_ticket_booking_request' || centreMall || simRacing))
   if (guest) {
