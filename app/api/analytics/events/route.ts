@@ -1,5 +1,6 @@
 import { createClient } from '@supabase/supabase-js'
 import { NextRequest, NextResponse } from 'next/server'
+import { analyticsEventIdentity } from '@/lib/security/analyticsReporting'
 import { trustedClientIp, UNKNOWN_CLIENT_IP } from '@/lib/security/requestIp'
 import { isSameOriginRequest } from '@/lib/security/requestOrigin'
 import { staffRoleRank } from '@/lib/staffRoles'
@@ -29,6 +30,7 @@ type AnalyticsInsert = {
   search_surface: string | null
   search_query_length: number | null
   search_result_count: number | null
+  reporting_authenticity: 'authenticated_profile' | 'unverified_anonymous'
 }
 
 function jsonError(message: string, status: number) {
@@ -56,15 +58,15 @@ function cleanPath(value: unknown) {
   return path
 }
 
-function cleanEvent(value: unknown, profileId: string | null): AnalyticsInsert | null {
+function cleanEvent(value: unknown, profileId: string | null, accessToken: string): AnalyticsInsert | null {
   if (!value || typeof value !== 'object') return null
   const event = value as Record<string, unknown>
   const eventName = cleanString(event.eventName, 24)
-  const clientId = cleanString(event.clientId, 36)
-  const sessionId = cleanString(event.sessionId, 36)
+  const submittedClientId = cleanString(event.clientId, 36)
+  const submittedSessionId = cleanString(event.sessionId, 36)
   const path = cleanPath(event.path)
   const deviceClass = cleanString(event.deviceClass, 12)
-  if (!EVENT_NAMES.has(eventName) || !UUID_PATTERN.test(clientId) || !UUID_PATTERN.test(sessionId) || !path) return null
+  if (!EVENT_NAMES.has(eventName) || !UUID_PATTERN.test(submittedClientId) || !UUID_PATTERN.test(submittedSessionId) || !path) return null
   if (!DEVICE_CLASSES.has(deviceClass)) return null
 
   const durationSeconds = eventName === 'engagement'
@@ -77,9 +79,16 @@ function cleanEvent(value: unknown, profileId: string | null): AnalyticsInsert |
     : null
   if (eventName === 'search' && searchQueryLength === null) return null
 
+  const identity = analyticsEventIdentity({
+    profileId,
+    accessToken,
+    submittedClientId,
+    submittedSessionId,
+  })
+
   return {
-    client_id: clientId,
-    session_id: sessionId,
+    client_id: identity.clientId,
+    session_id: identity.sessionId,
     profile_id: profileId,
     event_name: eventName,
     path,
@@ -95,6 +104,7 @@ function cleanEvent(value: unknown, profileId: string | null): AnalyticsInsert |
     search_surface: eventName === 'search' ? nullableString(event.searchSurface, 80) : null,
     search_query_length: searchQueryLength,
     search_result_count: eventName === 'search' ? boundedInteger(event.searchResultCount, 0, 10000) : null,
+    reporting_authenticity: identity.reportingAuthenticity,
   }
 }
 
@@ -128,7 +138,7 @@ export async function POST(request: NextRequest) {
       auth: { autoRefreshToken: false, persistSession: false },
     })
     const { data } = await authClient.auth.getUser(accessToken)
-    profileId = data.user?.id || null
+    profileId = data.user && !data.user.is_anonymous ? data.user.id : null
 
     if (profileId) {
       const { data: analyticsProfile, error: profileError } = await adminClient
@@ -146,7 +156,7 @@ export async function POST(request: NextRequest) {
 
   const rawEvents = Array.isArray(body) ? body.slice(0, 10) : [body]
   const events = rawEvents
-    .map((event) => cleanEvent(event, profileId))
+    .map((event) => cleanEvent(event, profileId, accessToken))
     .filter((event): event is AnalyticsInsert => event !== null)
   if (events.length === 0 || events.length !== rawEvents.length) return jsonError('Invalid analytics event.', 400)
 
