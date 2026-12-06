@@ -2,7 +2,7 @@ begin;
 
 -- Emit TAP directly so the same test runs through local pgTAP installations
 -- and the linked test runner, whose temporary extension schema can differ.
-select '1..10';
+select '1..11';
 
 select case when (
   select count(*) = 21
@@ -205,6 +205,8 @@ select case when (
   'staff_approve_attendance_period(date,date)',
   'staff_available_start_times(date,text,integer,integer,time without time zone)',
   'staff_award_profile_achievement(uuid,text,text,text,text,text)',
+  'staff_business_net_sales(date,date)',
+  'staff_correct_order_payments(uuid,timestamp with time zone,jsonb,text)',
   'staff_create_booking_with_metadata(jsonb,text)',
   'staff_customer_profile_allowed(uuid)',
   'staff_delete_profile_account(uuid,text,boolean,text,text)',
@@ -218,10 +220,14 @@ select case when (
   'staff_player_behavior_report(date,date,date,date,integer)',
   'staff_product_analytics_report(date,date,date,date)',
   'staff_remove_session_participant_operation(uuid,uuid)',
+  'staff_resolve_booking_payment(uuid,timestamp with time zone,text,text,text)',
   'staff_save_player_achievement_profile_v2(uuid,integer,jsonb,jsonb,jsonb,text,uuid[])',
   'staff_save_player_achievement_profile_v3(uuid,integer,jsonb,jsonb,jsonb,text,uuid[])',
   'staff_set_employee_locations(uuid,text[])',
   'staff_set_player_stat_overrides(uuid,integer,jsonb,jsonb)',
+  'staff_team_tournament_detail(uuid)',
+  'staff_team_tournament_list()',
+  'staff_team_tournament_write(uuid,integer,jsonb)',
   'staff_update_booking_details(uuid,jsonb)',
   'staff_update_order_operation(uuid,uuid,date,time without time zone,integer)',
   'staff_update_session_operation(uuid,text,date,time without time zone,integer,integer,integer,text,text,text)',
@@ -272,5 +278,25 @@ end
 $test$;
 
 select 'ok 10 - authenticated callers cannot invoke the generic rate-limit primitive';
+
+reset role;
+
+-- The reviewed staff RPCs above must stay unavailable to anonymous clients.
+select case when not exists (
+  select 1
+  from unnest(array[
+    'public.staff_business_net_sales(date,date)',
+    'public.staff_correct_order_payments(uuid,timestamp with time zone,jsonb,text)',
+    'public.staff_resolve_booking_payment(uuid,timestamp with time zone,text,text,text)',
+    'public.staff_team_tournament_detail(uuid)',
+    'public.staff_team_tournament_list()',
+    'public.staff_team_tournament_write(uuid,integer,jsonb)'
+  ]) as staff_rpc(signature)
+  where has_function_privilege('anon', staff_rpc.signature, 'execute')
+) then
+  'ok 11 - reviewed payment, net-sales and tournament RPCs are not executable by anon'
+else
+  'not ok 11 - reviewed payment, net-sales and tournament RPCs are not executable by anon'
+end;
 
 rollback;

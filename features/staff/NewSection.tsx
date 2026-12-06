@@ -361,9 +361,9 @@ export default function NewSection({
                   />
                   {invalidPhone && <span className="staff-new-error" role="status">{phoneError}</span>}
                 </label>
-                <label>
+                <label htmlFor="staff-booking-customer-email">
                   {text.labels.email}
-                  <input type="email" autoComplete="off" aria-invalid={invalidEmail} aria-describedby={invalidEmail ? "staff-new-email-error" : undefined} disabled={booking.guestBooking} value={booking.customerEmail} onChange={(event) => setBooking({ ...booking, customerEmail: event.target.value })} />
+                  <input id="staff-booking-customer-email" aria-label={text.labels.email} type="email" autoComplete="off" aria-invalid={invalidEmail} aria-describedby={invalidEmail ? "staff-new-email-error" : undefined} disabled={booking.guestBooking} value={booking.customerEmail} onChange={(event) => setBooking({ ...booking, customerEmail: event.target.value })} />
                   {invalidEmail && <span className="staff-new-error" id="staff-new-email-error">{emailError}</span>}
                 </label>
               </>}

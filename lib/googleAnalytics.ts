@@ -42,9 +42,15 @@ export function readConsentChoice(): ConsentChoice | null {
 }
 
 export function writeConsentChoice(choice: ConsentChoice) {
-  document.cookie = `${CONSENT_COOKIE_NAME}=; Path=/; Max-Age=0; SameSite=Lax; Secure`
-  document.cookie = `${CONSENT_COOKIE_NAME}=${choice}; Path=/; Max-Age=${CONSENT_COOKIE_MAX_AGE}; SameSite=Lax; Secure${sharedConsentCookieDomain()}`
-  document.cookie = `${OPENAI_ADS_MATCHING_CONSENT}=${choice === 'all' ? '1' : ''}; Path=/; Max-Age=${choice === 'all' ? CONSENT_COOKIE_MAX_AGE : 0}; SameSite=Lax; Secure`
+  // Safari rejects Secure cookies on HTTP loopback. Only Next's local dev
+  // server may use HTTP here; production builds and other hosts keep Secure.
+  const { hostname, protocol } = window.location
+  const insecureLocalDev = process.env.NODE_ENV === 'development' && protocol === 'http:' &&
+    (hostname === 'localhost' || hostname === '127.0.0.1' || hostname === '[::1]')
+  const secure = insecureLocalDev ? '' : '; Secure'
+  document.cookie = `${CONSENT_COOKIE_NAME}=; Path=/; Max-Age=0; SameSite=Lax${secure}`
+  document.cookie = `${CONSENT_COOKIE_NAME}=${choice}; Path=/; Max-Age=${CONSENT_COOKIE_MAX_AGE}; SameSite=Lax${secure}${sharedConsentCookieDomain()}`
+  document.cookie = `${OPENAI_ADS_MATCHING_CONSENT}=${choice === 'all' ? '1' : ''}; Path=/; Max-Age=${choice === 'all' ? CONSENT_COOKIE_MAX_AGE : 0}; SameSite=Lax${secure}`
   window.dispatchEvent(new Event(CONSENT_CHANGE_EVENT))
 }
 
