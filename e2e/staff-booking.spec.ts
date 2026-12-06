@@ -138,7 +138,7 @@ test('staff booking: electronic payments, automatic offers, required override re
     await expect(page.getByRole('button', { name: 'Confirm booking', exact: true })).toBeDisabled()
     await page.getByRole('textbox', { name: 'Reason for price override', exact: true }).fill('Agreed birthday package')
     const method = page.getByRole('combobox', { name: 'Payment method', exact: true })
-    await expect(method.locator('option')).toHaveText(['Cash', 'Bank Transfer', 'Credit/Debit Card', 'Momo', 'VNPAY'])
+    await expect(method.locator('option')).toHaveText(['Cash', 'Bank Transfer', 'Credit/Debit Card', 'Momo', 'VNPAY', 'Loyalty points'])
     for (const [index, value] of ['card_manual', 'momo_manual', 'vnpay'].entries()) {
       if (index) await page.getByRole('button', { name: 'Add split', exact: true }).click()
       await method.nth(index).selectOption(value)

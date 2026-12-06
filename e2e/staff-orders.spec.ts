@@ -121,6 +121,10 @@ test('staff orders: split receipts, shop transfer, price reason and no-show stay
     await expect(dialog).toHaveCount(0)
     await expect(row).toContainText('Hà Đô Centrosa')
     await expect(row).toContainText('17:00')
+    // Refreshing the order after a venue transfer can collapse its disclosure.
+    await expect(paymentDetails).toBeVisible()
+    if (await paymentDetails.getAttribute('aria-expanded') === 'false') await paymentDetails.click()
+    await expect(details).toContainText('Credit/Debit Card · 60,000')
     await expect(details).toContainText('Paid: 100,000')
     await more.click()
     await row.getByRole('button', { name: 'Edit booking details', exact: true }).click()
