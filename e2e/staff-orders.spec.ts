@@ -16,7 +16,7 @@ test('staff orders: split receipts, shop transfer, price reason and no-show stay
     await openAdmin(page)
     await page.setViewportSize({ width: 1142, height: 894 })
     await page.getByRole('checkbox', { name: 'Guest booking', exact: true }).check()
-    await page.getByRole('combobox', { name: 'Shop', exact: true }).selectOption('cafe-des-stagiaires')
+    await page.getByRole('combobox', { name: 'Venue', exact: true }).selectOption('cafe-des-stagiaires')
     await page.getByLabel('Booking date', { exact: true }).fill(date)
   await page.getByRole('button', { name: 'Booking time', exact: true }).click()
   await page.getByRole('textbox', { name: 'Booking time: type a specific time', exact: true }).fill('16:00')
