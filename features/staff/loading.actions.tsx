@@ -53,10 +53,20 @@ export function createStaffLoadingActions(getContext: () => LoadingActionContext
   }
 
   function markStaffDataStale(...keys: StaffDataKey[]) {
-    const { loadedDataRef } = getContext()
+    const { loadedDataRef, setLoadingData } = getContext()
 
     keys.forEach((key) => {
       loadedDataRef.current[key] = false
+    })
+    setLoadingData((current) => {
+      const stale = keys.filter((key) => current[key] === false)
+      if (stale.length === 0) return current
+
+      const next = { ...current }
+      stale.forEach((key) => {
+        delete next[key]
+      })
+      return next
     })
   }
 
