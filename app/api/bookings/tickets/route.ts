@@ -1,3 +1,4 @@
+import { GUEST_EMAIL_PROOF_HEADER, guestBookingEmailProofPattern } from '@/lib/guestBookingEmailVerification'
 import { reservationPhone, officialReservationContact, guestEmailIsValid } from '@/lib/reservationContact'
 import { createClient } from '@supabase/supabase-js'
 import { after, NextRequest, NextResponse } from 'next/server'
@@ -8,12 +9,12 @@ import { isSameOriginRequest } from '@/lib/security/requestOrigin'
 
 export const runtime = 'nodejs'
 export const maxDuration = 30
-const bookingRpcs = new Set(['create_ticket_booking', 'create_guest_ticket_booking', 'create_cafe_ticket_booking_request'])
+const bookingRpcs = new Set(['create_ticket_booking', 'create_guest_ticket_booking', 'create_cafe_ticket_booking_request', 'create_sim_racing_booking', 'reserve_centre_mall_ticket'])
 
 export async function POST(request: NextRequest) {
   const reply = (body: unknown, status = 200) => NextResponse.json(body, { status, headers: { 'Cache-Control': 'no-store' } })
   if (!isSameOriginRequest(request.headers, request.nextUrl.origin)) return reply({ error: { message: 'Same-origin booking required.' } }, 403)
-  let body: { name?: unknown; args?: unknown; sourceUrl?: unknown; paymentVoucherCode?: unknown; paymentVoucherRequestId?: unknown }
+  let body: { name?: unknown; args?: unknown; sourceUrl?: unknown; paymentVoucherCode?: unknown; paymentVoucherRequestId?: unknown; emailProof?: unknown }
   try {
     const raw = await request.text()
     if (raw.length > 16384) return reply({ error: { message: 'Booking request too large.' } }, 413)
@@ -29,28 +30,43 @@ export async function POST(request: NextRequest) {
   if (!url || !anonKey) return reply({ error: { message: 'Booking unavailable.' } }, 503)
   // Preserve the caller's JWT and existing database validation/RLS. Never use a service-role key.
   const authorization = request.headers.get('authorization')
-  const client = createClient(url, anonKey, {
-    auth: { persistSession: false, autoRefreshToken: false },
-    global: { headers: authorization ? { Authorization: authorization } : {} },
-  })
   const args = body.args as Record<string, unknown>
-  const guest = body.name === 'create_guest_ticket_booking' || (body.name === 'create_cafe_ticket_booking_request' && !authorization)
+  const centreMall = body.name === 'reserve_centre_mall_ticket'
+  const simRacing = body.name === 'create_sim_racing_booking'
+  if (centreMall && args.p_walk_in !== false) return reply({ error: { message: 'Invalid online booking.' } }, 400)
+  const guest = body.name === 'create_guest_ticket_booking'
+    || (!authorization && (body.name === 'create_cafe_ticket_booking_request' || centreMall || simRacing))
   if (guest) {
-    const phone = typeof args.p_guest_phone === 'string' ? reservationPhone(args.p_guest_phone) : null
-    const email = typeof args.p_guest_email === 'string' ? args.p_guest_email.trim() : ''
+    const phoneKey = centreMall ? 'p_phone' : 'p_guest_phone'
+    const emailKey = centreMall ? 'p_email' : 'p_guest_email'
+    const phone = typeof args[phoneKey] === 'string' ? reservationPhone(args[phoneKey]) : null
+    const email = typeof args[emailKey] === 'string' ? args[emailKey].trim() : ''
     if (!phone) return reply({ error: { message: 'Enter a valid phone number for the selected country code.' } }, 400)
     if (!guestEmailIsValid(email)) return reply({ error: { message: 'A valid email address is required for guest booking.' } }, 400)
     if (officialReservationContact(email, phone)) return reply({ error: { message: 'Use your personal phone number and email, not VRena company contacts.' } }, 400)
-    args.p_guest_phone = phone
-    args.p_guest_email = email
+    if (typeof body.emailProof !== 'string' || !guestBookingEmailProofPattern.test(body.emailProof)) {
+      return reply({ error: { message: 'Guest email verification required.' } }, 400)
+    }
+    args[phoneKey] = phone
+    args[emailKey] = email
   }
+  const headers: Record<string,string> = authorization ? { Authorization: authorization } : {}
+  if (typeof body.emailProof === 'string' && guestBookingEmailProofPattern.test(body.emailProof)) {
+    headers[GUEST_EMAIL_PROOF_HEADER] = body.emailProof
+  }
+  const client = createClient(url, anonKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+    global: { headers },
+  })
   const hasVoucher = typeof body.paymentVoucherCode === 'string' && body.paymentVoucherCode.length > 0
-  if (hasVoucher && (!/^[A-Z2-9]{8}$/.test(body.paymentVoucherCode as string) || typeof body.paymentVoucherRequestId !== 'string')) return reply({ error: { message: 'Enter the 8-character voucher code.' } }, 400)
+  if (hasVoucher && (centreMall || !/^[A-Z2-9]{8}$/.test(body.paymentVoucherCode as string) || typeof body.paymentVoucherRequestId !== 'string')) {
+    return reply({ error: { message: 'Enter a valid voucher code for this booking.' } }, 400)
+  }
   const { data, error } = hasVoucher
-    ? await client.rpc('book_ticket_with_payment_voucher', { p_name: body.name, p_args: body.args, p_code: body.paymentVoucherCode, p_request_id: body.paymentVoucherRequestId })
-    : await client.rpc(body.name, body.args)
+    ? await client.rpc('book_ticket_with_payment_voucher', { p_name: body.name, p_args: args, p_code: body.paymentVoucherCode, p_request_id: body.paymentVoucherRequestId })
+    : await client.rpc(body.name, args)
   if (error) return reply({ data: null, error: { message: error.message } }, 400)
-  if (confirmedTicketBooking(data)) {
+  if (!centreMall && !simRacing && confirmedTicketBooking(data)) {
     try {
       const input = {
         bookingId: data.session_id,

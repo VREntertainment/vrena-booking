@@ -3,6 +3,7 @@
 import dynamic from 'next/dynamic'
 import BookingGuestDialog from './BookingGuestDialog'
 import { PhoneNumberInput } from './CountryCodePicker'
+import { clearGuestBookingEmailProof, guestEmailRequiredMessage, postGuestVerifiedBooking, verifyGuestBookingEmail } from '../lib/guestBookingEmailClient'
 import { guestEmailIsValid } from '../lib/reservationContact'
 import BookingPhoneDialog from './BookingPhoneDialog'
 import { needsBookingEmail } from '../lib/bookingAccountContact'
@@ -64,7 +65,8 @@ export default function SimRacingBooking({ language, text, profile, onBooked, on
       setLoadError(false)
       try {
         const result = await (await getSupabase()).rpc('sim_racing_available_times', { p_date: date })
-        if (result.error) throw result.error
+        if (guestProof && (!result.error || result.error.message === guestEmailRequiredMessage)) clearGuestBookingEmailProof(email, guestProof)
+      if (result.error) throw result.error
         if (!cancelled) {
           const available = (result.data as { start_time: string }[]).map((row) => row.start_time)
           setTimes(available)
@@ -103,7 +105,14 @@ export default function SimRacingBooking({ language, text, profile, onBooked, on
       const args = { p_guest_email: profile ? null : email.trim(), p_date: date, p_start_time: time, p_guest_phone: profile ? null : contact.normalizedPhone, p_guest_name: profile ? null : name.trim() || null }
       const signature = JSON.stringify({ args, paymentVoucherCode })
       if (voucherRequest.current?.signature !== signature) voucherRequest.current = { signature, id: crypto.randomUUID() }
-      const result = paymentVoucherCode
+      const guestProof = !profile ? await verifyGuestBookingEmail(email, language) : null
+      if (!profile && !guestProof) return false
+      const result = guestProof
+        ? await postGuestVerifiedBooking({
+            name: 'create_sim_racing_booking', args, emailProof: guestProof,
+            paymentVoucherCode: paymentVoucherCode || undefined, paymentVoucherRequestId: voucherRequest.current.id,
+          })
+        : paymentVoucherCode
         ? await client.rpc('book_ticket_with_payment_voucher', { p_name: 'create_sim_racing_booking', p_args: args, p_code: paymentVoucherCode, p_request_id: voucherRequest.current.id })
         : await client.rpc('create_sim_racing_booking', args)
       if (result.error) throw new Error(result.error.message)

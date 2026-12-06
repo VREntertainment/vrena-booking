@@ -1,5 +1,20 @@
 begin;
 create extension if not exists pgtap with schema extensions;
+-- Supply a fresh already-verified proof for each legitimate guest fixture.
+-- This temporary helper is never installed as a deployed database function.
+create function pg_temp.verified_booking_email(p_email text) returns text
+language plpgsql volatile security definer set search_path=pg_catalog as $
+declare
+  v_proof text := encode(extensions.gen_random_bytes(32), 'hex');
+begin
+  insert into private.guest_booking_email_challenges
+      (id,email_digest,client_digest,code_digest,expires_at,proof_digest,proof_expires_at)
+    values (gen_random_uuid(),encode(extensions.digest(p_email,'sha256'),'hex'),
+      repeat('1',64),repeat('2',64),now()+interval '5 minutes',
+      encode(extensions.digest(v_proof,'sha256'),'hex'),now()+interval '5 minutes');
+  perform set_config('request.headers',jsonb_build_object('x-vrena-guest-email-proof',v_proof)::text,true);
+  return p_email;
+end $;
 set local search_path=public,extensions;
 select no_plan();
 select set_config('request.jwt.claims','{"role":"service_role"}',true);
@@ -49,7 +64,7 @@ select throws_ok($q$select public.staff_redeem_payment_voucher('86000000-0000-40
 update public.payment_vouchers set valid_venue_keys=array['cafe-des-stagiaires','ha-do-centrosa'] where id='86000000-0000-4000-8000-000000000021';
 select set_config('request.jwt.claims','{"role":"anon"}',true);
 set local role anon;
-select lives_ok($q$select public.book_ticket_with_payment_voucher('create_cafe_ticket_booking_request',jsonb_build_object('p_ticket_type','individual','p_date',current_date+146,'p_start_time','16:00','p_duration_minutes',30,'p_player_count',1,'p_arena_count',1,'p_game_options',jsonb_build_array('city-z'),'p_guest_email','guest@example.org','p_guest_phone','0987654096','p_guest_name','Multi venue guest'),current_setting('test.multi_venue_code'),'86000000-0000-4000-8000-000000000023')$q$,'Online checkout can use Ha Do-issued credit at selected Thao Dien');
+select lives_ok($q$select public.book_ticket_with_payment_voucher('create_cafe_ticket_booking_request',jsonb_build_object('p_ticket_type','individual','p_date',current_date+146,'p_start_time','16:00','p_duration_minutes',30,'p_player_count',1,'p_arena_count',1,'p_game_options',jsonb_build_array('city-z'),'p_guest_email',pg_temp.verified_booking_email('guest@example.org'),'p_guest_phone','0987654096','p_guest_name','Multi venue guest'),current_setting('test.multi_venue_code'),'86000000-0000-4000-8000-000000000023')$q$,'Online checkout can use Ha Do-issued credit at selected Thao Dien');
 reset role;
 select is((select balance from public.payment_vouchers where id='86000000-0000-4000-8000-000000000021'),0,'Online redemption spends shared remaining balance once');
 select * from finish();

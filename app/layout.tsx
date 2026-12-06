@@ -6,6 +6,7 @@ import { Suspense } from "react";
 import ContentStudioPreviewBridge from "../components/ContentStudioPreviewBridge";
 import GoogleAnalyticsConsent from "../components/GoogleAnalyticsConsent";
 import ProductAnalytics from "../components/ProductAnalytics";
+import GuestBookingEmailDialog from "../components/GuestBookingEmailDialog";
 import { siteUrl } from "../lib/siteMetadata";
 import "./globals.css";
 
@@ -51,6 +52,7 @@ export default function RootLayout({
     >
       <body className="min-h-full flex flex-col">
         {children}
+        <GuestBookingEmailDialog />
         <footer className="booking-privacy-footer">
           <span id="vrena-booking-mobile-privacy-choices-slot" />
         </footer>

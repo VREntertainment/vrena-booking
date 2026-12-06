@@ -1,3 +1,4 @@
+import { createLocalGuestEmailProof, enterGuestEmailCode, stubGuestEmailDelivery } from './support/guestEmailVerification'
 import { expect, test, type Locator } from '@playwright/test'
 import { createClient } from '@supabase/supabase-js'
 import { randomUUID } from 'node:crypto'
@@ -161,7 +162,9 @@ test('phone: completed receipt becomes a ready short-code JPEG voucher and redee
   await simulator.locator('input[type=date]').fill(futureDate(24))
   await expect(simulator.locator('select')).toBeEnabled()
   await simulator.locator('input[type=tel]').fill(guestPhone)
-  await simulator.locator('input[type=email]').fill('guest@example.org')
+  const voucherGuestEmail = `guest-${randomUUID()}@example.org`
+  await simulator.locator('input[type=email]').fill(voucherGuestEmail)
+  await stubGuestEmailDelivery(page, { realVerification: true })
   await simulator.getByText('Payment voucher (8 characters)', { exact: true }).click()
   await simulator.getByRole('textbox', { name: '8-character voucher code' }).fill(code)
   await expect(simulator).toContainText('Voucher will pay: 150,000')
@@ -170,6 +173,7 @@ test('phone: completed receipt becomes a ready short-code JPEG voucher and redee
   await page.screenshot({ path: '/tmp/vrena-voucher-checkout-phone.png' })
   await simulator.getByRole('button', { name: 'Book SIM Racing', exact: true }).click()
   await page.getByRole('dialog', { name: 'Confirm reservation', exact: true }).getByRole('button', { name: 'Confirm reservation', exact: true }).click()
+  await enterGuestEmailCode(page)
   await expect(simulator).toContainText('SIM Racing booking confirmed')
   await expect(simulator).toContainText('Voucher applied: 150,000')
   const balance = await admin.from('payment_vouchers').select('balance').eq('code', code).single()
@@ -183,9 +187,17 @@ test('phone: completed receipt becomes a ready short-code JPEG voucher and redee
     expect(available.error).toBeNull()
     return available.data[0].start_time
   }))
-  const contenders = await Promise.all(raceDays.map((day, index) => guest.rpc('book_ticket_with_payment_voucher', {
+  const raceGuests = await Promise.all(raceDays.map(async () => {
+    const email = `guest-${randomUUID()}@example.org`
+    const proof = await createLocalGuestEmailProof(email)
+    const client = createClient(process.env.SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
+      auth: { persistSession: false }, global: { headers: { 'x-vrena-guest-email-proof': proof } },
+    })
+    return { client, email }
+  }))
+  const contenders = await Promise.all(raceDays.map((day, index) => raceGuests[index].client.rpc('book_ticket_with_payment_voucher', {
     p_name: 'create_sim_racing_booking', p_code: code, p_request_id: randomUUID(),
-    p_args: { p_date: futureDate(day), p_start_time: raceTimes[index], p_guest_email: 'guest@example.org', p_guest_phone: guestPhone, p_guest_name: 'Concurrent voucher check' },
+    p_args: { p_date: futureDate(day), p_start_time: raceTimes[index], p_guest_email: raceGuests[index].email, p_guest_phone: guestPhone, p_guest_name: 'Concurrent voucher check' },
   })))
   expect(contenders.filter(result => !result.error), JSON.stringify(contenders.map(result => result.error))).toHaveLength(1)
   expect(contenders.filter(result => result.error)).toHaveLength(1)

@@ -1,5 +1,20 @@
 begin;
 create extension if not exists pgtap with schema extensions;
+-- Supply a fresh already-verified proof for each legitimate guest fixture.
+-- This temporary helper is never installed as a deployed database function.
+create function pg_temp.verified_booking_email(p_email text) returns text
+language plpgsql volatile security definer set search_path=pg_catalog as $
+declare
+  v_proof text := encode(extensions.gen_random_bytes(32), 'hex');
+begin
+  insert into private.guest_booking_email_challenges
+      (id,email_digest,client_digest,code_digest,expires_at,proof_digest,proof_expires_at)
+    values (gen_random_uuid(),encode(extensions.digest(p_email,'sha256'),'hex'),
+      repeat('1',64),repeat('2',64),now()+interval '5 minutes',
+      encode(extensions.digest(v_proof,'sha256'),'hex'),now()+interval '5 minutes');
+  perform set_config('request.headers',jsonb_build_object('x-vrena-guest-email-proof',v_proof)::text,true);
+  return p_email;
+end $;
 set local search_path=public,extensions;
 select no_plan();
 select set_config('request.jwt.claims','{"role":"service_role"}',true);
@@ -51,7 +66,7 @@ select is((public.payment_voucher_quote(current_setting('test.voucher_code'),'ha
 select ok(public.payment_voucher_quote(current_setting('test.voucher_code'),'cafe-des-stagiaires') ? 'error','Wrong venue is rejected');
 select throws_ok($q$select public.book_ticket_with_payment_voucher('create_sim_racing_booking',jsonb_build_object('p_date',current_date+30,'p_start_time','03:00','p_guest_email','guest@example.org','p_guest_phone','+84987654099','p_guest_name','Voucher test'),current_setting('test.voucher_code'),'85000000-0000-4000-8000-000000000051')$q$,'P0001',null,'Invalid booking does not spend credit');
 select is((public.payment_voucher_quote(current_setting('test.voucher_code'),'ha-do-centrosa')->>'balance')::integer,25000,'Failed booking leaves voucher intact');
-select lives_ok($q$select public.book_ticket_with_payment_voucher('create_sim_racing_booking',jsonb_build_object('p_date',current_date+30,'p_start_time','09:00','p_guest_email','guest@example.org','p_guest_phone','+84987654099','p_guest_name','Voucher test'),current_setting('test.voucher_code'),'85000000-0000-4000-8000-000000000051')$q$,'Guest booking consumes stored credit atomically');
+select lives_ok($q$select public.book_ticket_with_payment_voucher('create_sim_racing_booking',jsonb_build_object('p_date',current_date+30,'p_start_time','09:00','p_guest_email',pg_temp.verified_booking_email('guest@example.org'),'p_guest_phone','+84987654099','p_guest_name','Voucher test'),current_setting('test.voucher_code'),'85000000-0000-4000-8000-000000000051')$q$,'Guest booking consumes stored credit atomically');
 select lives_ok($q$select public.book_ticket_with_payment_voucher('create_sim_racing_booking',jsonb_build_object('p_date',current_date+30,'p_start_time','09:00','p_guest_email','guest@example.org','p_guest_phone','+84987654099','p_guest_name','Voucher test'),current_setting('test.voucher_code'),'85000000-0000-4000-8000-000000000051')$q$,'Online lost response retries return the saved booking');
 reset role;
 select is((select balance from public.payment_vouchers where id='85000000-0000-4000-8000-000000000031'),0,'Online use deducts exact available credit');
@@ -65,7 +80,7 @@ select set_config('test.vr_price',public.ticket_tariff_unit_price('ha-do-centros
 select set_config('test.vr_code',(select code from public.payment_vouchers where id='85000000-0000-4000-8000-000000000061'),true);
 select set_config('request.jwt.claims','{"role":"anon"}',true);
 set local role anon;
-select lives_ok($q$select public.book_ticket_with_payment_voucher('create_guest_ticket_booking',jsonb_build_object('p_ticket_type','individual','p_date',current_date+45,'p_start_time','10:00','p_duration_minutes',30,'p_player_count',1,'p_arena_count',1,'p_game_options',jsonb_build_array('city-z'),'p_unit_price',current_setting('test.vr_price')::integer,'p_total_price',current_setting('test.vr_price')::integer,'p_guest_email','guest@example.org','p_guest_phone','0987654097','p_guest_name','VR guest'),current_setting('test.vr_code'),'85000000-0000-4000-8000-000000000062')$q$,'Ha Do guest VR checkout accepts short voucher');
+select lives_ok($q$select public.book_ticket_with_payment_voucher('create_guest_ticket_booking',jsonb_build_object('p_ticket_type','individual','p_date',current_date+45,'p_start_time','10:00','p_duration_minutes',30,'p_player_count',1,'p_arena_count',1,'p_game_options',jsonb_build_array('city-z'),'p_unit_price',current_setting('test.vr_price')::integer,'p_total_price',current_setting('test.vr_price')::integer,'p_guest_email',pg_temp.verified_booking_email('guest@example.org'),'p_guest_phone','0987654097','p_guest_name','VR guest'),current_setting('test.vr_code'),'85000000-0000-4000-8000-000000000062')$q$,'Ha Do guest VR checkout accepts short voucher');
 reset role;
 select set_config('request.jwt.claims','{"role":"service_role"}',true);
 insert into public.staff_orders(id,order_number,booking_date,booking_time,players_count,total,subtotal,arena_id,payment_status,order_status,payment_method) values('85000000-0000-4000-8000-000000000071','VOUCHER-CAFE',current_date,'10:00',1,200000,200000,'cafe:arena-1','paid','completed','cash');
@@ -74,7 +89,7 @@ select public.staff_convert_payment_to_voucher('85000000-0000-4000-8000-00000000
 select set_config('test.cafe_code',(select code from public.payment_vouchers where id='85000000-0000-4000-8000-000000000072'),true);
 select set_config('request.jwt.claims','{"role":"anon"}',true);
 set local role anon;
-select lives_ok($q$select public.book_ticket_with_payment_voucher('create_cafe_ticket_booking_request',jsonb_build_object('p_ticket_type','individual','p_date',current_date+46,'p_start_time','16:00','p_duration_minutes',30,'p_player_count',1,'p_arena_count',1,'p_game_options',jsonb_build_array('city-z'),'p_guest_email','guest@example.org','p_guest_phone','0987654096','p_guest_name','Cafe guest'),current_setting('test.cafe_code'),'85000000-0000-4000-8000-000000000073')$q$,'Thao Dien guest VR checkout accepts short voucher');
+select lives_ok($q$select public.book_ticket_with_payment_voucher('create_cafe_ticket_booking_request',jsonb_build_object('p_ticket_type','individual','p_date',current_date+46,'p_start_time','16:00','p_duration_minutes',30,'p_player_count',1,'p_arena_count',1,'p_game_options',jsonb_build_array('city-z'),'p_guest_email',pg_temp.verified_booking_email('guest@example.org'),'p_guest_phone','0987654096','p_guest_name','Cafe guest'),current_setting('test.cafe_code'),'85000000-0000-4000-8000-000000000073')$q$,'Thao Dien guest VR checkout accepts short voucher');
 reset role;
 
 select set_config('request.jwt.claims','{"role":"service_role"}',true);

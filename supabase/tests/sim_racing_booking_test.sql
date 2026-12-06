@@ -1,10 +1,25 @@
 begin;
 create extension if not exists pgtap with schema extensions;
+-- Supply a fresh already-verified proof for each legitimate guest fixture.
+-- This temporary helper is never installed as a deployed database function.
+create function pg_temp.verified_booking_email(p_email text) returns text
+language plpgsql volatile security definer set search_path=pg_catalog as $
+declare
+  v_proof text := encode(extensions.gen_random_bytes(32), 'hex');
+begin
+  insert into private.guest_booking_email_challenges
+      (id,email_digest,client_digest,code_digest,expires_at,proof_digest,proof_expires_at)
+    values (gen_random_uuid(),encode(extensions.digest(p_email,'sha256'),'hex'),
+      repeat('1',64),repeat('2',64),now()+interval '5 minutes',
+      encode(extensions.digest(v_proof,'sha256'),'hex'),now()+interval '5 minutes');
+  perform set_config('request.headers',jsonb_build_object('x-vrena-guest-email-proof',v_proof)::text,true);
+  return p_email;
+end $;
 set local search_path = public, extensions;
 select plan(3);
 select set_config('request.jwt.claims','{"role":"anon"}',true);
 set local role anon;
-select public.create_sim_racing_booking((now() at time zone 'Asia/Ho_Chi_Minh')::date+10,'09:00','0900000099','SIM rollback test', 'guest@example.org');
+select public.create_sim_racing_booking((now() at time zone 'Asia/Ho_Chi_Minh')::date+10,'09:00','0900000099','SIM rollback test', pg_temp.verified_booking_email('guest@example.org'));
 reset role;
 do $$
 declare d date := (now() at time zone 'Asia/Ho_Chi_Minh')::date+10; s public.sessions%rowtype;
@@ -34,7 +49,7 @@ begin
   exception when raise_exception then
     if SQLERRM <> 'Choose a 15-minute SIM Racing slot between 09:00 and 21:30.' then raise; end if;
   end;
-  perform public.create_sim_racing_booking(d,'09:15','0900000098','Next driver', 'guest@example.org');
+  perform public.create_sim_racing_booking(d,'09:15','0900000098','Next driver', pg_temp.verified_booking_email('guest@example.org'));
   perform set_config('request.jwt.claims','{"role":"service_role"}',true);
   begin
     update public.sessions set venue_key='cafe-des-stagiaires' where id=s.id;
