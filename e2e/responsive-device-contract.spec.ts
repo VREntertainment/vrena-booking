@@ -6,6 +6,22 @@ async function fitsPage(page: Page) {
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true)
 }
 test('public booking inputs remain readable and within the viewport', async ({ page }, info) => {
+  const localOrigin = 'http://localhost:3000'
+  if (process.env.E2E_PRODUCTION_BUILD === '1' && !process.env.E2E_BASE_URL &&
+    process.env.E2E_LOCAL_HOST === 'localhost' && process.env.SUPABASE_URL === 'http://127.0.0.1:56431') {
+    // This optimized build runs on a disposable HTTP-only server. WebKit
+    // upgrades same-origin CSS/JS to HTTPS when the HTML carries this directive.
+    // Verify the real response has it, then adapt only the local test response
+    // so we can exercise the form without changing the app's production CSP.
+    await page.route(url => url.origin === localOrigin && url.pathname === '/tickets', async route => {
+      const response = await route.fetch({ maxRedirects: 0 })
+      const headers = response.headers()
+      const directives = (headers['content-security-policy'] ?? '').split(';').map(value => value.trim())
+      expect(directives).toContain('upgrade-insecure-requests')
+      headers['content-security-policy'] = directives.filter(value => value !== 'upgrade-insecure-requests').join('; ')
+      await route.fulfill({ response, headers })
+    })
+  }
   await page.goto('/tickets?venue=ha-do-centrosa&lang=en')
   await expect(page.locator('.ticket-control select').first()).toBeVisible()
   await fitsPage(page)
