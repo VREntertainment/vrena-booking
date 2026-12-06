@@ -106,17 +106,26 @@ function appendEventRow(payload, receivedAt) {
     ? CONFIG.SHEETS.ticket_booked
     : CONFIG.SHEETS.session_created
   const sheet = getOrCreateSheet(sheetName, MAIN_HEADERS)
-  sheet.appendRow(buildMainRow(payload, receivedAt))
+  appendSpreadsheetRow(sheet, buildMainRow(payload, receivedAt))
 }
 
 function appendRawRow(payload, receivedAt) {
   const sheet = getOrCreateSheet(CONFIG.SHEETS.raw, RAW_HEADERS)
-  sheet.appendRow([
+  appendSpreadsheetRow(sheet, [
     receivedAt,
     payload.event_type || '',
     getSession(payload).id || '',
     JSON.stringify({ ...payload, secret: '[REDACTED]' }),
   ])
+}
+
+function appendSpreadsheetRow(sheet, cells) {
+  sheet.appendRow(cells.map(spreadsheetSafeCell))
+}
+
+function spreadsheetSafeCell(value) {
+  if (typeof value !== 'string') return value
+  return /^[\s\u0000-\u001f\u007f-\u009f]*[=+\-@]/u.test(value) ? `'${value}` : value
 }
 
 function buildMainRow(payload, receivedAt) {
@@ -211,7 +220,7 @@ function sendBookingEmailOnce(payload, audience, send) {
       if (status === 'sent') return
       throw new Error('Email delivery requires review before retry: ' + key)
     }
-    sheet.appendRow([key, 'sending', new Date()])
+    appendSpreadsheetRow(sheet, [key, 'sending', new Date()])
     const row = sheet.getLastRow()
     SpreadsheetApp.flush()
     send()
@@ -317,7 +326,7 @@ function getOrCreateSheet(name, headers) {
   if (!sheet) sheet = spreadsheet.insertSheet(name)
 
   if (sheet.getLastRow() === 0) {
-    sheet.appendRow(headers)
+    appendSpreadsheetRow(sheet, headers)
     sheet.setFrozenRows(1)
   }
 
