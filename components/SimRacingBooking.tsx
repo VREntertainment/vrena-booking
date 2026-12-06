@@ -65,8 +65,7 @@ export default function SimRacingBooking({ language, text, profile, onBooked, on
       setLoadError(false)
       try {
         const result = await (await getSupabase()).rpc('sim_racing_available_times', { p_date: date })
-        if (guestProof && (!result.error || result.error.message === guestEmailRequiredMessage)) clearGuestBookingEmailProof(email, guestProof)
-      if (result.error) throw result.error
+        if (result.error) throw result.error
         if (!cancelled) {
           const available = (result.data as { start_time: string }[]).map((row) => row.start_time)
           setTimes(available)
@@ -115,6 +114,7 @@ export default function SimRacingBooking({ language, text, profile, onBooked, on
         : paymentVoucherCode
         ? await client.rpc('book_ticket_with_payment_voucher', { p_name: 'create_sim_racing_booking', p_args: args, p_code: paymentVoucherCode, p_request_id: voucherRequest.current.id })
         : await client.rpc('create_sim_racing_booking', args)
+      if (guestProof && (!result.error || result.error.message === guestEmailRequiredMessage)) clearGuestBookingEmailProof(email, guestProof)
       if (result.error) throw new Error(result.error.message)
       setConfirmation({ reference: result.data.ticket_reference, date, time, credit: result.data.voucher_credit, due: result.data.amount_due })
       onBooked()

@@ -3,7 +3,7 @@ create extension if not exists pgtap with schema extensions;
 -- Supply a fresh already-verified proof for each legitimate guest fixture.
 -- This temporary helper is never installed as a deployed database function.
 create function pg_temp.verified_booking_email(p_email text) returns text
-language plpgsql volatile security definer set search_path=pg_catalog as $
+language plpgsql volatile security definer set search_path=pg_catalog as $verified_guest_fixture$
 declare
   v_proof text := encode(extensions.gen_random_bytes(32), 'hex');
 begin
@@ -14,7 +14,7 @@ begin
       encode(extensions.digest(v_proof,'sha256'),'hex'),now()+interval '5 minutes');
   perform set_config('request.headers',jsonb_build_object('x-vrena-guest-email-proof',v_proof)::text,true);
   return p_email;
-end $;
+end $verified_guest_fixture$;
 set local search_path = public, extensions;
 select no_plan();
 do $$ begin

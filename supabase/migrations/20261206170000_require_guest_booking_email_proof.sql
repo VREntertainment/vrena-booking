@@ -41,7 +41,7 @@ for each row execute function private.require_guest_booking_email_proof();
 create function private.require_non_anonymous_booking_account() returns void
 language plpgsql stable security definer
 set search_path = pg_catalog
-as $
+as $booking_account$
 declare
   v_actor uuid := auth.uid();
 begin
@@ -52,7 +52,7 @@ begin
     raise exception using errcode='28000', message='Sign out and verify your email to book as a guest.';
   end if;
 end;
-$;
+$booking_account$;
 revoke all on function private.require_non_anonymous_booking_account() from public, anon, authenticated, service_role;
 
 do $migration$
