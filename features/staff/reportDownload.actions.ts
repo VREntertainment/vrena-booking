@@ -17,6 +17,7 @@ export async function exportExcelReport(context: ReportsActionContext) {
 export async function downloadAccountantExport(context: ReportsActionContext) {
   const {
     accountantReportId,
+    canSeeGlobalReports,
     accountantExportStore,
     accountantExportLanguage,
     fetchAuditLogs,
@@ -32,7 +33,8 @@ export async function downloadAccountantExport(context: ReportsActionContext) {
     accountantExportFormat,
   } = context
 
-  const reportDefinition = accountantExportReports.find((item) => item.id === accountantReportId) || accountantExportReports[0]
+  const allowedReports = accountantExportReports.filter((item) => canSeeGlobalReports || item.id !== 'audit_trail')
+  const reportDefinition = allowedReports.find((item) => item.id === accountantReportId) || allowedReports[0]
   const storeDefinition = accountantExportStores.find((item) => item.id === accountantExportStore) || accountantExportStores[0]
   const exportText = staffConsoleText[accountantExportLanguage]
   let exportAuditLogs: StaffAuditLog[] = []
@@ -54,7 +56,8 @@ export async function downloadAccountantExport(context: ReportsActionContext) {
     text: exportText,
     reportStart,
     reportEnd,
-    storeLabel: storeDefinition.label[accountantExportLanguage],
+    storeLabel: canSeeGlobalReports ? storeDefinition.label[accountantExportLanguage]
+      : accountantExportLanguage === 'vi' ? 'Tất cả địa điểm được phép' : 'All accessible venues',
     language: accountantExportLanguage,
     includeAttachments: accountantIncludeAttachments,
   }

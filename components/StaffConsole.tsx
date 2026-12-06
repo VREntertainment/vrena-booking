@@ -159,6 +159,7 @@ export default function StaffConsole({ profile, authEmail, language, kioskOperat
   const canCreateCustomerAccounts = rank >= 50
   const canAwardAchievements = rank >= 50
   const canManageRoles = rank >= 100
+  const canSeeGlobalReports = rank >= 100
   const canRestoreDeleted = rank >= 120
   const canOpenRoleProfiles = rank >= 20 && Boolean(onOpenPlayerProfile)
   const [activeTab, setActiveTab] = useState<StaffTab>(rank >= 50 ? 'new' : 'report')
@@ -288,7 +289,7 @@ export default function StaffConsole({ profile, authEmail, language, kioskOperat
     setReportDatePickerOpen,
     reportDatePickerTarget,
     setReportDatePickerTarget,
-    reportView,
+    reportView: requestedReportView,
     setReportView,
     accountantExportOpen,
     setAccountantExportOpen,
@@ -313,6 +314,7 @@ export default function StaffConsole({ profile, authEmail, language, kioskOperat
     qrAnalyticsError,
     setQrAnalyticsError,
   } = useStaffReportsState({ language })
+  const reportView = canSeeGlobalReports ? requestedReportView : 'business'
 
   const {
     status,
@@ -835,6 +837,7 @@ export default function StaffConsole({ profile, authEmail, language, kioskOperat
     runReportExport,
     downloadAccountantExport,
   } = createStaffReportsActions(() => ({
+    canSeeGlobalReports,
     setGames,
     loadedDataRef,
     reportStart,
@@ -1369,6 +1372,7 @@ export default function StaffConsole({ profile, authEmail, language, kioskOperat
       {currentTab === 'report' && (<ReportSection
         resolvedLanguage={resolvedLanguage}
         reportView={reportView}
+        canSeeGlobalReports={canSeeGlobalReports}
         selectReportView={selectReportView}
         text={text}
         reportStart={reportStart}
