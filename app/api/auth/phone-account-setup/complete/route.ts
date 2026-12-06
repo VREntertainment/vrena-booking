@@ -45,10 +45,10 @@ export async function POST(request: NextRequest) {
     auth: { autoRefreshToken: false, persistSession: false },
   })
   const { error: rateLimitError } = await adminClient.rpc('consume_rate_limit', {
-    p_action: 'phone_account_setup_complete',
+    p_action: 'otp_request',
     p_limit: 8,
     p_window_seconds: 10 * 60,
-    p_subject: `user:${userId}:ip:${trustedClientIp(request.headers)}`,
+    p_subject: `phone-account-setup-complete:user:${userId}:ip:${trustedClientIp(request.headers)}`,
   })
   if (rateLimitError) return jsonError('Too many setup attempts. Please wait and try again.', 429)
 

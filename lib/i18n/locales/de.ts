@@ -900,7 +900,7 @@ export const de = {
   phoneSetupSend: 'Bestätigungs-E-Mail senden',
   phoneSetupSending: 'Bestätigungs-E-Mail wird gesendet…',
   phoneSetupSentTitle: 'Prüfe deine E-Mails',
-  phoneSetupSentBody: 'Wir haben einen sicheren Einrichtungslink an {email} gesendet. Öffne ihn innerhalb von 30 Minuten.',
+  phoneSetupSentBody: 'Wenn diese Adresse verwendet werden kann, erhältst du einen sicheren Link an {email}. Öffne ihn innerhalb von 30 Minuten.',
   phoneSetupResend: 'Andere E-Mail verwenden oder erneut senden',
   resetPasswordReady: 'Reset-Link bestätigt. Neues Passwort eingeben.',
   resetPasswordSessionRequired: 'Öffne zuerst den Reset-Link aus deiner E-Mail, dann ändere das Passwort.',

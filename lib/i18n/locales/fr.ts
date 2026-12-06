@@ -900,7 +900,7 @@ export const fr = {
   phoneSetupSend: 'Envoyer l’e-mail de vérification',
   phoneSetupSending: 'Envoi de l’e-mail…',
   phoneSetupSentTitle: 'Vérifie ton e-mail',
-  phoneSetupSentBody: 'Un lien sécurisé a été envoyé à {email}. Ouvre-le sous 30 minutes pour créer ton mot de passe.',
+  phoneSetupSentBody: 'Si cette adresse peut être utilisée, un lien sécurisé arrivera à {email}. Ouvre-le sous 30 minutes pour créer ton mot de passe.',
   phoneSetupResend: 'Changer d’e-mail ou renvoyer',
   resetPasswordReady: 'Lien reset validé. Entre un nouveau mot de passe.',
   resetPasswordSessionRequired: 'Ouvre d’abord le lien reset dans ton email, puis change le mot de passe.',

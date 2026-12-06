@@ -404,6 +404,13 @@ export function createBookingSessionBookingActions(getContext: () => SessionBook
       })
 
     if (joinResult.error) {
+      if (joinResult.error.message === 'Session is full.') {
+        setCreateStatus(text.sessionFull)
+        setBusySessionId('')
+        await loadSessions({ focusDate: session.date })
+        await loadSessionDetail(session.id, { force: true })
+        return
+      }
       setCreateStatus(joinResult.error.message)
       setBusySessionId('')
       return

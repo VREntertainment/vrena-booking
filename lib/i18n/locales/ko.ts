@@ -900,7 +900,7 @@ export const ko = {
   phoneSetupSend: '확인 이메일 보내기',
   phoneSetupSending: '확인 이메일 보내는 중…',
   phoneSetupSentTitle: '이메일을 확인하세요',
-  phoneSetupSentBody: '{email}에 보안 설정 링크를 보냈습니다. 30분 이내에 열어 비밀번호를 만드세요.',
+  phoneSetupSentBody: '이 주소를 사용할 수 있으면 {email}로 설정 링크가 전송됩니다. 30분 이내에 열어 비밀번호를 만드세요.',
   phoneSetupResend: '다른 이메일 사용 또는 다시 보내기',
   resetPasswordReady: '재설정 링크 확인됨. 새 비밀번호를 입력하세요.',
   resetPasswordSessionRequired: '이메일의 재설정 링크를 먼저 열고 비밀번호를 변경하세요.',

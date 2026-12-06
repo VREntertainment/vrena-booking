@@ -1,6 +1,7 @@
+import { createHmac } from 'node:crypto'
 import { createClient } from '@supabase/supabase-js'
 import { NextRequest, NextResponse } from 'next/server'
-import { normalizePhonePasswordIdentifier } from '@/lib/phonePasswordAccount'
+import { normalizePhoneLoginNumber } from '@/lib/phonePasswordAccount'
 import { phoneSetupTemporaryPasswordExpired } from '@/lib/phoneAccountSetup'
 import { trustedClientIp } from '@/lib/security/requestIp'
 
@@ -27,7 +28,7 @@ export async function POST(request: NextRequest) {
     return jsonError('Invalid login request.', 400)
   }
 
-  const phone = normalizePhonePasswordIdentifier(cleanString(body.phone))
+  const phone = normalizePhoneLoginNumber(cleanString(body.phone))
   const password = typeof body.password === 'string' ? body.password : ''
   const captchaToken = cleanString(body.captchaToken)
   if (!phone || password.length < 6 || !captchaToken) return jsonError('Invalid phone number or password.', 400)
@@ -37,12 +38,21 @@ export async function POST(request: NextRequest) {
   })
   const clientIp = trustedClientIp(request.headers)
   const { error: ipRateLimitError } = await adminClient.rpc('consume_rate_limit', {
-    p_action: 'phone_password_login_ip',
+    p_action: 'login_attempt',
     p_limit: 30,
     p_window_seconds: 10 * 60,
-    p_subject: `ip:${clientIp}`,
+    p_subject: `phone-password-login:ip:${clientIp}`,
   })
   if (ipRateLimitError) return jsonError('Too many login attempts. Please wait and try again.', 429)
+
+  // Key the rate limiter by the normalized phone number, not the password.
+  const { error: accountRateLimitError } = await adminClient.rpc('consume_rate_limit', {
+    p_action: 'login_attempt',
+    p_limit: 8,
+    p_window_seconds: 10 * 60,
+    p_subject: `phone-password-login:phone:${createHmac('sha256', serviceRoleKey).update('phone-password-login:' + phone).digest('hex')}:ip:${clientIp}`,
+  })
+  if (accountRateLimitError) return jsonError('Too many login attempts. Please wait and try again.', 429)
 
   const { data: profiles, error: profileError } = await adminClient
     .from('profiles')
@@ -53,14 +63,6 @@ export async function POST(request: NextRequest) {
 
   if (profileError || profiles?.length !== 1) return jsonError('Invalid phone number or password.', 400)
 
-  const { error: accountRateLimitError } = await adminClient.rpc('consume_rate_limit', {
-    p_action: 'phone_password_login_account',
-    p_limit: 8,
-    p_window_seconds: 10 * 60,
-    p_subject: `user:${profiles[0].id}:ip:${clientIp}`,
-  })
-  if (accountRateLimitError) return jsonError('Too many login attempts. Please wait and try again.', 429)
-
   const { data: authRecord, error: authRecordError } = await adminClient.auth.admin.getUserById(profiles[0].id)
   const credentialEmail = authRecord.user?.email?.toLowerCase() || ''
   if (authRecordError || !credentialEmail) return jsonError('Invalid phone number or password.', 400)
@@ -70,7 +72,7 @@ export async function POST(request: NextRequest) {
     && authRecord.user.app_metadata?.phone_setup_required === true
     && phoneSetupTemporaryPasswordExpired(authRecord.user.app_metadata)
   ) {
-    return jsonError('This temporary password has expired. Ask VRena staff to generate a new one.', 403)
+    return jsonError('Invalid phone number or password.', 400)
   }
 
   const authClient = createClient(supabaseUrl, supabaseAnonKey, {

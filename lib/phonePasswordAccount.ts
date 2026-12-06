@@ -19,7 +19,8 @@ export function isValidStaffCustomerEmail(value: string) {
   return finalDotIndex > 0 && finalDotIndex < domain.length - 1
 }
 
-export function normalizePhonePasswordIdentifier(value: string, defaultCountryCode = DEFAULT_COUNTRY_CODE) {
+/** Normalizes the phone-number identifier, never the password credential. */
+export function normalizePhoneLoginNumber(value: string, defaultCountryCode = DEFAULT_COUNTRY_CODE) {
   const trimmed = value.trim()
   if (!trimmed) return ''
 
@@ -48,12 +49,15 @@ export function normalizePhonePasswordIdentifier(value: string, defaultCountryCo
   return digitCount >= 8 && digitCount <= 15 ? normalized : ''
 }
 
+// Preserve the existing API for provisioning and account-setup consumers.
+export const normalizePhonePasswordIdentifier = normalizePhoneLoginNumber
+
 export function isPhonePasswordLoginEmail(value: string | null | undefined) {
   return Boolean(value?.toLowerCase().endsWith(`@${PHONE_LOGIN_DOMAIN}`))
 }
 
 export async function phonePasswordLoginEmail(phone: string, accountSalt = '') {
-  const normalizedPhone = normalizePhonePasswordIdentifier(phone)
+  const normalizedPhone = normalizePhoneLoginNumber(phone)
   if (!normalizedPhone) throw new Error('Enter a valid phone number.')
 
   const digest = await globalThis.crypto.subtle.digest(
