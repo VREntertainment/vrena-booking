@@ -30,6 +30,56 @@ function loadScript() {
   return { context, sentEmail: () => sentEmail, sentEmails }
 }
 
+test('spreadsheet rows neutralize formula-like booking text and preserve typed cells', () => {
+  const { context } = loadScript()
+  const appendedRows = []
+  context.getOrCreateSheet = () => ({ appendRow: (row) => appendedRows.push(row) })
+  const receivedAt = new Date('2026-12-06T01:00:00Z')
+  const payload = {
+    event_type: '@event',
+    session: {
+      id: '\t=id',
+      name: ' =HYPERLINK("https://example.invalid","open")',
+      game_options: ['+game'],
+      notes: '\u0000@note',
+      ticket_reference: '\u007f-reference',
+      ticket_unit_price: 190000,
+    },
+    owner: { name: '-owner', email: '=owner@example.invalid' },
+    customer: { name: '+customer', phone: '@phone' },
+    app_url: '=IMPORTDATA("https://example.invalid")',
+  }
+
+  context.appendEventRow(payload, receivedAt)
+  context.appendRawRow(payload, receivedAt)
+
+  assert.strictEqual(appendedRows[0][0], receivedAt)
+  assert.equal(appendedRows[0][1], "'@event")
+  assert.equal(appendedRows[0][2], "'\t=id")
+  assert.equal(appendedRows[0][4], "' =HYPERLINK(\"https://example.invalid\",\"open\")")
+  assert.equal(appendedRows[0][13], "'+game")
+  assert.equal(appendedRows[0][16], "'\u0000@note")
+  assert.equal(appendedRows[0][17], "'-owner")
+  assert.equal(appendedRows[0][18], "'=owner@example.invalid")
+  assert.equal(appendedRows[0][20], "'+customer")
+  assert.equal(appendedRows[0][22], "'@phone")
+  assert.strictEqual(appendedRows[0][25], 190000)
+  assert.equal(appendedRows[0][28], "'\u007f-reference")
+  assert.equal(appendedRows[0][29], "'=IMPORTDATA(\"https://example.invalid\")")
+  assert.equal(appendedRows[1][1], "'@event")
+  assert.equal(appendedRows[1][2], "'\t=id")
+  assert.match(appendedRows[1][3], /^\{"event_type":"@event"/)
+})
+
+test('spreadsheet cell neutralization covers every formula marker without changing ordinary text', () => {
+  const { context } = loadScript()
+  for (const value of ['=1+1', '+123', '-2+3', '@SUM(A1)', ' \r=1+1', '\u001f+1', '\u0085-1']) {
+    assert.equal(context.spreadsheetSafeCell(value), `'${value}`)
+  }
+  assert.equal(context.spreadsheetSafeCell('Nguyễn Văn A'), 'Nguyễn Văn A')
+  assert.equal(context.spreadsheetSafeCell('{"formula":"=1+1"}'), '{"formula":"=1+1"}')
+})
+
 test('legacy Ha Do ticket notification is sent only to the contact address', () => {
   const { context, sentEmail } = loadScript()
   context.sendNotificationEmail({
