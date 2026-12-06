@@ -14,14 +14,14 @@ test('legacy lint consumers use the patched matcher with their callable API', ()
     assert.deepEqual(match.match(['app/page.tsx', 'README.md'], '**/*.tsx'), ['app/page.tsx'])
     assert.equal(match.defaults({ nocase: true })('APP.TSX', '*.tsx'), true)
     const adapter = createRequire(fromConsumer.resolve('minimatch'))
-    assert.equal(adapter('minimatch-patched/package.json').version, '11.0.1')
+    assert.equal(adapter('minimatch-patched/package.json').version, '11.0.10')
   }
 })
 
 test('TypeScript lint parser uses the patched modern named API', () => {
   const fromParser = createRequire(require.resolve('@typescript-eslint/typescript-estree'))
   const { minimatch, Minimatch } = fromParser('minimatch')
-  assert.equal(fromParser('minimatch/package.json').version, '11.0.1')
+  assert.equal(fromParser('minimatch/package.json').version, '11.0.10')
   assert.equal(minimatch('lib/i18n/locales/zh.ts', '**/*.ts'), true)
   assert.equal(new Minimatch('**/*.ts').match('photo.png'), false)
 })
