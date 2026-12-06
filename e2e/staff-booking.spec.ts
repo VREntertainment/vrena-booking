@@ -688,7 +688,15 @@ test('staff booking: session count follows the shared session length', async ({ 
   test.skip(testInfo.project.name !== 'chromium', 'Use the isolated service once.')
   await loginAsAdmin(page)
   await openAdmin(page)
+  await page.getByRole('combobox', { name: 'Venue', exact: true }).selectOption('ha-do-centrosa')
+  const bookingTime = page.getByRole('button', { name: 'Booking time', exact: true })
+  const selectMorningStart = async () => {
+    await bookingTime.click()
+    await page.getByRole('option', { name: '09:00', exact: true }).click()
+    await expect(bookingTime).toHaveText('09:00')
+  }
   await page.getByLabel('Booking date', { exact: true }).fill(futureDate(185))
+  await selectMorningStart()
   const count = page.getByRole('spinbutton', { name: 'Number of sessions', exact: true })
   const end = page.getByLabel('End time', { exact: true })
   await expect(count).toHaveValue('1')
@@ -698,6 +706,7 @@ test('staff booking: session count follows the shared session length', async ({ 
   await expect(page.locator('.staff-price-lines')).toContainText('60 min')
   await page.route('**/rest/v1/rpc/staff_booking_session_minutes', route => route.fulfill({ status: 200, contentType: 'application/json', body: '60' }))
   await page.getByLabel('Booking date', { exact: true }).fill(futureDate(186))
+  await selectMorningStart()
   await expect(end).toHaveValue('11:00')
   await expect(page.locator('.staff-price-lines')).toContainText('120 min')
   await page.getByRole('combobox', { name: 'Booking category', exact: true }).selectOption('event')

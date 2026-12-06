@@ -128,8 +128,17 @@ test('staff orders: split receipts, shop transfer, price reason and no-show stay
     await expect(details).toContainText('Paid: 100,000')
     await more.click()
     await row.getByRole('button', { name: 'Edit booking details', exact: true }).click()
-    await dialog.getByRole('textbox', { name: 'Agreed total (VND)', exact: true }).fill('300000')
+    const agreedTotal = dialog.getByRole('textbox', { name: 'Agreed total (VND)', exact: true })
+    await expect(agreedTotal).toHaveValue('240.000')
+    // Focus switches the currency input from formatted display to raw digits.
+    // Let that controlled render settle before editing, so it cannot discard the edit.
+    await agreedTotal.focus()
+    await expect(agreedTotal).toHaveValue('240000')
+    await agreedTotal.fill('300000')
+    await expect(agreedTotal).toHaveValue('300000')
     const reason = dialog.getByRole('textbox', { name: 'Reason for price change', exact: true })
+    await expect(reason).toBeVisible()
+    await expect(reason).toHaveAttribute('required', '')
     await reason.fill('Agreed package after shop transfer')
     await dialog.getByRole('button', { name: 'Save', exact: true }).click()
     await expect(reason).toHaveCount(0)
