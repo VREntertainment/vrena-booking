@@ -6,7 +6,7 @@ import {
   type VenueResultPayload,
   type VenueResultPlayer,
 } from '@/lib/venueResults'
-import { venueCandidatesForGame } from '@/lib/venueSessionMatching'
+import { resolveVenueCandidate, venueCandidatesForGame } from '@/lib/venueSessionMatching'
 import {
   createVenueAdminClient,
   authorizedVenuePrincipal,
@@ -125,12 +125,11 @@ async function importPlayerResult(
 
   const profile = profiles[0]
   const candidates = await candidateSessionParticipants(adminClient, profile.id, scopedPayload)
-  const matchedParticipant = candidates.length === 1 ? candidates[0] : null
-  const matchStatus = matchedParticipant
-    ? 'session_matched'
-    : candidates.length > 1
-      ? 'session_ambiguous'
-      : 'player_only'
+  const candidateMatch = resolveVenueCandidate(candidates)
+  if (candidateMatch.status !== 'session_matched') {
+    return { name: player.name, status: candidateMatch.status }
+  }
+  const matchedParticipant = candidateMatch.participant
 
   const { data: importResult, error: insertError } = await adminClient.rpc(
     'service_ingest_venue_game_result',
@@ -141,9 +140,9 @@ async function importPlayerResult(
       p_game_name: payload.gameName,
       p_game_slug: payload.gameSlug,
       p_hits: player.hits,
-      p_match_status: matchStatus,
-      p_matched_participant_id: matchedParticipant?.id ?? null,
-      p_matched_session_id: matchedParticipant?.session_id ?? null,
+      p_match_status: candidateMatch.status,
+      p_matched_participant_id: matchedParticipant.id,
+      p_matched_session_id: matchedParticipant.session_id,
       p_movement_meters: player.movementMeters,
       p_player_name: player.name,
       p_profile_id: profile.id,
@@ -157,15 +156,14 @@ async function importPlayerResult(
   if (insertError) throw insertError
   const importStatus = importResult as unknown as { status?: string } | null
   if (importStatus?.status === 'duplicate') {
-    return { name: player.name, status: 'duplicate', matchStatus }
+    return { name: player.name, status: 'duplicate', matchStatus: candidateMatch.status }
   }
 
   return {
     game: payload.gameSlug,
-    matchStatus,
+    matchStatus: candidateMatch.status,
     name: player.name,
-    profileId: profile.id,
-    sessionId: matchedParticipant?.session_id ?? null,
+    sessionId: matchedParticipant.session_id,
     status: 'saved',
   }
 }
