@@ -31,6 +31,7 @@ import { ButtonIconText, StaffQrAnalytics } from './shared'
 export type ReportSectionProps = {
   resolvedLanguage: import("../../lib/staff/types").StaffConsoleLanguage
   reportView: import("../../lib/staff/types").StaffReportView
+  canSeeGlobalReports: boolean
   selectReportView: (nextView: import("../../lib/staff/types").StaffReportView) => void
   text: StaffConsoleCopy
   reportStart: string
@@ -72,6 +73,7 @@ export type ReportSectionProps = {
 export default function ReportSection({
   resolvedLanguage,
   reportView,
+  canSeeGlobalReports,
   selectReportView,
   text,
   reportStart,
@@ -110,6 +112,8 @@ export default function ReportSection({
   qrAnalyticsError,
 }: ReportSectionProps) {
   const vi = resolvedLanguage === 'vi'
+  const availableExports = accountantExportReports.filter((item) => canSeeGlobalReports || item.id !== 'audit_trail')
+  const selectedExport = availableExports.find((item) => item.id === accountantReportId) ?? availableExports[0]
   const [previousStart, previousEnd] = previousPeriodRange(reportStart, reportEnd)
   const isPrevious = compareEnabled && compareStart === previousStart && compareEnd === previousEnd
   const datePresets = ['today', 'this_week', 'last_week', 'this_month', 'last_30'] as const satisfies readonly StaffReportRangePreset[]
@@ -156,7 +160,7 @@ export default function ReportSection({
       {reportView === 'business' && <>
         <div className={styles.exportControl}>
           <ReportToolbarMenu label={exportLabel} icon={<Download size={15} aria-hidden="true" />}>
-            <button type="button" aria-busy={reportExporting === 'excel'} disabled={reportExporting !== null}
+            <button type="button" aria-busy={reportExporting === 'excel'} disabled={!reportReady || reportExporting !== null}
               onClick={() => { void runReportExport('excel', exportExcelReport) }}>
               <ButtonIconText icon={<FileSpreadsheet aria-hidden="true" size={14} />}>{text.actions.excel}</ButtonIconText>
             </button>
@@ -188,10 +192,12 @@ export default function ReportSection({
               </button>
               <label>
                 {text.labels.exportStore}
-                <select value={accountantExportStore} onChange={(event) => setAccountantExportStore(event.target.value)}>
-                  {accountantExportStores.map((store) => (
-                    <option key={store.id} value={store.id}>{store.label[accountantExportLanguage]}</option>
-                  ))}
+                <select value={canSeeGlobalReports ? accountantExportStore : 'all'} onChange={(event) => setAccountantExportStore(event.target.value)}>
+                  {canSeeGlobalReports
+                    ? accountantExportStores.map((store) => (
+                      <option key={store.id} value={store.id}>{store.label[accountantExportLanguage]}</option>
+                    ))
+                    : <option value="all">{accountantExportLanguage === 'vi' ? 'Tất cả địa điểm được phép' : 'All accessible venues'}</option>}
                 </select>
               </label>
               <label>
@@ -232,10 +238,10 @@ export default function ReportSection({
               <span>{accountantExportFormat === 'excel' ? '.xlsx' : '.csv'}</span>
             </div>
             <div className="staff-accountant-report-list" role="radiogroup" aria-label={text.labels.exportReport}>
-              {accountantExportReports.map((reportOption) => (
+              {availableExports.map((reportOption) => (
                 <button
-                  aria-checked={accountantReportId === reportOption.id}
-                  className={accountantReportId === reportOption.id ? 'active' : ''}
+                  aria-checked={selectedExport?.id === reportOption.id}
+                  className={selectedExport?.id === reportOption.id ? 'active' : ''}
                   key={reportOption.id}
                   role="radio"
                   type="button"
@@ -249,7 +255,7 @@ export default function ReportSection({
             <button
               aria-busy={reportExporting === 'accountant'}
               className="primary staff-accountant-download"
-              disabled={reportExporting !== null}
+              disabled={!reportReady || reportExporting !== null}
               type="button"
               onClick={() => { void runReportExport('accountant', downloadAccountantExport) }}
             >
@@ -267,19 +273,20 @@ export default function ReportSection({
     ['business', vi ? 'Kinh doanh' : 'Business performance'],
     ['qr', vi ? 'Phân tích QR' : 'QR analytics'],
   ] as const
+  const visibleTabs = tabs.filter(([view]) => view === 'business' || canSeeGlobalReports)
   return (
     <div className={`staff-card staff-report-workspace ${styles.dashboard}`}>
       <div className={styles.reportTabs} role="tablist" aria-label={vi ? 'Chế độ báo cáo' : 'Report view'}>
-        {tabs.map(([view, title], index) => <button key={view} role="tab" type="button"
+        {visibleTabs.map(([view, title], index) => <button key={view} role="tab" type="button"
           id={`report-tab-${view}`} aria-controls="staff-report-panel" aria-selected={reportView === view}
           tabIndex={reportView === view ? 0 : -1} onClick={() => selectReportView(view)}
           onKeyDown={(event) => {
-            const next = event.key === 'ArrowRight' ? (index + 1) % tabs.length
-              : event.key === 'ArrowLeft' ? (index + tabs.length - 1) % tabs.length
-                : event.key === 'Home' ? 0 : event.key === 'End' ? tabs.length - 1 : -1
+            const next = event.key === 'ArrowRight' ? (index + 1) % visibleTabs.length
+              : event.key === 'ArrowLeft' ? (index + visibleTabs.length - 1) % visibleTabs.length
+                : event.key === 'Home' ? 0 : event.key === 'End' ? visibleTabs.length - 1 : -1
             if (next < 0) return
             event.preventDefault()
-            const target = tabs[next][0]
+            const target = visibleTabs[next][0]
             selectReportView(target)
             document.getElementById(`report-tab-${target}`)?.focus()
           }}>{title}</button>)}
