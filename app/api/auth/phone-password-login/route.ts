@@ -1,7 +1,7 @@
 import { createHmac } from 'node:crypto'
 import { createClient } from '@supabase/supabase-js'
 import { NextRequest, NextResponse } from 'next/server'
-import { normalizePhonePasswordIdentifier } from '@/lib/phonePasswordAccount'
+import { normalizePhoneLoginNumber } from '@/lib/phonePasswordAccount'
 import { phoneSetupTemporaryPasswordExpired } from '@/lib/phoneAccountSetup'
 import { trustedClientIp } from '@/lib/security/requestIp'
 
@@ -28,7 +28,7 @@ export async function POST(request: NextRequest) {
     return jsonError('Invalid login request.', 400)
   }
 
-  const phone = normalizePhonePasswordIdentifier(cleanString(body.phone))
+  const phone = normalizePhoneLoginNumber(cleanString(body.phone))
   const password = typeof body.password === 'string' ? body.password : ''
   const captchaToken = cleanString(body.captchaToken)
   if (!phone || password.length < 6 || !captchaToken) return jsonError('Invalid phone number or password.', 400)
@@ -45,6 +45,7 @@ export async function POST(request: NextRequest) {
   })
   if (ipRateLimitError) return jsonError('Too many login attempts. Please wait and try again.', 429)
 
+  // Key the rate limiter by the normalized phone number, not the password.
   const { error: accountRateLimitError } = await adminClient.rpc('consume_rate_limit', {
     p_action: 'login_attempt',
     p_limit: 8,
