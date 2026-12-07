@@ -5,11 +5,9 @@ This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-
 This repository contains the VRena booking web application, its server APIs,
 and Supabase schema.
 
-The Windows venue-results client and its GitHub releases live in
-[`VREntertainment/vrena-results-capture`](https://github.com/VREntertainment/vrena-results-capture).
-It calls this web application's deployed venue API routes over HTTPS. The
-authenticated update manifest remains in this web application so installed
-clients can continue checking for verified releases without reconfiguration.
+The Windows VRena Results Capture updater has been retired. The former update
+endpoint returns HTTP 410 and no longer advertises an installer. This does not
+delete existing result or review data.
 
 The independent Zalo clients live in
 [`VREntertainment/vrena-zalo-mini-apps`](https://github.com/VREntertainment/vrena-zalo-mini-apps).
