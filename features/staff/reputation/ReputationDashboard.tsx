@@ -22,6 +22,7 @@ export function ReputationDashboard({ vi, today, range, setRange, data, loading,
   vi: boolean; today: string; range: Range; setRange: (range: Range) => void; data: ReputationData | null
   error?: string; loading?: boolean; refresh?: () => void; retry?: () => void
 }) {
+  const [openedAt] = useState(() => Date.now())
   const [venue, selectVenue] = useState<Venue | 'all'>('all')
   const [platform, selectPlatform] = useState<Platform | 'all'>('all')
   const [aggregation, setAggregation] = useState<Aggregation>('week')
@@ -135,7 +136,7 @@ export function ReputationDashboard({ vi, today, range, setRange, data, loading,
     if (source.state === 'authorization') return t('Authorization required', 'Cần cấp quyền')
     if (source.state === 'pending') return t('Awaiting first sync', 'Chờ đồng bộ lần đầu')
     const launchTime = new Date(today + 'T11:00:00+07:00').getTime()
-    const expected = Date.now() >= launchTime + 3_600_000 ? today : shift(today, -1)
+    const expected = openedAt >= launchTime + 3_600_000 ? today : shift(today, -1)
     return source.latest && source.latest.day < expected ? t('Outdated', 'Dữ liệu cũ') : t('Synced', 'Đã đồng bộ')
   }
   const labels = [
