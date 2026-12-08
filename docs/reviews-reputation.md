@@ -12,7 +12,24 @@ verification evidence and are not added to the application database.
 | Hà Đô | [VRena Hà Đô Centrosa](https://maps.app.goo.gl/u9WMHu8u825yhyru7) | 5.0 from 78 reviews, 200 3 Tháng 2, Iris 4 | Listing ID unverified |
 | Thảo Điền | [VRena Thảo Điền](https://maps.app.goo.gl/C8w2hgXa1auGpqZW9) | 4.9 from 70 reviews, 8–10 Đường số 54 | Listing ID unverified |
 
-## Provider access
+## Google review notification emails
+
+The daily Gmail workflow runs at 23:00 in Asia/Ho_Chi_Minh. It counts distinct
+reviews first observed in Google Business Profile notifications during the
+preceding 24-hour window. It uses authenticated messages from
+`businessprofile-noreply@google.com` and deduplicates individual and digest
+notifications using review-specific URLs without their tracking parameters.
+The report stores only the venue, window ending date and count. A missing row
+means a window was not recorded. A recorded zero means no distinct review
+notifications were observed in that window. These figures cannot reconstruct
+listing totals, average ratings or review removals. Tripadvisor notifications
+are unavailable until matching review emails can be verified.
+
+The staff report reads these counts using `staff_reputation_email_counts`,
+with the same venue assignments as the rest of the Report tab. Reporting
+exports label these figures as reviews observed in Gmail.
+
+## Optional provider access
 
 - Google Business Profile requires an approved Cloud project, an authorized
   owner or manager OAuth refresh token with the business.manage scope, the
@@ -46,12 +63,13 @@ verification evidence and are not added to the application database.
   REPUTATION_GOOGLE_PLACE_THAO_DIEN, REPUTATION_GOOGLE_RETENTION_APPROVED.
 - Tripadvisor: REPUTATION_TRIPADVISOR_API_KEY, REPUTATION_TRIPADVISOR_LOCATION_HA_DO,
   REPUTATION_TRIPADVISOR_LOCATION_THAO_DIEN, REPUTATION_TRIPADVISOR_RETENTION_APPROVED.
-- Job authorization: CRON_SECRET. Vercel evaluates cron in UTC. The configured
-  16:00 UTC runs at 23:00 in Asia/Ho_Chi_Minh every day.
+- Optional provider job authorization: CRON_SECRET. The Gmail workflow owns
+  the daily schedule. An independent Vercel cron for authorized provider
+  integrations can use `0 16 * * *` (23:00 in Asia/Ho_Chi_Minh).
 - Failure alerts: RESEND_API_KEY, NOTIFICATION_FROM_EMAIL, and
   REPUTATION_ADMIN_EMAILS or the existing TEAM_NOTIFICATION_EMAILS fallback.
 
-## Release validation
+## Optional provider release validation
 
 1. Apply the new migration in a test database and verify the service-only
    write API and venue entitlements with assigned staff and administrators.

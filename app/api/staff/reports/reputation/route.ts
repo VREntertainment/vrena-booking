@@ -1,6 +1,6 @@
 import type { NextRequest } from 'next/server'
 import { authenticateStaffKioskRequest, staffKioskCurrentRank, staffKioskJsonError } from '@/lib/security/staffKioskServer'
-import { comparisonRange, localDay, type Source, validRange } from '@/lib/reputation/metrics'
+import { comparisonRange, localDay, type EmailReviewCount, type Source, validRange } from '@/lib/reputation/metrics'
 import { configuredProvider, missingState } from '@/lib/reputation/providers'
 import { synchronizeReputation } from '@/lib/reputation/sync'
 
@@ -19,7 +19,10 @@ export async function GET(request: NextRequest) {
     if (!validRange(start, end, today)) return staffKioskJsonError('Invalid report dates.', 400)
     const earliest = [comparisonRange({ start, end }, 'year')?.start ?? start,
       comparisonRange({ start, end }, 'previous')?.start ?? start].sort()[0]
-    const { data, error } = await auth.authClient.rpc('staff_reputation_report', { p_start: earliest, p_end: end })
+    const [{ data, error }, email] = await Promise.all([
+      auth.authClient.rpc('staff_reputation_report', { p_start: earliest, p_end: end }),
+      auth.authClient.rpc('staff_reputation_email_counts', { p_start: start, p_end: end }),
+    ])
     if (error) throw error
     const sources = (data as Source[]).map(source => ({
       ...source,
@@ -27,7 +30,8 @@ export async function GET(request: NextRequest) {
         : !source.latest ? source.lastAttempt ? 'failed' : 'pending'
         : source.lastAttempt && source.lastAttempt > source.latest.captured_at ? 'failed' : 'current',
     }))
-    return Response.json({ sources, canRefresh: rank >= 100 && sources.some(source => configuredProvider(source.venue, source.platform)) }, privateResponse)
+    return Response.json({ sources, emailCounts: email.error ? undefined : email.data as EmailReviewCount[],
+      canRefresh: rank >= 100 && sources.some(source => configuredProvider(source.venue, source.platform)) }, privateResponse)
   } catch {
     return staffKioskJsonError('Reviews report is temporarily unavailable.', 503)
   }

@@ -16,7 +16,8 @@ export type Source = {
   lastAttempt: string | null; latest: Snapshot | null; snapshots: Snapshot[]
   publication: Record<string, number>; imported: Record<string, number>; historyFrom: string | null; log?: { at: string; result: string }[]
 }
-export type ReputationData = { sources: Source[]; canRefresh: boolean }
+export type EmailReviewCount = { venue: Venue; window_end_day: string; review_count: number }
+export type ReputationData = { sources: Source[]; canRefresh: boolean; emailCounts?: EmailReviewCount[] }
 
 export const publicListings: Partial<Record<Venue, Partial<Record<Platform, string>>>> = {
   'ha-do-centrosa': { google: 'https://maps.app.goo.gl/u9WMHu8u825yhyru7' },

@@ -88,6 +88,13 @@ export function ReputationDashboard({ vi, today, range, setRange, data, loading,
     return { label: period.start, values: snapshots.map(row => row?.[measure] ?? null), dates: snapshots.map(row => row?.day ?? null) }
   })
   const publicationRows = periods.map(period => ({ label: period.start, values: sources.map(source => published(source, period)) }))
+  const emailVenues = platform === 'tripadvisor' ? [] : orderedVenues
+  const emailHistory = (data?.emailCounts ?? []).filter(row => emailVenues.includes(row.venue))
+  const emailSeries: Series[] = emailVenues.map(key => ({ name: venues[key], color: reputationVenues.indexOf(key) }))
+  const emailPeriods = periods.map(period => ({ label: period.start, values: emailVenues.map(key => {
+    const rows = emailHistory.filter(row => row.venue === key && row.window_end_day >= period.start && row.window_end_day <= period.end)
+    return rows.length ? rows.reduce((total, row) => total + row.review_count, 0) : null
+  }) }))
   const historyRows = sources.flatMap(source => periods.map(period => {
     const snapshot = endSnapshot(source, period)
     const acquired = published(source, period)
@@ -121,13 +128,19 @@ export function ReputationDashboard({ vi, today, range, setRange, data, loading,
           Venue: venues[source.venue], Platform: platforms[source.platform], Stars: n, Count: distribution?.[n - 1] ?? null,
         }))
       })
+      const email = emailHistory.map(row => ({
+        Venue: venues[row.venue], Platform: platforms.google, 'Window ending date (23:00 Vietnam time)': row.window_end_day,
+        'New reviews observed in Gmail': row.review_count,
+      }))
       if (extension === 'xlsx') downloadExcelFile(filename, [
         { title: 'Summary', rows: overview }, { title: 'History', rows: historyRows }, { title: 'Rating distribution', rows: stars },
+        ...(email.length ? [{ title: 'Google review emails', rows: email }] : []),
       ], unavailable)
       else downloadCsvFile(filename, [
         ...overview.map(row => ({ Section: 'Summary', ...row })),
         ...historyRows.map(row => ({ Section: 'History', ...row })),
         ...stars.map(row => ({ Section: 'Rating distribution', ...row })),
+        ...email.map(row => ({ Section: 'Google review emails', ...row })),
       ], unavailable)
     } catch {
       setExportFailed(true)
@@ -199,6 +212,14 @@ export function ReputationDashboard({ vi, today, range, setRange, data, loading,
       {range.start} – {range.end}{prior && <> · {t('Comparison', 'So sánh')} {prior.start} – {prior.end}</>}
     </p>
     {data && !sources.length && <p className={css.empty}>{t('No sources available for these filters.', 'Không có nguồn phù hợp với bộ lọc.')}</p>}
+    {data && emailVenues.length > 0 && <div>
+      {emailHistory.length > 0 && <Timeline heading={t('New Google reviews observed in Gmail', 'Đánh giá Google mới ghi nhận qua Gmail')}
+        series={emailSeries} rows={emailPeriods} format={number} vi={vi} />}
+      <p className={css.context}>{emailHistory.length
+        ? t('Email counts use complete runs for 24-hour windows ending at 23:00 Vietnam time. Unrecorded windows are excluded.',
+          'Số liệu Gmail dùng các kỳ đã ghi nhận đầy đủ, mỗi kỳ 24 giờ kết thúc lúc 23:00 giờ Việt Nam. Các kỳ chưa ghi nhận được bỏ qua.')
+        : t('Google review email counts are unavailable for these dates.', 'Chưa có số liệu đánh giá Google qua Gmail cho khoảng ngày này.')}</p>
+    </div>}
     {sources.length > 0 && <>
       <div className={css.cards}>
         {summary.map(row => <article className={css.card} key={listingName(row.source)} data-color={reputationVenues.indexOf(row.source.venue)}
