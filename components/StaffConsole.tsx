@@ -314,7 +314,7 @@ export default function StaffConsole({ profile, authEmail, language, kioskOperat
     qrAnalyticsError,
     setQrAnalyticsError,
   } = useStaffReportsState({ language })
-  const reportView = canSeeGlobalReports ? requestedReportView : 'business'
+  const reportView = requestedReportView === 'qr' && !canSeeGlobalReports ? 'business' : requestedReportView
 
   const {
     status,
@@ -594,7 +594,7 @@ export default function StaffConsole({ profile, authEmail, language, kioskOperat
                     : currentTab === 'restore' ? ['restore']
                       : currentTab === 'orders' ? ['games', 'orders']
                         : currentTab === 'tournaments' ? []
-                          : reportView === 'qr' ? ['qrReport'] : ['games', 'report']
+                          : reportView === 'reputation' ? [] : reportView === 'qr' ? ['qrReport'] : ['games', 'report']
   const currentTabError = currentDataKeys.map((key) => dataErrors[key]).filter(Boolean).join(' · ')
   const currentTabLoading = currentDataKeys.some((key) => loadingData[key] === true || (loadingData[key] === undefined && !dataErrors[key]))
     || (currentTab === 'orders' && browsedOrders?.key !== ordersQueryKey && !dataErrors.orders)
@@ -995,7 +995,7 @@ export default function StaffConsole({ profile, authEmail, language, kioskOperat
   }, [rank, currentTab, commerceTab, operationsDate, operationSessionScope, ordersQuery, dataRetry])
 
   useEffect(() => {
-    if (rank < 20 || currentTab !== 'report') return
+    if (rank < 20 || currentTab !== 'report' || reportView === 'reputation') return
     if (reportView === 'qr') {
       void loadQrAnalytics(true)
       return

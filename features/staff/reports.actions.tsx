@@ -82,7 +82,7 @@ export function createStaffReportsActions(getContext: () => ReportsActionContext
 
     if (nextView === 'qr' && !canSeeGlobalReports) return
     setReportView(nextView)
-    if (nextView !== 'business' && reportStart === todayString() && reportEnd === todayString()) {
+    if (nextView === 'qr' && reportStart === todayString() && reportEnd === todayString()) {
       const [start, end] = reportPresetRange('last_30')
       setReportStart(start)
       setReportEnd(end)

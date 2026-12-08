@@ -219,6 +219,8 @@ select case when (
   'staff_player_behavior_report(date,date,date,date,integer)',
   'staff_product_analytics_report(date,date,date,date)',
   'staff_remove_session_participant_operation(uuid,uuid)',
+  'staff_reputation_email_counts(date,date)',
+  'staff_reputation_report(date,date)',
   'staff_resolve_booking_payment(uuid,timestamp with time zone,text,text,text)',
   'staff_save_player_achievement_profile_v2(uuid,integer,jsonb,jsonb,jsonb,text,uuid[])',
   'staff_save_player_achievement_profile_v3(uuid,integer,jsonb,jsonb,jsonb,text,uuid[])',
