@@ -23,10 +23,13 @@ import type {
   AccountantExportFormat,
   StaffConsoleLanguage, StaffReportRangePreset
 } from '../../lib/staff/types'
+import dynamic from 'next/dynamic'
 import BusinessReport from './BusinessReport'
 import { ReportToolbarMenu } from './ReportToolbarMenu'
 import styles from './ReportCharts.module.css'
 import { ButtonIconText, StaffQrAnalytics } from './shared'
+
+const ReputationSection = dynamic(() => import('./reputation/ReputationSection'))
 
 export type ReportSectionProps = {
   resolvedLanguage: import("../../lib/staff/types").StaffConsoleLanguage
@@ -272,8 +275,9 @@ export default function ReportSection({
   const tabs = [
     ['business', vi ? 'Kinh doanh' : 'Business performance'],
     ['qr', vi ? 'Phân tích QR' : 'QR analytics'],
+    ['reputation', vi ? 'Đánh giá và danh tiếng' : 'Reviews & Reputation'],
   ] as const
-  const visibleTabs = tabs.filter(([view]) => view === 'business' || canSeeGlobalReports)
+  const visibleTabs = tabs.filter(([view]) => view !== 'qr' || canSeeGlobalReports)
   return (
     <div className={`staff-card staff-report-workspace ${styles.dashboard}`}>
       <div className={styles.reportTabs} role="tablist" aria-label={vi ? 'Chế độ báo cáo' : 'Report view'}>
@@ -292,13 +296,15 @@ export default function ReportSection({
           }}>{title}</button>)}
       </div>
       <div className={styles.reportTabPanel} id="staff-report-panel" role="tabpanel" aria-labelledby={`report-tab-${reportView}`}>
-      {reportView !== 'business' && toolbar()}
+      {reportView === 'qr' && toolbar()}
       {reportView === 'business' ? (
         <>
           <BusinessReport start={reportStart} end={reportEnd} compareStart={compareStart} compareEnd={compareEnd}
             compare={compareEnabled} language={resolvedLanguage} text={text} toolbar={toolbar} />
           {reportReady && orderRows(reportOrders, reportPaymentsByOrderId)}
         </>
+      ) : reportView === 'reputation' ? (
+        <ReputationSection vi={vi} />
       ) : (
         <StaffQrAnalytics
           compareEnabled={compareEnabled}
