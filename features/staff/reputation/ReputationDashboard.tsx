@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, type ReactNode } from 'react'
+import { cloneElement, useId, useState, type ReactElement, type ReactNode } from 'react'
 import {
   buckets, comparisonRange, completeSum, difference, endSnapshot, publicListings, published,
   reputationPlatforms, reputationTimeZone, reputationVenues, shift, validRange, weighted,
@@ -14,8 +14,12 @@ const platforms: Record<Platform, string> = { google: 'Google', tripadvisor: 'Tr
 const text = (vi: boolean, en: string, vn: string) => vi ? vn : en
 const listingName = ({ venue, platform }: Source) => venues[venue] + ' · ' + platforms[platform]
 
-function Field({ label, children }: { label: string; children: ReactNode }) {
-  return <label className={css.field}>{label}{children}</label>
+function Field({ label, children }: { label: string; children: ReactElement<{ 'aria-labelledby'?: string }> }) {
+  const labelId = useId()
+  return <label className={css.field}>
+    <span id={labelId}>{label}</span>
+    {cloneElement(children, { 'aria-labelledby': labelId })}
+  </label>
 }
 
 export function ReputationDashboard({ vi, today, range, setRange, data, loading, error, refresh, retry }: {
