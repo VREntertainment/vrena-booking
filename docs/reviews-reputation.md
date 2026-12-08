@@ -47,7 +47,7 @@ verification evidence and are not added to the application database.
 - Tripadvisor: REPUTATION_TRIPADVISOR_API_KEY, REPUTATION_TRIPADVISOR_LOCATION_HA_DO,
   REPUTATION_TRIPADVISOR_LOCATION_THAO_DIEN, REPUTATION_TRIPADVISOR_RETENTION_APPROVED.
 - Job authorization: CRON_SECRET. Vercel evaluates cron in UTC. The configured
-  04:00 UTC runs at 11:00 in Asia/Ho_Chi_Minh every day.
+  16:00 UTC runs at 23:00 in Asia/Ho_Chi_Minh every day.
 - Failure alerts: RESEND_API_KEY, NOTIFICATION_FROM_EMAIL, and
   REPUTATION_ADMIN_EMAILS or the existing TEAM_NOTIFICATION_EMAILS fallback.
 

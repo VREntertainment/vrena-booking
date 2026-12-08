@@ -139,7 +139,7 @@ export function ReputationDashboard({ vi, today, range, setRange, data, loading,
     if (source.state === 'unverified') return t('Listing unverified', 'Chưa xác minh trang')
     if (source.state === 'authorization') return t('Authorization required', 'Cần cấp quyền')
     if (source.state === 'pending') return t('Awaiting first sync', 'Chờ đồng bộ lần đầu')
-    const launchTime = new Date(today + 'T11:00:00+07:00').getTime()
+    const launchTime = new Date(today + 'T23:00:00+07:00').getTime()
     const expected = openedAt >= launchTime + 3_600_000 ? today : shift(today, -1)
     return source.latest && source.latest.day < expected ? t('Outdated', 'Dữ liệu cũ') : t('Synced', 'Đã đồng bộ')
   }
