@@ -73,6 +73,11 @@ for (const venue of ['ha-do-centrosa', 'cafe-des-stagiaires']) {
       await page.goto(`/create-session?mode=calendar&date=${date}&venue=${venue}&lang=en`)
       await expect(page.locator('.calendar-panel')).toHaveAttribute('aria-busy', 'false')
       await fitsPage(page)
+      const eventCard = page.locator('.booking-event-venue')
+      await expect(eventCard).toContainText('1466 Võ Văn Kiệt')
+      await expect(eventCard.locator('.booking-venue-map-external')).toHaveCount(1)
+      await expect(eventCard.locator('a.booking-venue-option')).toHaveAttribute('href', /staff=1/)
+      await expect(page.locator('.calendar-actions a')).toHaveCount(0)
       if (page.viewportSize()!.width <= 960) {
         const sidebar = page.locator('.booking-focused-sidebar')
         await expect(sidebar.getByRole('link', { name: 'Book', exact: true })).toBeVisible()
@@ -191,15 +196,30 @@ for (const venue of ['ha-do-centrosa', 'cafe-des-stagiaires']) {
       }
       await dialog.getByRole('checkbox', { name: 'Confirmed with client', exact: true }).check()
       await dialog.getByRole('button', { name: 'Close', exact: true }).last().click()
+      const unsaved = page.getByRole('dialog', { name: 'Save changes before closing?', exact: true })
+      await expect(unsaved).toBeVisible()
+      await unsaved.getByRole('button', { name: 'Keep editing', exact: true }).click()
+      await expect(dialog.getByRole('checkbox', { name: 'Confirmed with client', exact: true })).toBeChecked()
+      await page.keyboard.press('Escape')
+      await expect(unsaved).toBeVisible()
+      await unsaved.getByRole('button', { name: 'Discard changes', exact: true }).click()
       const order = await admin.from('staff_orders').insert({
         order_number: `CAL-${id}`, session_id: id, booking_date: date, booking_time: fixture.start_time,
         players_count: 4, arena_id: venue === 'ha-do-centrosa' ? 'arena-1' : 'cafe:arena-1',
-        subtotal: 100000, total: 100000,
+        subtotal: 100000, total: 100000, order_status: 'confirmed',
       }).select('id').single()
       if (order.error) throw order.error
       paymentOrderId = order.data.id
       // Unsaved dialog edits must not silently persist.
       await page.locator('.calendar-session-block').filter({ hasText: name }).click()
+      await dialog.getByRole('button', { name: 'Delete booking', exact: true }).click()
+      await confirmDelete.getByRole('button', { name: 'No-show', exact: true }).click()
+      const noShow = page.getByRole('dialog', { name: 'No-show', exact: true })
+      await expect(noShow).toBeVisible()
+      await noShow.getByRole('button', { name: 'Keep booking', exact: true }).click()
+      const unchangedOrder = await admin.from('staff_orders').select('order_status').eq('id', paymentOrderId).single()
+      expect(unchangedOrder.data?.order_status).toBe('confirmed')
+
       await expect(page.locator('.calendar-booking-creator strong')).toHaveText(creatorText)
       await expect(page.locator('.calendar-booking-creator time')).toHaveAttribute('datetime', /T/)
       const confirmed = dialog.getByRole('checkbox', { name: 'Confirmed with client', exact: true })
@@ -249,12 +269,31 @@ for (const venue of ['ha-do-centrosa', 'cafe-des-stagiaires']) {
       expect(correction.error).toBeNull()
       expect(correction.data).toContainEqual({ amount: 60000, payment_method: 'card_manual' })
       await closeButton.click()
+      await unsaved.getByRole('button', { name: 'Discard changes', exact: true }).click()
       await card.click()
       await dialog.getByRole('checkbox', { name: 'Confirmed with client', exact: true }).check()
-      await dialog.getByRole('button', { name: 'Save', exact: true }).click()
+      await closeButton.click()
+      await unsaved.getByRole('button', { name: 'Save changes', exact: true }).click()
       await expect(dialog).not.toBeVisible()
       await expect(card.locator('.calendar-client-confirmed')).toBeVisible()
       expect(await card.locator('.calendar-session-time-range').evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBe(true)
+      // No-show preserves receipts and history while releasing the calendar slot.
+      const beforeReceipts = await admin.from('staff_order_payments').select('id,amount,payment_method').eq('order_id', paymentOrderId).order('id')
+      await card.click()
+      await dialog.getByRole('button', { name: 'No-show', exact: true }).click()
+      await expect(noShow).toContainText('recorded payments are retained')
+      const noShowBounds = (await noShow.boundingBox())!
+      expect(noShowBounds.x).toBeGreaterThanOrEqual(0)
+      expect(noShowBounds.x + noShowBounds.width).toBeLessThanOrEqual(page.viewportSize()!.width + 1)
+      await noShow.getByRole('button', { name: 'Confirm no-show', exact: true }).click()
+      await expect(dialog).not.toBeVisible()
+      await expect(card).toHaveCount(0)
+      const afterOrder = await admin.from('staff_orders').select('order_status,total').eq('id', paymentOrderId).single()
+      expect(afterOrder.data).toMatchObject({ order_status: 'no_show', total: 100000 })
+      const afterSession = await admin.from('sessions').select('status,deleted_at').eq('id', id).single()
+      expect(afterSession.data).toMatchObject({ status: 'cancelled', deleted_at: null })
+      const afterReceipts = await admin.from('staff_order_payments').select('id,amount,payment_method').eq('order_id', paymentOrderId).order('id')
+      expect(afterReceipts.data).toEqual(beforeReceipts.data)
       const pastDate = futureDate(-8)
       const openingTime = venue === 'ha-do-centrosa' ? '09:00' : '15:30'
       await page.goto(`/create-session?mode=calendar&date=${pastDate}&venue=${venue}&lang=en`)

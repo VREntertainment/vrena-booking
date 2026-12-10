@@ -17,13 +17,20 @@ test.beforeEach(async ({ page }) => {
   })
 })
 
-test('Centre Mall uses the normal venue selector, ticket form and scoped game guide', async ({ page }) => {
+test('Centre Mall uses the normal venue selector, ticket form and scoped game guide', async ({ page }, info) => {
   await page.clock.setFixedTime(new Date('2026-12-10T05:00:00Z'))
   await page.goto('/tickets?lang=en')
   const venueButton = page.getByRole('radio', { name: venueCard })
+  const eventCard = page.locator('.booking-event-venue')
+  await expect(eventCard).toContainText('1466 Võ Văn Kiệt, Bình Tiên, Ho Chi Minh City')
+  await expect(eventCard.locator('.booking-event-ribbon')).toHaveText('Event')
+  await expect(eventCard.locator('.booking-venue-map-external')).toHaveCount(1)
+  await expect(eventCard.locator('.booking-venue-map')).toHaveAttribute('target', '_blank')
+  expect(await eventCard.locator('.booking-event-ribbon > span').evaluate(el => getComputedStyle(el).backgroundColor)).toBe('rgb(220, 14, 49)')
   await venueButton.click()
   await expect(page).toHaveURL(/\/tickets\?[^#]*venue=centre-mall-vo-van-kiet/)
   await expect(venueButton).toHaveAttribute('aria-checked', 'true')
+  await eventCard.screenshot({ path: `/tmp/calendar-event-card-${info.project.name}.png` })
   await expect(page.locator('.ticket-form-panel')).toBeVisible()
   await expect(page.locator('#ticket-available-time')).toHaveValue('09:30')
   await expect(page.locator('#ticket-duration')).toHaveValue('15')

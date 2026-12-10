@@ -1,5 +1,5 @@
 'use client'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Plus, Trash2 } from 'lucide-react'
 import { paymentMethods } from '../lib/staff/options'
 import { staffConsoleText } from '../lib/staff/copy'
@@ -11,8 +11,9 @@ export type OrderPaymentEntry = { id: string; method: StaffPaymentMethod; amount
 const centreMallPaymentMethods = ['cash', 'bank_transfer'] as const satisfies readonly StaffPaymentMethod[]
 
 type Split = { id: string; method: StaffPaymentMethod; amount: string }
-export default function StaffOrderPaymentForm({ language, balance, disabled, existing, centreMall = false, onSave, onCancel }: {
+export default function StaffOrderPaymentForm({ language, balance, disabled, existing, centreMall = false, onSave, onCancel, onDirtyChange }: {
   language: 'en' | 'vi'; balance: number; disabled: boolean
+  onDirtyChange?: (dirty: boolean) => void
   existing?: StaffOrderPayment[]
   centreMall?: boolean
   onSave: (entries: OrderPaymentEntry[], reason?: string) => Promise<boolean>; onCancel: () => void
@@ -28,6 +29,10 @@ export default function StaffOrderPaymentForm({ language, balance, disabled, exi
       return method ? [{ id: receipt.id, method, amount: String(receipt.amount) }] : []
     })
     : [{ id: 'initial', method: 'cash', amount: String(Math.max(0, balance)) }])
+  const originalSplits = useRef(JSON.stringify(splits))
+  useEffect(() => {
+    onDirtyChange?.(JSON.stringify(splits) !== originalSplits.current || Boolean(reason.trim()))
+  }, [splits, reason, onDirtyChange])
   const [error, setError] = useState('')
   const [pending, setPending] = useState(false)
   const request = useRef<{ signature: string; entries: OrderPaymentEntry[] } | null>(null)
