@@ -36,8 +36,9 @@ test('Centre Mall uses the normal venue selector, ticket form and scoped game gu
   await expect(page.locator('#ticket-duration')).toHaveValue('15')
   const players = page.locator('#ticket-player-count')
   await expect(players.locator('option')).toHaveCount(8)
+  await expect(page.locator('.ticket-mobile-total strong')).toContainText(/140[.,\s]000/)
   await players.selectOption('8')
-  await expect(page.locator('.ticket-form-panel')).toContainText(/1[.,\s]360[.,\s]000/)
+  await expect(page.locator('.ticket-form-panel')).toContainText(/1[.,\s]120[.,\s]000/)
   await page.getByRole('button', { name: 'Game guide', exact: true }).first().click()
   const guide = page.getByRole('dialog')
   for (const game of ['Spatial Ops', 'Laser Limbo', 'Party Games', 'Portal Zombie']) {
