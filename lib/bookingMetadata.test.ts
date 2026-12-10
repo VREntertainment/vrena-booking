@@ -30,3 +30,10 @@ test('booking category is independent of game, sales channel and pricing type', 
   assert.equal(bookingCategory({ ticket_type: 'birthday', booking_category: 'standard' }), 'standard')
   assert.equal(bookingCategory({ booking_source: 'zalo' }), 'standard')
 })
+
+test('Laser Limbo and Spatial Ops can be selected at both permanent venues', () => {
+  for (const venue of ['ha-do-centrosa', 'cafe-des-stagiaires']) {
+    for (const slug of ['laser-limbo', 'spatial-ops']) assert.equal(gameAvailableAtVenue(slug, venue), true)
+    assert.deepEqual(selectedBookingGames({ booking_type: 'ticket', game_selection_explicit: true, venue_key: venue, game_options: ['laser-limbo', 'spatial-ops'] }), ['laser-limbo', 'spatial-ops'])
+  }
+})

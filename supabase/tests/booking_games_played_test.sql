@@ -28,5 +28,16 @@ select throws_ok($q$select public.staff_confirm_games_played('89100000-0000-4000
 select throws_ok($q$select public.staff_confirm_games_played('89100000-0000-4000-8000-000000000003',array['invented-game'],(select updated_at from staff_session_games_played where session_id='89100000-0000-4000-8000-000000000003'))$q$,'P0001','Choose available games, mini-games or modes.','Unknown game IDs are rejected');
 select lives_ok($q$select public.staff_confirm_games_played('89100000-0000-4000-8000-000000000003','{}',(select updated_at from staff_session_games_played where session_id='89100000-0000-4000-8000-000000000003'))$q$,'Staff can explicitly clear a selection');
 select is((select cardinality(game_ids) from staff_session_games_played where session_id='89100000-0000-4000-8000-000000000003'),0,'Empty selection persists');
+-- Both parent games and their modes must save at either permanent venue.
+reset role;
+select set_config('request.jwt.claims','{"role":"service_role"}',true);
+insert into public.sessions(id,owner_id,name,date,start_time,max_players,game_options,booking_type,venue_key)
+values ('89100000-0000-4000-8000-000000000004','89100000-0000-4000-8000-000000000001','Thao Dien games fixture',current_date+191,'18:00',1,'{}','ticket','cafe-des-stagiaires');
+set local role authenticated;
+select set_config('request.jwt.claims','{"role":"authenticated","sub":"89100000-0000-4000-8000-000000000001","aal":"aal2"}',true);
+select lives_ok($q$select public.staff_confirm_games_played('89100000-0000-4000-8000-000000000003',array['laser-limbo','spatial-ops','laser-limbo:modes:team-deathmatch','spatial-ops:modes:team-deathmatch'],(select updated_at from staff_session_games_played where session_id='89100000-0000-4000-8000-000000000003'))$q$,'Both games and modes save at Ha Do');
+select lives_ok($q$select public.staff_confirm_games_played('89100000-0000-4000-8000-000000000004',array['laser-limbo','spatial-ops','laser-limbo:modes:team-deathmatch','spatial-ops:modes:team-deathmatch'])$q$,'Both games and modes save at Thao Dien');
+select is((select count(*)::integer from staff_session_games_played where session_id in ('89100000-0000-4000-8000-000000000003','89100000-0000-4000-8000-000000000004') and cardinality(game_ids)=4),2,'Both venues retain all four selections');
+select throws_ok($q$select public.staff_confirm_games_played('89100000-0000-4000-8000-000000000004',array['laser-tag'],(select updated_at from staff_session_games_played where session_id='89100000-0000-4000-8000-000000000004'))$q$,'P0001','This game is not available at the selected shop.','Other venue exclusions are preserved');
 select * from finish();
 rollback;
