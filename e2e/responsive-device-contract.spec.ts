@@ -93,6 +93,15 @@ for (const venue of ['ha-do-centrosa', 'cafe-des-stagiaires']) {
         expect(header.minTarget).toBeGreaterThanOrEqual(44)
       }
       const card = page.locator('.calendar-session-block').filter({ hasText: name })
+      await expect(card).not.toHaveAttribute('title')
+      await expect(card).toHaveAccessibleName(new RegExp(name))
+      await expect(card.locator('[title]')).toHaveCount(0)
+      if (!info.project.use.isMobile) {
+        await card.hover()
+        await expect(card.locator('.calendar-session-popover')).toBeVisible()
+        await expect(card.locator('.calendar-session-popover')).toContainText(name)
+        await page.mouse.move(0, 0)
+      }
       const readable = await card.locator('.calendar-session-compact').evaluate(el => {
         const parent = el.closest('button')!.getBoundingClientRect()
         return [...el.children].filter(row => getComputedStyle(row).display !== 'none').every(row => {
