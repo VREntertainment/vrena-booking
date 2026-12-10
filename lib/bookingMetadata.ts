@@ -6,6 +6,7 @@ export type BookingVenue = 'ha-do-centrosa' | 'cafe-des-stagiaires'
 export const thaoDienGameSlugs = [
   'revolta', 'city-z', 'station-zarya', 'birthday-party', 'portal-zombie',
   'arcade-2-0', 'party-games', 'portal-mafia', 'orc-kings-arena', 'vr-arena-strike',
+  'laser-limbo', 'spatial-ops',
 ] as const
 
 export function gameAvailableAtVenue(slug: string, venue: string) {
