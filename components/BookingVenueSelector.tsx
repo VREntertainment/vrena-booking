@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { bookingCategoryCopy } from '../lib/bookingMetadata'
 import { type ReactNode, useEffect, useRef } from 'react'
-import { centreMallName, centreMallVenue, type TicketVenue } from '../lib/centreMallEvent'
+import { centreMallName, centreMallPath, centreMallVenue, type TicketVenue } from '../lib/centreMallEvent'
 import type { LanguageCode } from '../lib/i18n/languages'
 import { MapPin, ArrowUpRight } from 'lucide-react'
 import type { TranslationMap } from '../lib/i18n/loadTranslation'
@@ -11,7 +11,7 @@ import type { TranslationMap } from '../lib/i18n/loadTranslation'
 export type BookingVenueId = 'ha-do-centrosa' | 'cafe-des-stagiaires'
 
 type BookingVenueSelectorProps = {
-  centreMallHref?: string
+  centreMallStaffLink?: boolean
   gameGuideTrigger?: ReactNode
   language: LanguageCode
   allowedVenueKeys?: string[]
@@ -62,7 +62,7 @@ function VenueHoursPill({ label }: { label: string }) {
   )
 }
 
-export default function BookingVenueSelector({ centreMallHref, allowedVenueKeys, gameGuideTrigger, language, onChange, showCentreMall, text, value }: BookingVenueSelectorProps) {
+export default function BookingVenueSelector({ centreMallStaffLink, allowedVenueKeys, gameGuideTrigger, language, onChange, showCentreMall, text, value }: BookingVenueSelectorProps) {
   const carouselRef = useRef<HTMLDivElement>(null)
   useEffect(() => {
     const carousel = carouselRef.current
@@ -124,7 +124,7 @@ export default function BookingVenueSelector({ centreMallHref, allowedVenueKeys,
           </div>
           {showCentreMall && (
             <div className="booking-venue-option-shell booking-event-venue" role="presentation">
-              {centreMallHref ? <Link href={centreMallHref} className="booking-venue-option">
+              {centreMallStaffLink ? <Link href={`${centreMallPath}?staff=1&lang=${encodeURIComponent(language)}`} className="booking-venue-option">
                 <CentreMallCard language={language} />
               </Link> : <button type="button" role="radio" aria-checked={value === centreMallVenue}
                 onClick={() => onChange(centreMallVenue)}

@@ -1,6 +1,6 @@
 'use client'
 
-import { centreMallBookingServerSnapshot, centreMallBookingSnapshot, centreMallCapacity, centreMallDays, centreMallDuration, centreMallGames, centreMallPath, centreMallPrice, centreMallVenue, firstCentreMallBookingDay, isCentreMallBookingOpen, subscribeCentreMallBooking, type TicketVenue } from '../lib/centreMallEvent'
+import { centreMallBookingServerSnapshot, centreMallBookingSnapshot, centreMallCapacity, centreMallDays, centreMallDuration, centreMallGames, centreMallPrice, centreMallVenue, firstCentreMallBookingDay, isCentreMallBookingOpen, subscribeCentreMallBooking, type TicketVenue } from '../lib/centreMallEvent'
 import type { ShareLanguage } from './ShareLanguageButton'
 import { CircleCheck, Crown } from 'lucide-react'
 
@@ -5458,7 +5458,7 @@ function BookingWorkspace({
   const appMain = (
     <main lang={language}>
       {(activeView === 'sessions' || activeView === 'tickets' || activeView === 'create') && (
-        <BookingVenueSelector centreMallHref={activeView === 'create' ? centreMallPath + '?staff=1&lang=' + language : undefined} showCentreMall={activeView === 'tickets' ? showCentreMall : activeView === 'create' && createSessionMode === 'calendar' && staffLocations.some(location => location.venue_key === centreMallVenue)} language={language} gameGuideTrigger={renderGameGuideTrigger(null, 'ticket-game-guide-link')} allowedVenueKeys={canAccessStaffConsole ? staffLocations.map((location) => location.venue_key) : undefined} onChange={activeView === 'tickets' ? handlePublicTicketVenueChange : venue => { if (venue !== centreMallVenue) handleBookingVenueChange(venue) }} text={text} value={activeView === 'tickets' ? publicTicketVenue : bookingVenue} />
+        <BookingVenueSelector centreMallStaffLink={activeView === 'create'} showCentreMall={activeView === 'tickets' ? showCentreMall : activeView === 'create' && createSessionMode === 'calendar' && staffLocations.some(location => location.venue_key === centreMallVenue)} language={language} gameGuideTrigger={renderGameGuideTrigger(null, 'ticket-game-guide-link')} allowedVenueKeys={canAccessStaffConsole ? staffLocations.map((location) => location.venue_key) : undefined} onChange={activeView === 'tickets' ? handlePublicTicketVenueChange : venue => { if (venue !== centreMallVenue) handleBookingVenueChange(venue) }} text={text} value={activeView === 'tickets' ? publicTicketVenue : bookingVenue} />
       )}
 
       {activeView === 'sessions' && isHaDoBookingVenue && (
