@@ -8,7 +8,7 @@ import AnvioBadge from '../AnvioBadge'
 import styles from './StaffGamesPlayed.module.css'
 
 type Option = { id: string; parent_slug: string; title: string; kind: string }
-type Saved = { game_ids: string[]; updated_at: string }
+type Saved = { game_ids: string[]; updated_at: string; recording_source?: string }
 export type PlayedGamesDraft = {
   gameIds: string[]
   expectedUpdatedAt: string | null
@@ -34,7 +34,7 @@ export default function StaffGamesPlayed({ sessionId, language = 'en', disabled 
       setError('')
       const [catalog, record, booking] = await Promise.all([
         supabase.from('staff_playable_games').select('id,parent_slug,title,kind').order('title'),
-        supabase.from('staff_session_games_played').select('game_ids,updated_at').eq('session_id', sessionId).maybeSingle(),
+        supabase.from('staff_session_games_played').select('game_ids,updated_at,recording_source').eq('session_id', sessionId).maybeSingle(),
         supabase.from('sessions').select('venue_key').eq('id', sessionId).is('deleted_at', null).single(),
       ])
       if (cancelled) return
@@ -77,6 +77,7 @@ export default function StaffGamesPlayed({ sessionId, language = 'en', disabled 
     <h4>{vi ? 'Trò chơi đã chơi' : 'Games played'}</h4>
     <p>{vi ? 'Chọn tất cả trò chơi, trò chơi nhỏ và chế độ khách đã chơi.' : 'Select every game, mini-game and mode the group played.'}</p>
     {loading ? <p role="status">{vi ? 'Đang tải…' : 'Loading…'}</p> : <>
+      {saved?.recording_source === 'booked_game_backfill' && <p>{vi ? 'Đã sao chép từ trò chơi đặt trước. Xác nhận lại nếu cần sửa.' : 'Copied from the booked game. Confirm again if changes are needed.'}</p>}
       {saved && <p>{vi ? 'Đã lưu' : 'Saved'}: {saved.game_ids.length ? saved.game_ids.map(id => {
         const item = options.find(option => option.id === id)
         const parent = options.find(option => option.id === item?.parent_slug)

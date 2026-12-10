@@ -69,6 +69,10 @@ for (const venue of ['ha-do-centrosa', 'cafe-des-stagiaires']) {
         const audit = await admin.from('audit_logs').insert({ actor_user_id: owner.data.id, operator_session_id: crypto.randomUUID(), action: 'kiosk_insert', entity_type: 'sessions', entity_id: id, new_value: { booking_operator_profile_id: owner.data.id } })
         if (audit.error) throw audit.error
       }
+      if (venue === 'ha-do-centrosa') {
+        const imported = await admin.from('staff_session_games_played').insert({ session_id: id, game_ids: ['laser-limbo', 'spatial-ops'], confirmed_by: null, recording_source: 'booked_game_backfill' })
+        if (imported.error) throw imported.error
+      }
       await loginAsAdmin(page)
       await page.goto(`/create-session?mode=calendar&date=${date}&venue=${venue}&lang=en`)
       await expect(page.locator('.calendar-panel')).toHaveAttribute('aria-busy', 'false')
@@ -153,8 +157,10 @@ for (const venue of ['ha-do-centrosa', 'cafe-des-stagiaires']) {
       expect(box!.x).toBeGreaterThanOrEqual(0)
       expect(box!.x + box!.width).toBeLessThanOrEqual(page.viewportSize()!.width + 1)
       expect(box!.height).toBeLessThanOrEqual(page.viewportSize()!.height)
+      await expect(dialog.getByRole('combobox', { name: 'Booked game', exact: true })).toHaveCount(0)
       await dialog.getByText('Record games played', { exact: true }).click()
       const playedGames = dialog.getByRole('region', { name: 'Games played', exact: true })
+      if (venue === 'ha-do-centrosa') await expect(playedGames).toContainText('Copied from the booked game.')
       const searchPlayed = playedGames.getByRole('searchbox')
       for (const title of ['Laser Limbo', 'Spatial Ops']) {
         await searchPlayed.fill(title)
@@ -163,8 +169,10 @@ for (const venue of ['ha-do-centrosa', 'cafe-des-stagiaires']) {
       }
       await playedGames.getByRole('button', { name: 'Confirm games played', exact: true }).click()
       await expect(playedGames).toContainText('4 selected · Confirmed')
-      const recorded = await admin.from('staff_session_games_played').select('game_ids').eq('session_id', id).single()
+      await expect(playedGames).not.toContainText('Copied from the booked game.')
+      const recorded = await admin.from('staff_session_games_played').select('game_ids,recording_source').eq('session_id', id).single()
       expect(recorded.error).toBeNull()
+      expect(recorded.data?.recording_source).toBe('staff_confirmation')
       expect(recorded.data?.game_ids).toEqual(expect.arrayContaining(['laser-limbo', 'spatial-ops', 'laser-limbo:modes:team-deathmatch', 'spatial-ops:modes:team-deathmatch']))
       await dialog.getByText('Record games played', { exact: true }).click()
       const closeButton = dialog.getByRole('button', { name: 'Close', exact: true })
