@@ -5818,7 +5818,6 @@ function BookingWorkspace({
                                   data-calendar-short={visibleEnd - visibleStart < 30}
                                   key={session.id}
                                   style={{ top: `${topPercent}%`, height: `${heightPercent}%`, left: `calc(${lane.lane * 100 / lane.lanes}% + 3px)`, right: 'auto', width: `calc(${100 / lane.lanes}% - 6px)` }}
-                                  title={calendarSessionLabel}
                                   type="button"
                                   onClick={() => openSessionFromCalendar(session)}
                                 >
