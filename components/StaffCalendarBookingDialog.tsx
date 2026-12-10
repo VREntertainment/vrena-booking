@@ -43,8 +43,8 @@ function venueArenas(venue: Draft['venue']) {
 }
 
 const copy = {
-  en: { client: 'Client details', editClient: 'Edit client details', clientName: 'Name', email: 'Email', phone: 'Phone', points: 'Loyalty points', gamesPlayed: 'Record games played', invalidPrice: 'Enter a whole VND amount at least equal to recorded payments.', reservedBy: 'Reserved by', notRecorded: 'Not recorded', clientConfirmed: 'Confirmed with client', title: 'Edit booking', shop: 'Shop', name: 'Booking name', date: 'Date', time: 'Time', game: 'Game', players: 'Players', duration: 'Duration (minutes)', arenas: 'Arenas', arena: 'Arena', status: 'Status', notes: 'Internal note', save: 'Save', close: 'Close', remove: 'Delete booking', confirm: 'Confirm deletion', keep: 'Keep booking', loading: 'Loading booking…', outsideHours: 'Reserve outside opening hours', reason: 'Reason for price change', paid: 'Recorded payments', due: 'Remaining to pay', invalidTime: 'Choose a time that ends on the same day and is within opening hours, or allow an outside-hours reservation.', savedPrice: 'Recorded payments stay unchanged. Enter a reason when changing the agreed total.', deleteHelp: 'This removes only this booking from the calendar and cancels its linked order. Recorded payments are retained; refunds are handled separately.', unspecified: 'Unspecified', open: 'Confirmed / open', completed: 'Completed', cancelled: 'Cancelled', total: 'Agreed total', conflict: 'This booking has changed. Close and reopen it before saving.' },
-  vi: { client: 'Thông tin khách hàng', editClient: 'Sửa thông tin khách hàng', clientName: 'Tên', email: 'Email', phone: 'Điện thoại', points: 'Điểm thưởng', gamesPlayed: 'Ghi nhận trò chơi đã chơi', invalidPrice: 'Nhập số tiền VND nguyên không thấp hơn số tiền đã thanh toán.', reservedBy: 'Người tạo đặt chỗ', notRecorded: 'Chưa ghi nhận', clientConfirmed: 'Đã xác nhận với khách', title: 'Sửa đặt chỗ', shop: 'Cửa hàng', name: 'Tên đặt chỗ', date: 'Ngày', time: 'Giờ', game: 'Trò chơi', players: 'Số người', duration: 'Thời lượng (phút)', arenas: 'Số arena', arena: 'Arena', status: 'Trạng thái', notes: 'Ghi chú nội bộ', save: 'Lưu', close: 'Đóng', remove: 'Xóa đặt chỗ', confirm: 'Xác nhận xóa', keep: 'Giữ đặt chỗ', loading: 'Đang tải đặt chỗ…', outsideHours: 'Đặt chỗ ngoài giờ mở cửa', reason: 'Lý do thay đổi giá', paid: 'Đã thanh toán', due: 'Còn phải thanh toán', invalidTime: 'Chọn giờ kết thúc trong cùng ngày và trong giờ mở cửa, hoặc cho phép đặt ngoài giờ.', savedPrice: 'Giữ nguyên các khoản đã thanh toán. Nhập lý do khi thay đổi tổng tiền đã thỏa thuận.', deleteHelp: 'Chỉ xóa lượt đặt chỗ này khỏi lịch và hủy đơn liên kết. Các khoản đã thanh toán vẫn được giữ; hoàn tiền được xử lý riêng.', unspecified: 'Chưa xác định', open: 'Đã xác nhận / mở', completed: 'Hoàn tất', cancelled: 'Đã hủy', total: 'Tổng tiền đã thỏa thuận', conflict: 'Đặt chỗ đã thay đổi. Đóng và mở lại trước khi lưu.' },
+  en: { unsaved: 'Save changes before closing?', unsavedHelp: 'You have unsaved changes to this booking.', saveChanges: 'Save changes', discard: 'Discard changes', keepEditing: 'Keep editing', noShow: 'No-show', confirmNoShow: 'Confirm no-show', noShowHelp: 'Mark this booking as a no-show and release its calendar slot. Booking history and recorded payments are retained. Unsaved edits will be discarded.', client: 'Client details', editClient: 'Edit client details', clientName: 'Name', email: 'Email', phone: 'Phone', points: 'Loyalty points', gamesPlayed: 'Record games played', invalidPrice: 'Enter a whole VND amount at least equal to recorded payments.', reservedBy: 'Reserved by', notRecorded: 'Not recorded', clientConfirmed: 'Confirmed with client', title: 'Edit booking', shop: 'Shop', name: 'Booking name', date: 'Date', time: 'Time', game: 'Booked game', players: 'Players', duration: 'Duration (minutes)', arenas: 'Arenas', arena: 'Arena', status: 'Status', notes: 'Internal note', save: 'Save', close: 'Close', remove: 'Delete booking', confirm: 'Confirm deletion', keep: 'Keep booking', loading: 'Loading booking…', outsideHours: 'Reserve outside opening hours', reason: 'Reason for price change', paid: 'Recorded payments', due: 'Remaining to pay', invalidTime: 'Choose a time that ends on the same day and is within opening hours, or allow an outside-hours reservation.', savedPrice: 'Recorded payments stay unchanged. Enter a reason when changing the agreed total.', deleteHelp: 'This removes only this booking from the calendar and cancels its linked order. Recorded payments are retained; refunds are handled separately.', unspecified: 'Unspecified', open: 'Confirmed / open', completed: 'Completed', cancelled: 'Cancelled', total: 'Agreed total', conflict: 'This booking has changed. Close and reopen it before saving.' },
+  vi: { unsaved: 'Lưu thay đổi trước khi đóng?', unsavedHelp: 'Đặt chỗ này có thay đổi chưa được lưu.', saveChanges: 'Lưu thay đổi', discard: 'Bỏ thay đổi', keepEditing: 'Tiếp tục chỉnh sửa', noShow: 'Khách không đến', confirmNoShow: 'Xác nhận không đến', noShowHelp: 'Đánh dấu khách không đến và giải phóng khung giờ. Lịch sử đặt chỗ và các khoản đã thanh toán được giữ nguyên. Thay đổi chưa lưu sẽ bị bỏ.', client: 'Thông tin khách hàng', editClient: 'Sửa thông tin khách hàng', clientName: 'Tên', email: 'Email', phone: 'Điện thoại', points: 'Điểm thưởng', gamesPlayed: 'Ghi nhận trò chơi đã chơi', invalidPrice: 'Nhập số tiền VND nguyên không thấp hơn số tiền đã thanh toán.', reservedBy: 'Người tạo đặt chỗ', notRecorded: 'Chưa ghi nhận', clientConfirmed: 'Đã xác nhận với khách', title: 'Sửa đặt chỗ', shop: 'Cửa hàng', name: 'Tên đặt chỗ', date: 'Ngày', time: 'Giờ', game: 'Trò chơi đã đặt', players: 'Số người', duration: 'Thời lượng (phút)', arenas: 'Số arena', arena: 'Arena', status: 'Trạng thái', notes: 'Ghi chú nội bộ', save: 'Lưu', close: 'Đóng', remove: 'Xóa đặt chỗ', confirm: 'Xác nhận xóa', keep: 'Giữ đặt chỗ', loading: 'Đang tải đặt chỗ…', outsideHours: 'Đặt chỗ ngoài giờ mở cửa', reason: 'Lý do thay đổi giá', paid: 'Đã thanh toán', due: 'Còn phải thanh toán', invalidTime: 'Chọn giờ kết thúc trong cùng ngày và trong giờ mở cửa, hoặc cho phép đặt ngoài giờ.', savedPrice: 'Giữ nguyên các khoản đã thanh toán. Nhập lý do khi thay đổi tổng tiền đã thỏa thuận.', deleteHelp: 'Chỉ xóa lượt đặt chỗ này khỏi lịch và hủy đơn liên kết. Các khoản đã thanh toán vẫn được giữ; hoàn tiền được xử lý riêng.', unspecified: 'Chưa xác định', open: 'Đã xác nhận / mở', completed: 'Hoàn tất', cancelled: 'Đã hủy', total: 'Tổng tiền đã thỏa thuận', conflict: 'Đặt chỗ đã thay đổi. Đóng và mở lại trước khi lưu.' },
 }
 
 export default function StaffCalendarBookingDialog({ sessionId, language, onClose, onSaved, onPaymentChanged }: {
@@ -84,10 +84,54 @@ export default function StaffCalendarBookingDialog({ sessionId, language, onClos
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
   const [confirmDelete, setConfirmDelete] = useState(false)
+  const [confirmNoShow, setConfirmNoShow] = useState(false)
+  const [confirmClose, setConfirmClose] = useState(false)
+  const [paymentDirty, setPaymentDirty] = useState(false)
+  const saveAndClosePayment = useRef(false)
+  const finishCloseAfterPayment = useRef(false)
+  const closeConfirmation = useRef<HTMLDialogElement>(null)
+  const closeTitleId = useId()
+  const noShowOrder = orders.length === 1 && !['draft', 'completed', 'cancelled', 'refunded', 'no_show'].includes(orders[0].order_status) ? orders[0] : null
+
+  function hasUnsavedChanges() {
+    return paymentDirty || Boolean(gamesPlayedDraft.current)
+      || JSON.stringify(draft) !== JSON.stringify(originalDraft.current)
+      || Boolean(contactDraft && contactFields.some(field => (contactDraft[field]?.trim() || null) !== (client?.[field] ?? null)))
+      || orders.some(order => prices[order.id] && (Number(prices[order.id].total) !== order.total || prices[order.id].reason.trim()))
+  }
+
+  function requestClose() {
+    if (busy.current) return
+    if (draft && hasUnsavedChanges()) setConfirmClose(true)
+    else onClose()
+  }
+
 
   useEffect(() => {
-    if (confirmDelete) deleteConfirmation.current?.showModal()
-  }, [confirmDelete])
+    if (confirmClose) closeConfirmation.current?.showModal()
+  }, [confirmClose])
+
+
+  async function markNoShow() {
+    if (!noShowOrder || !session || !draft || busy.current) return
+    busy.current = true
+    setSaving(true)
+    setError('')
+    try {
+      const result = await supabase.rpc('staff_set_order_status', {
+        p_order_id: noShowOrder.id, p_status: 'no_show', p_expected_updated_at: noShowOrder.updated_at,
+      })
+      if (result.error) throw new Error(result.error.message)
+      onPaymentChanged?.()
+      onSaved(session.date, false, originalDraft.current?.venue || draft.venue)
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : String(cause))
+    } finally { busy.current = false; setSaving(false) }
+  }
+
+  useEffect(() => {
+    if (confirmDelete || confirmNoShow) deleteConfirmation.current?.showModal()
+  }, [confirmDelete, confirmNoShow])
 
   useEffect(() => {
     const previousFocus = document.activeElement
@@ -242,6 +286,29 @@ export default function StaffCalendarBookingDialog({ sessionId, language, onClos
     } finally { busy.current = false; setSaving(false) }
   }
 
+  function saveBeforeClosing() {
+    setConfirmClose(false)
+    if (paymentDirty && paymentPanel.current?.querySelector('form')) {
+      const paymentForm = paymentPanel.current.querySelector('form')!
+      // Only continue closing after the payment form confirms a successful save.
+      saveAndClosePayment.current = !paymentForm.querySelector<HTMLButtonElement>('button[type="submit"]')?.disabled && paymentForm.checkValidity()
+      paymentForm.requestSubmit()
+    } else {
+      void mutate(false, document.getElementById(formId) as HTMLFormElement)
+    }
+  }
+
+
+  useEffect(() => {
+    if (!finishCloseAfterPayment.current || saving) return
+    finishCloseAfterPayment.current = false
+    // Continue only after refreshed receipt/order state has committed.
+    queueMicrotask(() => {
+      if (hasUnsavedChanges()) void mutate(false, document.getElementById(formId) as HTMLFormElement)
+      else onClose()
+    })
+  })
+
   async function refreshOrder(orderId: string, preservePriceFor?: StaffOrder) {
     const [orderResult, paymentResult] = await Promise.all([
       supabase.from('staff_orders').select('*').eq('id', orderId).single(),
@@ -275,9 +342,12 @@ export default function StaffCalendarBookingDialog({ sessionId, language, onClos
       await refreshOrder(order.id, order)
       setEditingPayments(false)
       setPaymentOrder(null)
+      setPaymentDirty(false)
       if (entries) setPaymentSavedOrderId(order.id)
+      if (entries && saveAndClosePayment.current) finishCloseAfterPayment.current = true
       return true
     } finally {
+      saveAndClosePayment.current = false
       busy.current = false
       setSaving(false)
     }
@@ -291,17 +361,26 @@ export default function StaffCalendarBookingDialog({ sessionId, language, onClos
 
   function submit(event: FormEvent<HTMLFormElement>) { event.preventDefault(); void mutate(false, event.currentTarget) }
 
-  return <dialog ref={dialog} className="calendar-booking-dialog" aria-labelledby="calendar-edit-title" onCancel={(event) => { event.preventDefault(); if (!busy.current) onClose() }}>
-    <div className="calendar-dialog-close-float"><button ref={closeButton} aria-label={text.close} className="calendar-dialog-close" disabled={saving} onClick={onClose} type="button"><X size={20} /></button></div>
+  return <dialog ref={dialog} className="calendar-booking-dialog" aria-labelledby="calendar-edit-title" onCancel={(event) => { event.preventDefault(); requestClose() }}>
+    <div className="calendar-dialog-close-float"><button ref={closeButton} aria-label={text.close} className="calendar-dialog-close" disabled={saving} onClick={requestClose} type="button"><X size={20} /></button></div>
     <div className="calendar-dialog-heading"><h2 id="calendar-edit-title">{text.title}</h2></div>
     {error && <p role="alert" className="notice">{error}</p>}
     {!draft && !error && <p>{text.loading}</p>}
-    {draft && confirmDelete && <dialog className="staff-voucher-dialog calendar-delete-confirm" ref={deleteConfirmation}
-      aria-labelledby={deleteTitleId} onCancel={event => { event.preventDefault(); event.stopPropagation(); if (!busy.current) setConfirmDelete(false) }}>
-      <h2 id={deleteTitleId}>{text.remove}</h2>
+    {draft && (confirmDelete || confirmNoShow) && <dialog className="staff-voucher-dialog calendar-delete-confirm" ref={deleteConfirmation}
+      aria-labelledby={deleteTitleId} onCancel={event => { event.preventDefault(); event.stopPropagation(); if (!busy.current) { setConfirmDelete(false); setConfirmNoShow(false) } }}>
+      <h2 id={deleteTitleId}>{confirmNoShow ? text.noShow : text.remove}</h2>
       <strong>{persisted?.name || draft.name}</strong><p>{(persisted?.venue || draft.venue) === 'ha-do-centrosa' ? 'VRena Hà Đô Centrosa' : 'Vrena Thao Dien'} · {persisted?.date || draft.date} · {persisted?.time || draft.time}</p>
-      <p>{text.deleteHelp}</p>{error && <p role="alert">{error}</p>}
-      <div className="action-row"><button className="secondary" autoFocus disabled={saving} onClick={() => setConfirmDelete(false)} type="button">{text.keep}</button><button className="danger" disabled={saving} onClick={() => void mutate(true)} type="button">{text.confirm}</button></div>
+      <p>{confirmNoShow ? text.noShowHelp : text.deleteHelp}</p>{error && <p role="alert">{error}</p>}
+      <div className="action-row"><button className="secondary" autoFocus disabled={saving} onClick={() => { setConfirmDelete(false); setConfirmNoShow(false) }} type="button">{text.keep}</button>{!confirmNoShow && noShowOrder && <button className="secondary" disabled={saving} onClick={() => { setConfirmDelete(false); setConfirmNoShow(true) }} type="button">{text.noShow}</button>}<button className="danger" disabled={saving} onClick={() => void (confirmNoShow ? markNoShow() : mutate(true))} type="button">{confirmNoShow ? text.confirmNoShow : text.confirm}</button></div>
+    </dialog>}
+    {confirmClose && <dialog ref={closeConfirmation} className="staff-voucher-dialog calendar-delete-confirm" aria-labelledby={closeTitleId}
+      onCancel={event => { event.preventDefault(); event.stopPropagation(); setConfirmClose(false) }}>
+      <h2 id={closeTitleId}>{text.unsaved}</h2><p>{text.unsavedHelp}</p>
+      <div className="action-row">
+        <button type="button" className="secondary" autoFocus onClick={() => setConfirmClose(false)}>{text.keepEditing}</button>
+        <button type="button" className="secondary" onClick={onClose}>{text.discard}</button>
+        <button type="button" className="primary" onClick={saveBeforeClosing}>{text.saveChanges}</button>
+      </div>
     </dialog>}
     {draft && <>
       {paymentOrder && <section ref={paymentPanel} tabIndex={-1} className="calendar-payment-panel" aria-label={recordPaymentLabel}>
@@ -316,10 +395,10 @@ export default function StaffCalendarBookingDialog({ sessionId, language, onClos
         {paymentReceipts.length === 0 && prices[paymentOrder.id].paid > 0 && <p>
           {text.paid}: {formatVnd(prices[paymentOrder.id].paid)}
         </p>}
-        {editingPayments ? <StaffOrderPaymentForm key={`edit-${paymentOrder.id}`} language={language} disabled={saving} centreMall={paymentOrder.arena_id === centreMallArenaId}
+        {editingPayments ? <StaffOrderPaymentForm onDirtyChange={setPaymentDirty} key={`edit-${paymentOrder.id}`} language={language} disabled={saving} centreMall={paymentOrder.arena_id === centreMallArenaId}
           balance={paymentOrder.total} existing={paymentReceipts}
           onSave={(entries, reason) => finishPayment(paymentOrder, entries, reason)}
-          onCancel={() => setEditingPayments(false)} /> : canRecordPayment ? <StaffOrderPaymentForm key={paymentOrder.id} language={language} disabled={saving} centreMall={paymentOrder.arena_id === centreMallArenaId}
+          onCancel={() => { setEditingPayments(false); setPaymentDirty(false) }} /> : canRecordPayment ? <StaffOrderPaymentForm onDirtyChange={setPaymentDirty} key={paymentOrder.id} language={language} disabled={saving} centreMall={paymentOrder.arena_id === centreMallArenaId}
           balance={paymentBalance}
           onSave={(entries) => finishPayment(paymentOrder, entries)}
           onCancel={() => void finishPayment(paymentOrder).catch((cause: unknown) => {
@@ -431,6 +510,7 @@ export default function StaffCalendarBookingDialog({ sessionId, language, onClos
       </form>
       <div className="calendar-dialog-actions">
         <button className="calendar-delete-action" aria-label={text.remove} title={text.remove} disabled={saving} type="button" onClick={askToDelete}><Trash2 size={18} aria-hidden="true" /></button>
+        {noShowOrder && <button className="secondary" disabled={saving} type="button" onClick={() => setConfirmNoShow(true)}>{text.noShow}</button>}
         {orders.map(order => <StaffPaymentVouchers key={order.id} order={order}
           payments={receipts.filter(receipt => receipt.order_id === order.id)}
           language={language} onChanged={() => refreshOrder(order.id)} />)}

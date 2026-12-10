@@ -1,7 +1,6 @@
 'use client'
 
-import Link from 'next/link'
-import { centreMallBookingServerSnapshot, centreMallBookingSnapshot, centreMallCapacity, centreMallDays, centreMallDuration, centreMallGames, centreMallName, centreMallPath, centreMallPrice, centreMallVenue, firstCentreMallBookingDay, isCentreMallBookingOpen, subscribeCentreMallBooking, type TicketVenue } from '../lib/centreMallEvent'
+import { centreMallBookingServerSnapshot, centreMallBookingSnapshot, centreMallCapacity, centreMallDays, centreMallDuration, centreMallGames, centreMallPrice, centreMallVenue, firstCentreMallBookingDay, isCentreMallBookingOpen, subscribeCentreMallBooking, type TicketVenue } from '../lib/centreMallEvent'
 import type { ShareLanguage } from './ShareLanguageButton'
 import { CircleCheck, Crown } from 'lucide-react'
 
@@ -5459,7 +5458,7 @@ function BookingWorkspace({
   const appMain = (
     <main lang={language}>
       {(activeView === 'sessions' || activeView === 'tickets' || activeView === 'create') && (
-        <BookingVenueSelector showCentreMall={activeView === 'tickets' && showCentreMall} language={language} gameGuideTrigger={renderGameGuideTrigger(null, 'ticket-game-guide-link')} allowedVenueKeys={canAccessStaffConsole ? staffLocations.map((location) => location.venue_key) : undefined} onChange={activeView === 'tickets' ? handlePublicTicketVenueChange : venue => { if (venue !== centreMallVenue) handleBookingVenueChange(venue) }} text={text} value={activeView === 'tickets' ? publicTicketVenue : bookingVenue} />
+        <BookingVenueSelector centreMallStaffLink={activeView === 'create'} showCentreMall={activeView === 'tickets' ? showCentreMall : activeView === 'create' && createSessionMode === 'calendar' && staffLocations.some(location => location.venue_key === centreMallVenue)} language={language} gameGuideTrigger={renderGameGuideTrigger(null, 'ticket-game-guide-link')} allowedVenueKeys={canAccessStaffConsole ? staffLocations.map((location) => location.venue_key) : undefined} onChange={activeView === 'tickets' ? handlePublicTicketVenueChange : venue => { if (venue !== centreMallVenue) handleBookingVenueChange(venue) }} text={text} value={activeView === 'tickets' ? publicTicketVenue : bookingVenue} />
       )}
 
       {activeView === 'sessions' && isHaDoBookingVenue && (
@@ -5715,8 +5714,6 @@ function BookingWorkspace({
                 <div className="calendar-actions">
                   <label>{text.date}<input type="date" aria-label={text.date} value={calendarWeekStart} disabled={isCalendarLoading} onChange={(event) => { if (event.target.value) openCreateSessionCalendar(event.target.value) }} /></label>
                   <button className="secondary" disabled={isCalendarLoading} type="button" onClick={() => openCreateSessionCalendar(localDateString())}>{text.sessionCtaTodayAction}</button>
-                  {staffLocations.some(location => location.venue_key === centreMallVenue) &&
-                    <Link className="secondary" href={centreMallPath + '?staff=1&lang=' + language}>{centreMallName}</Link>}
                   <div className="calendar-booking-controls">
                   {canManageCalendarBookings && <button type="button" onClick={() => startCalendarBooking(calendarWeekStart, isHaDoBookingVenue ? '09:00' : '15:30')}>{language === 'vi' ? 'Đặt chỗ mới' : 'New booking'}</button>}
                   <div className="calendar-nav">

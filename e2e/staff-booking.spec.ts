@@ -37,7 +37,7 @@ test('calendar: venue games and category/source edits work without a sales order
     await expect(dialog.getByRole('heading', { name: 'Client details' })).toBeVisible()
     await expect(dialog.locator('.calendar-booking-creator time')).toHaveAttribute('datetime', /T/)
     await expect(dialog.getByRole('combobox', { name: 'Status', exact: true })).toHaveCount(0)
-    const game = dialog.getByRole('combobox', { name: 'Game', exact: true })
+    const game = dialog.getByRole('combobox', { name: 'Booked game', exact: true })
     await expect(game).toBeVisible()
     await expect(game).toHaveValue('')
     await expect(game.getByRole('option', { name: /^Revolta/ })).toHaveCount(1)

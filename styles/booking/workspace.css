@@ -940,3 +940,9 @@
     padding: 20px;
   }
 }
+
+/* Keep the event marker within its card, clear of the venue details. */
+.app .booking-event-venue .booking-venue-option { position: relative; overflow: hidden; text-decoration: none; }
+.app .booking-event-venue .booking-venue-copy { padding-inline-end: 38px; }
+.app .booking-event-ribbon { position: absolute; top: 0; right: 0; width: 76px; height: 76px; overflow: hidden; pointer-events: none; }
+.app .booking-event-ribbon > span { position: absolute; top: 16px; right: -28px; width: 112px; padding: 3px 0; transform: rotate(45deg); background: var(--vrena-red-600); color: var(--vrena-white); font-size: 11px; line-height: 18px; font-weight: 800; text-align: center; }

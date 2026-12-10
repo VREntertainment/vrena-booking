@@ -1,7 +1,9 @@
 'use client'
 
+import Link from 'next/link'
+import { bookingCategoryCopy } from '../lib/bookingMetadata'
 import { type ReactNode, useEffect, useRef } from 'react'
-import { centreMallCopy, centreMallName, centreMallVenue, type TicketVenue } from '../lib/centreMallEvent'
+import { centreMallName, centreMallPath, centreMallVenue, type TicketVenue } from '../lib/centreMallEvent'
 import type { LanguageCode } from '../lib/i18n/languages'
 import { MapPin, ArrowUpRight } from 'lucide-react'
 import type { TranslationMap } from '../lib/i18n/loadTranslation'
@@ -9,6 +11,7 @@ import type { TranslationMap } from '../lib/i18n/loadTranslation'
 export type BookingVenueId = 'ha-do-centrosa' | 'cafe-des-stagiaires'
 
 type BookingVenueSelectorProps = {
+  centreMallStaffLink?: boolean
   gameGuideTrigger?: ReactNode
   language: LanguageCode
   allowedVenueKeys?: string[]
@@ -18,7 +21,8 @@ type BookingVenueSelectorProps = {
   value: TicketVenue
 }
 
-const venueMaps: Record<BookingVenueId, { directionsUrl: string }> = {
+const venueMaps: Record<TicketVenue, { directionsUrl: string }> = {
+  [centreMallVenue]: { directionsUrl: 'https://www.google.com/maps/search/?api=1&query=Centre+Mall+Vo+Van+Kiet+1466' },
   'ha-do-centrosa': {
     directionsUrl: 'https://www.google.com/maps/search/?api=1&query=10.77476%2C106.67843',
   },
@@ -29,7 +33,7 @@ const venueMaps: Record<BookingVenueId, { directionsUrl: string }> = {
 
 function VenueMapPreview({ name, venue }: {
   name: string
-  venue: BookingVenueId
+  venue: TicketVenue
 }) {
   const { directionsUrl } = venueMaps[venue]
 
@@ -58,7 +62,7 @@ function VenueHoursPill({ label }: { label: string }) {
   )
 }
 
-export default function BookingVenueSelector({ allowedVenueKeys, gameGuideTrigger, language, onChange, showCentreMall, text, value }: BookingVenueSelectorProps) {
+export default function BookingVenueSelector({ centreMallStaffLink, allowedVenueKeys, gameGuideTrigger, language, onChange, showCentreMall, text, value }: BookingVenueSelectorProps) {
   const carouselRef = useRef<HTMLDivElement>(null)
   useEffect(() => {
     const carousel = carouselRef.current
@@ -119,25 +123,31 @@ export default function BookingVenueSelector({ allowedVenueKeys, gameGuideTrigge
             />
           </div>
           {showCentreMall && (
-            <div className="booking-venue-option-shell" role="presentation">
-              <button type="button" role="radio" aria-checked={value === centreMallVenue}
+            <div className="booking-venue-option-shell booking-event-venue" role="presentation">
+              {centreMallStaffLink ? <Link href={`${centreMallPath}?staff=1&lang=${encodeURIComponent(language)}`} className="booking-venue-option">
+                <CentreMallCard language={language} />
+              </Link> : <button type="button" role="radio" aria-checked={value === centreMallVenue}
                 onClick={() => onChange(centreMallVenue)}
                 className={value === centreMallVenue ? 'booking-venue-option active' : 'booking-venue-option'}>
-                <span className="booking-venue-map-placeholder" aria-hidden="true" />
-                <span className="booking-venue-copy">
-                  <strong>{centreMallName}</strong>
-                  <VenueHoursPill label={new Intl.DateTimeFormat(language, { dateStyle: 'medium', timeZone: 'UTC' }).formatRange(new Date('2027-01-01'), new Date('2027-01-03'))} />
-                  <small>{centreMallCopy[language][0]}</small>
-                </span>
-              </button>
-              <a className="booking-venue-map" aria-label={centreMallName + ' · Google Maps'} target="_blank" rel="noopener noreferrer"
-                href="https://www.google.com/maps/search/?api=1&query=Centre+Mall+Vo+Van+Kiet+1466">
-                <MapPin size={28} aria-hidden="true" />
-              </a>
+                <CentreMallCard language={language} />
+              </button>}
+              <VenueMapPreview name={centreMallName} venue={centreMallVenue} />
             </div>
           )}
         </div>
       <div className="booking-venue-guide">{gameGuideTrigger}</div>
     </section>
   )
+}
+
+function CentreMallCard({ language }: { language: LanguageCode }) {
+  return <>
+    <span className="booking-venue-map-placeholder" aria-hidden="true" />
+    <span className="booking-venue-copy">
+      <strong>{centreMallName}</strong>
+      <VenueHoursPill label={new Intl.DateTimeFormat(language, { dateStyle: 'medium', timeZone: 'UTC' }).formatRange(new Date('2027-01-01'), new Date('2027-01-03'))} />
+      <small>{language === 'vi' ? '1466 Võ Văn Kiệt, phường Bình Tiên, TP. Hồ Chí Minh' : '1466 Võ Văn Kiệt, Bình Tiên, Ho Chi Minh City'}</small>
+    </span>
+    <span className="booking-event-ribbon"><span>{bookingCategoryCopy[language].event}</span></span>
+  </>
 }
