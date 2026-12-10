@@ -66,14 +66,15 @@ test('calendar close guards drafts, validation failures, played games and unsave
     expect(played.data?.game_ids).toContain('revolta')
 
     await card.click()
+    await editor.getByRole('textbox', { name: 'Internal note', exact: true }).fill('Booking and payment saved together')
     await editor.getByRole('button', { name: 'Record payment', exact: true }).click()
     const payment = editor.getByRole('form', { name: 'Record order payment', exact: true })
     await payment.getByRole('textbox', { name: 'Payment amount (VND)', exact: true }).fill('20000')
     await close()
     await prompt.getByRole('button', { name: 'Save changes', exact: true }).click()
-    await expect(editor.getByText('Payment recorded.', { exact: true })).toBeVisible()
-    await close()
     await expect(editor).toHaveCount(0)
+    const savedTogether = await admin.from('sessions').select('notes').eq('id', id).single()
+    expect(savedTogether.data?.notes).toBe('Booking and payment saved together')
     const receipts = await admin.from('staff_order_payments').select('amount').eq('order_id', orderId)
     expect(receipts.data).toEqual([{ amount: 20000 }])
 

@@ -87,6 +87,8 @@ export default function StaffCalendarBookingDialog({ sessionId, language, onClos
   const [confirmNoShow, setConfirmNoShow] = useState(false)
   const [confirmClose, setConfirmClose] = useState(false)
   const [paymentDirty, setPaymentDirty] = useState(false)
+  const saveAndClosePayment = useRef(false)
+  const finishCloseAfterPayment = useRef(false)
   const closeConfirmation = useRef<HTMLDialogElement>(null)
   const closeTitleId = useId()
   const noShowOrder = orders.length === 1 && !['draft', 'completed', 'cancelled', 'refunded', 'no_show'].includes(orders[0].order_status) ? orders[0] : null
@@ -104,18 +106,11 @@ export default function StaffCalendarBookingDialog({ sessionId, language, onClos
     else onClose()
   }
 
-  function saveBeforeClosing() {
-    setConfirmClose(false)
-    if (paymentDirty && paymentPanel.current?.querySelector('form')) {
-      paymentPanel.current.querySelector('form')!.requestSubmit()
-    } else {
-      void mutate(false, document.getElementById(formId) as HTMLFormElement)
-    }
-  }
 
   useEffect(() => {
     if (confirmClose) closeConfirmation.current?.showModal()
   }, [confirmClose])
+
 
   async function markNoShow() {
     if (!noShowOrder || !session || !draft || busy.current) return
@@ -291,6 +286,29 @@ export default function StaffCalendarBookingDialog({ sessionId, language, onClos
     } finally { busy.current = false; setSaving(false) }
   }
 
+  function saveBeforeClosing() {
+    setConfirmClose(false)
+    if (paymentDirty && paymentPanel.current?.querySelector('form')) {
+      const paymentForm = paymentPanel.current.querySelector('form')!
+      // Only continue closing after the payment form confirms a successful save.
+      saveAndClosePayment.current = !paymentForm.querySelector<HTMLButtonElement>('button[type="submit"]')?.disabled && paymentForm.checkValidity()
+      paymentForm.requestSubmit()
+    } else {
+      void mutate(false, document.getElementById(formId) as HTMLFormElement)
+    }
+  }
+
+
+  useEffect(() => {
+    if (!finishCloseAfterPayment.current || saving) return
+    finishCloseAfterPayment.current = false
+    // Continue only after refreshed receipt/order state has committed.
+    queueMicrotask(() => {
+      if (hasUnsavedChanges()) void mutate(false, document.getElementById(formId) as HTMLFormElement)
+      else onClose()
+    })
+  })
+
   async function refreshOrder(orderId: string, preservePriceFor?: StaffOrder) {
     const [orderResult, paymentResult] = await Promise.all([
       supabase.from('staff_orders').select('*').eq('id', orderId).single(),
@@ -326,8 +344,10 @@ export default function StaffCalendarBookingDialog({ sessionId, language, onClos
       setPaymentOrder(null)
       setPaymentDirty(false)
       if (entries) setPaymentSavedOrderId(order.id)
+      if (entries && saveAndClosePayment.current) finishCloseAfterPayment.current = true
       return true
     } finally {
+      saveAndClosePayment.current = false
       busy.current = false
       setSaving(false)
     }
