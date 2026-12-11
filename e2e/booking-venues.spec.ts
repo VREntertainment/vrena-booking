@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { chooseCafeVenue, futureDate } from './support/admin'
+import { chooseCafeVenue, futureDate, openBookingVenueOptions } from './support/admin'
 
 async function expectContainedLayout(page: Page) {
   const hasHorizontalOverflow = await page.evaluate(
@@ -143,9 +143,7 @@ test('venue changes preserve the mounted player workspace and browser history', 
   await expect(page.locator('.ticket-form-panel')).toBeVisible()
   expect(await sidebar!.evaluate(element => element.isConnected)).toBe(true)
 
-  const changeVenue = page.locator('.booking-venue-selector').getByRole('button', { name: /change/i })
-  if (await changeVenue.isVisible()) await changeVenue.click()
-  await page.getByRole('radio', { name: /Hà Đô/ }).click()
+  await (await openBookingVenueOptions(page)).getByRole('radio', { name: /Hà Đô/ }).click()
   await expect(page).toHaveURL(/venue=ha-do-centrosa/)
   await page.goBack()
   await expect(page.locator('.booking-venue-option').filter({ hasText: 'Vrena Thao Dien' })).toHaveAttribute('aria-checked', 'true')

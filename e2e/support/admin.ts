@@ -93,12 +93,20 @@ export async function openCreateSession(page: Page) {
   await expect(page.getByTestId('create-session-name')).toBeVisible()
 }
 
-export async function chooseCafeVenue(page: Page) {
+export async function openBookingVenueOptions(page: Page) {
   const selector = page.locator('.booking-venue-selector')
   await expect(selector).toBeVisible()
-  const change = selector.getByRole('button', { name: /change/i })
-  if (await change.isVisible()) await change.click()
-  await selector.getByRole('radio').filter({ hasText: 'Vrena Thao Dien' }).click()
+  const more = selector.getByRole('button', { name: /\+\d+$/ })
+  if (await more.isVisible()) {
+    await more.click()
+    return selector.getByRole('dialog')
+  }
+  return selector
+}
+
+export async function chooseCafeVenue(page: Page) {
+  const options = await openBookingVenueOptions(page)
+  await options.getByRole('radio', { name: /Vrena Thao Dien/i }).click()
 }
 
 /** Safari can abort Next dev's optional source-map lookup during navigation. */

@@ -6,6 +6,8 @@ const tournamentHold = '16:00–21:00 · Hosting VR tournament'
 
 test.beforeEach(async ({ page }) => {
   await page.clock.setFixedTime(new Date('2026-12-11T10:00:00Z'))
+  const origin = new URL(test.info().project.use.baseURL!).origin
+  await page.context().addCookies([{ name: 'vrena-cookie-consent', value: 'essential', url: origin }])
   await page.route('**/rest/v1/rpc/booking_arena_occupancy', route => route.fulfill({
     json: [{
       venue_key: 'cafe-des-stagiaires',
