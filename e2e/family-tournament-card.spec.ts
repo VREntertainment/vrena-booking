@@ -28,7 +28,7 @@ test('registration opens a new tab without changing the selected venue', async (
   await page.goto('/tickets?venue=cafe-des-stagiaires&lang=en')
   const venue = page.getByRole('radio', { name: /Vrena Thao Dien/i })
   await expect(venue).toHaveAttribute('aria-checked', 'true')
-  const more = page.getByRole('button', { name: /Where do you want to play.*\+3/ })
+  const more = page.getByRole('button', { name: /Where do you want to play.*\+4/ })
   const picker = page.getByRole('dialog')
   const mobile = (page.viewportSize()?.width ?? 0) <= 720
   if (mobile) {
@@ -72,7 +72,7 @@ test('the mobile venue picker updates its count after tournament registration cl
   test.skip((page.viewportSize()?.width ?? 0) > 720, 'Mobile picker only')
   await page.clock.setFixedTime(new Date('2026-12-28T10:00:00Z'))
   await page.goto('/tickets?venue=cafe-des-stagiaires&lang=en')
-  await page.getByRole('button', { name: /Where do you want to play.*\+2/ }).click()
+  await page.getByRole('button', { name: /Where do you want to play.*\+3/ }).click()
   const picker = page.getByRole('dialog')
   await expect(picker.getByRole('link', { name: tournamentName })).toHaveCount(0)
   await picker.getByRole('radio', { name: /Hà Đô Centrosa/i }).click()
