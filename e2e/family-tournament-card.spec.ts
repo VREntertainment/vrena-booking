@@ -28,7 +28,7 @@ test('registration opens a new tab without changing the selected venue', async (
   await expect(venue).toHaveAttribute('aria-checked', 'true')
   const more = page.getByRole('button', { name: /Where do you want to play.*\+3/ })
   const picker = page.getByRole('dialog')
-  const mobile = await more.isVisible()
+  const mobile = (page.viewportSize()?.width ?? 0) <= 720
   if (mobile) {
     await more.click()
     await expect(picker.getByRole('radio')).toHaveCount(3)
