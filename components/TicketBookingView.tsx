@@ -57,8 +57,8 @@ type TicketTimeOption = {
 
 const tournamentHoldOption = 'tournament-hold'
 const tournamentHolds = [
-  { date: familyTournamentDay, start: familyTournamentStart, end: familyTournamentEnd },
-  { date: spatialOpsTournamentDay, start: spatialOpsTournamentStart, end: spatialOpsTournamentEnd },
+  { event: 'family', date: familyTournamentDay, start: familyTournamentStart, end: familyTournamentEnd },
+  { event: 'spatial-ops', date: spatialOpsTournamentDay, start: spatialOpsTournamentStart, end: spatialOpsTournamentEnd },
 ]
 
 type TicketPricingSummary = {
@@ -332,7 +332,7 @@ export default function TicketBookingView({
                     max={eventBooking?.lastDay}
                   />
                 </div>
-                <div className="ticket-control ticket-control-time">
+                <div className="ticket-control ticket-control-time" data-tournament={tournamentHold?.event}>
                   <label htmlFor="ticket-available-time">{text.availableTime}</label>
                   <select id="ticket-available-time" aria-describedby={tournamentHold ? 'ticket-tournament-hold' : undefined} value={ticketTime} onChange={(event) => onTicketTimeChange(event.target.value)}>
                     <option value="">{text.chooseTime}</option>
