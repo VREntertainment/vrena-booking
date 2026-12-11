@@ -286,3 +286,16 @@
   .app .booking-venue-public-picker .booking-venue-more:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
   .app .booking-venue-public-picker .booking-venue-more strong { font-size: 1.125rem; }
 }
+
+.app .booking-venue-carousel .tournament-spatial-ops {
+  border-color: #525bfd;
+  background: #020e0e;
+}
+.app .tournament-spatial-ops .booking-venue-copy strong,
+.app .tournament-spatial-ops .family-tournament-icon,
+.app .tournament-spatial-ops .family-tournament-cta { color: #00e9ed; }
+
+.app .ticket-control-time[data-tournament="spatial-ops"] :is(.ticket-tournament-option, .ticket-tournament-hold) {
+  background-color: #020e0e;
+  color: #00e9ed;
+}

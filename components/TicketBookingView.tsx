@@ -13,6 +13,7 @@ import { measureOpenAiTicketView } from '../lib/openAiAds'
 import type { GuestTicketContact } from '../lib/guestTicketBooking'
 import { bookingDurationCopy } from '../lib/bookingDurationCopy'
 import { familyTournamentCopy, familyTournamentDay, familyTournamentEnd, familyTournamentStart, familyTournamentVenue } from '../lib/familyTournament'
+import { spatialOpsTournamentDay, spatialOpsTournamentEnd, spatialOpsTournamentStart } from '../lib/spatialOpsTournament'
 import { vietnamClock } from '../lib/booking/arenaAvailability'
 import type { LanguageCode } from '../lib/i18n/languages'
 import ContactChannels from './ContactChannels'
@@ -54,7 +55,11 @@ type TicketTimeOption = {
   label: string
 }
 
-const tournamentHoldOption = 'family-tournament-hold'
+const tournamentHoldOption = 'tournament-hold'
+const tournamentHolds = [
+  { event: 'family', date: familyTournamentDay, start: familyTournamentStart, end: familyTournamentEnd },
+  { event: 'spatial-ops', date: spatialOpsTournamentDay, start: spatialOpsTournamentStart, end: spatialOpsTournamentEnd },
+]
 
 type TicketPricingSummary = {
   unitPrice: number
@@ -214,11 +219,15 @@ export default function TicketBookingView({
   const [guestTicketAction, setGuestTicketAction] = useState<GuestTicketAction | null>(null)
   const guestTicketActionInFlightRef = useRef(false)
   const clarity = ticketClarityCopy[language]
-  const showTournamentHold = ticketVenue === familyTournamentVenue && ticketDate === familyTournamentDay
-  const tournamentHoldLabel = `${familyTournamentStart}–${familyTournamentEnd} · ${familyTournamentCopy[language].hosting}`
+  const tournamentHold = ticketVenue === familyTournamentVenue
+    ? tournamentHolds.find(hold => hold.date === ticketDate)
+    : undefined
+  const tournamentHoldLabel = tournamentHold
+    ? `${tournamentHold.start}–${tournamentHold.end} · ${familyTournamentCopy[language].hosting}`
+    : ''
   const displayedTimeOptions = [...ticketTimeOptions]
-  if (showTournamentHold) {
-    const nextAvailableIndex = displayedTimeOptions.findIndex(option => option.value >= familyTournamentEnd)
+  if (tournamentHold) {
+    const nextAvailableIndex = displayedTimeOptions.findIndex(option => option.value >= tournamentHold.end)
     displayedTimeOptions.splice(nextAvailableIndex < 0 ? displayedTimeOptions.length : nextAvailableIndex, 0, {
       value: tournamentHoldOption,
       label: tournamentHoldLabel,
@@ -323,9 +332,9 @@ export default function TicketBookingView({
                     max={eventBooking?.lastDay}
                   />
                 </div>
-                <div className="ticket-control ticket-control-time">
+                <div className="ticket-control ticket-control-time" data-tournament={tournamentHold?.event}>
                   <label htmlFor="ticket-available-time">{text.availableTime}</label>
-                  <select id="ticket-available-time" aria-describedby={showTournamentHold ? 'ticket-tournament-hold' : undefined} value={ticketTime} onChange={(event) => onTicketTimeChange(event.target.value)}>
+                  <select id="ticket-available-time" aria-describedby={tournamentHold ? 'ticket-tournament-hold' : undefined} value={ticketTime} onChange={(event) => onTicketTimeChange(event.target.value)}>
                     <option value="">{text.chooseTime}</option>
                     {displayedTimeOptions.map((option) => (
                       <option key={option.value} value={option.value} disabled={option.value === tournamentHoldOption} className={option.value === tournamentHoldOption ? 'ticket-tournament-option' : undefined}>
@@ -333,7 +342,7 @@ export default function TicketBookingView({
                       </option>
                     ))}
                   </select>
-                  {showTournamentHold && <p className="ticket-tournament-hold" id="ticket-tournament-hold">{tournamentHoldLabel}</p>}
+                  {tournamentHold && <p className="ticket-tournament-hold" id="ticket-tournament-hold">{tournamentHoldLabel}</p>}
                 </div>
                 <div className="ticket-control ticket-control-duration">
                   <label htmlFor="ticket-duration">{clarity.duration}</label>
