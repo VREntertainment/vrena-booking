@@ -163,3 +163,75 @@
   .app .ticket-discount-code-field input,
   .app .ticket-special-note-field textarea { font-size: 16px; }
 }
+
+.app .booking-venue-carousel .family-tournament-card {
+  grid-template-columns: 36px minmax(0, 1fr);
+  background: linear-gradient(145deg, #210872, #440f9e 54%, #86137d);
+  color: #fff;
+  border: 1px solid #5e209b;
+}
+
+.app .family-tournament-card .booking-venue-copy strong { color: #fff18a; }
+.app .family-tournament-card .booking-venue-copy small { color: #fff; }
+
+.app .family-tournament-icon {
+  display: grid;
+  justify-items: center;
+  color: #fff18a;
+}
+
+.app .family-tournament-cta,
+.app .family-tournament-form-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: .16em;
+}
+
+.app .family-tournament-cta { color: #fff18a; }
+.app .family-tournament-cta svg, .app .family-tournament-form-link svg { flex-shrink: 0; }
+
+.app .family-tournament-dialog {
+  position: fixed;
+  inset: 0;
+  width: min(720px, calc(100% - 24px));
+  max-height: calc(100dvh - 24px);
+  margin: auto;
+  padding: 16px;
+  border: 1px solid var(--player-border, var(--vrena-line-warm));
+  border-radius: 17px;
+  background: var(--player-surface-raised, var(--vrena-surface));
+  color: var(--player-text, var(--vrena-neutral-950));
+  overflow: auto;
+}
+
+.app .family-tournament-dialog::backdrop { background: #170b37b3; }
+
+.app .family-tournament-dialog-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.app .family-tournament-dialog-heading h2 { margin: 4px 0 0; font-size: clamp(18px, 4vw, 24px); }
+.app .family-tournament-dialog-heading button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+}
+
+.app .family-tournament-form-link { min-height: 44px; color: inherit; }
+
+.app .family-tournament-dialog iframe {
+  display: block;
+  width: 100%;
+  height: max(150px, calc(100dvh - 180px));
+  max-height: 670px;
+  border: 0;
+  background: #fff;
+}
