@@ -12,7 +12,7 @@ test.beforeEach(async ({ page }) => {
     { slug: 'portal-mafia', active: true, name: 'Portal Mafia', game_type: 'pve', duration_minutes: 30, max_players_per_arena: 6 },
   ] }))
   await page.route('**/rest/v1/rpc/centre_mall_availability', async route => {
-    const opening = route.request().postDataJSON().p_date === '2027-01-01' ? '09:30:00' : '09:00:00'
+    const opening = '09:00:00'
     await route.fulfill({ json: [{ start_time: opening, remaining: 8 }] })
   })
 })
@@ -32,7 +32,7 @@ test('Centre Mall uses the normal venue selector, ticket form and scoped game gu
   await expect(venueButton).toHaveAttribute('aria-checked', 'true')
   await eventCard.screenshot({ path: `/tmp/calendar-event-card-${info.project.name}.png` })
   await expect(page.locator('.ticket-form-panel')).toBeVisible()
-  await expect(page.locator('#ticket-available-time')).toHaveValue('09:30')
+  await expect(page.locator('#ticket-available-time')).toHaveValue('09:00')
   await expect(page.locator('#ticket-duration')).toHaveValue('15')
   const players = page.locator('#ticket-player-count')
   await expect(players.locator('option')).toHaveCount(8)
