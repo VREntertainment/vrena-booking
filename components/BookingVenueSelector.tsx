@@ -1,14 +1,15 @@
 'use client'
 
 import Link from 'next/link'
-import FamilyTournamentCard from './FamilyTournamentCard'
+import TournamentRegistrationCard from './TournamentRegistrationCard'
 import { bookingCategoryCopy } from '../lib/bookingMetadata'
 import { type ReactNode, useEffect, useId, useRef, useState, useSyncExternalStore } from 'react'
 import { centreMallName, centreMallPath, centreMallVenue, subscribeCentreMallBooking, type TicketVenue } from '../lib/centreMallEvent'
 import type { LanguageCode } from '../lib/i18n/languages'
 import { ArrowRight, ArrowUpRight, MapPin, X } from 'lucide-react'
 import type { TranslationMap } from '../lib/i18n/loadTranslation'
-import { familyTournamentEndsAt } from '../lib/familyTournament'
+import { familyTournamentCopy, familyTournamentDate, familyTournamentEndsAt, familyTournamentFormUrl } from '../lib/familyTournament'
+import { spatialOpsTournamentCopy, spatialOpsTournamentDate, spatialOpsTournamentEndsAt, spatialOpsTournamentFormUrl } from '../lib/spatialOpsTournament'
 
 export type BookingVenueId = 'ha-do-centrosa' | 'cafe-des-stagiaires'
 
@@ -70,6 +71,7 @@ const permanentVenues = [
 ] as const
 
 const isTournamentVisible = () => Date.now() < familyTournamentEndsAt
+const isSpatialOpsTournamentVisible = () => Date.now() < spatialOpsTournamentEndsAt
 const serverTournamentVisibility = () => false
 
 export default function BookingVenueSelector({ centreMallStaffLink: isStaffCalendar, allowedVenueKeys, gameGuideTrigger, language, onChange, showCentreMall, text, value }: BookingVenueSelectorProps) {
@@ -78,8 +80,10 @@ export default function BookingVenueSelector({ centreMallStaffLink: isStaffCalen
   const pickerId = useId()
   const [pickerOpen, setPickerOpen] = useState(false)
   const tournamentVisible = useSyncExternalStore(subscribeCentreMallBooking, isTournamentVisible, serverTournamentVisibility)
+  const spatialOpsVisible = useSyncExternalStore(subscribeCentreMallBooking, isSpatialOpsTournamentVisible, serverTournamentVisibility)
   const showTournament = !isStaffCalendar && tournamentVisible
-  const moreCount = permanentVenues.length + Number(showCentreMall) + Number(showTournament) - 1
+  const showSpatialOps = !isStaffCalendar && spatialOpsVisible
+  const moreCount = permanentVenues.length + Number(showCentreMall) + Number(showTournament) + Number(showSpatialOps) - 1
 
   useEffect(() => {
     if (!isStaffCalendar) return
@@ -125,7 +129,8 @@ export default function BookingVenueSelector({ centreMallStaffLink: isStaffCalen
           <VenueMapPreview name={text[name]} venue={venue} />
         </div>
       ))}
-      {showTournament && <FamilyTournamentCard language={language} />}
+      {showTournament && <TournamentRegistrationCard {...familyTournamentCopy[language]} date={familyTournamentDate} language={language} href={familyTournamentFormUrl} showTime variant="family" />}
+      {showSpatialOps && <TournamentRegistrationCard {...spatialOpsTournamentCopy[language]} date={spatialOpsTournamentDate} language={language} href={spatialOpsTournamentFormUrl} showTime end={new Date(spatialOpsTournamentEndsAt)} variant="spatial-ops" />}
       {showCentreMall && (
         <div className="booking-venue-option-shell booking-event-venue" role="presentation">
           {isStaffCalendar ? <Link href={`${centreMallPath}?staff=1&lang=${encodeURIComponent(language)}`} className="booking-venue-option">
