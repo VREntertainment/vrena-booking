@@ -38,7 +38,7 @@ test('registration opens a new tab without changing the selected venue', async (
   }
   const card = (mobile ? picker : page).getByRole('link', { name: tournamentName })
   await expect(card).toHaveAttribute('rel', 'noopener noreferrer')
-  const [popup] = await Promise.all([page.waitForEvent('popup'), card.click()])
+  const [popup] = await Promise.all([context.waitForEvent('page'), card.click()])
   await expect(popup).toHaveURL(formUrl)
   await expect(popup.getByRole('heading', { name: 'Family tournament registration' })).toBeVisible()
   await popup.close()
