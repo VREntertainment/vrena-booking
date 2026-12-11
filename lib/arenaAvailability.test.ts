@@ -32,3 +32,15 @@ test('Ha Do last start is 21:30 and every session finishes by 22:00', () => {
     if (duration <= 30) assert.equal(times.at(-1)?.value, '21:30')
   }
 })
+
+test('the family tournament blocks Thao Dien overlaps and reopens at 21:00', () => {
+  const date = '2026-12-27'
+  const now = new Date('2026-12-11T10:00:00Z')
+  const hold = { venue_key: 'cafe-des-stagiaires', date, start_time: '16:00:00', duration_minutes: 300, arena_number: 1 }
+
+  const cafeStarts = arenaTimeOptions('cafe-des-stagiaires', date, 30, 1, [hold], now).map(slot => slot.value)
+  assert.deepEqual(cafeStarts.slice(0, 2), ['15:30', '21:00'])
+  assert.equal(cafeStarts.at(-1), '22:30')
+  assert.ok(arenaTimeOptions('ha-do-centrosa', date, 30, 1, [hold], now).some(slot => slot.value === '16:00'))
+  assert.ok(arenaTimeOptions('cafe-des-stagiaires', '2026-12-28', 30, 1, [hold], now).some(slot => slot.value === '16:00'))
+})

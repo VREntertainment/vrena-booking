@@ -1,6 +1,9 @@
+import { familyTournamentFormFrameSource } from '../familyTournament.ts'
+
 type ContentSecurityPolicyOptions = {
   isDev: boolean
   allowGoogleAnalytics?: boolean
+  allowFamilyTournamentForm?: boolean
   nonce?: string
   supabaseOrigin?: string | null
   supabaseRealtimeOrigin?: string | null
@@ -21,6 +24,7 @@ export function buildContentSecurityPolicy({
   isDev,
   nonce,
   allowGoogleAnalytics = false,
+  allowFamilyTournamentForm = false,
   supabaseOrigin,
   supabaseRealtimeOrigin,
 }: ContentSecurityPolicyOptions) {
@@ -66,7 +70,9 @@ export function buildContentSecurityPolicy({
       'https://vitals.vercel-insights.com',
       'https://*.vercel-insights.com',
     ].filter(Boolean).join(' '),
-    'frame-src https://hcaptcha.com https://*.hcaptcha.com https://www.google.com',
+    ['frame-src https://hcaptcha.com https://*.hcaptcha.com https://www.google.com',
+      ...(allowFamilyTournamentForm ? [familyTournamentFormFrameSource] : []),
+    ].join(' '),
     "worker-src 'self' blob:",
     "object-src 'none'",
     "base-uri 'self'",

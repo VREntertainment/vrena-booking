@@ -1,6 +1,7 @@
 'use client'
 
 import Link from 'next/link'
+import FamilyTournamentCard from './FamilyTournamentCard'
 import { bookingCategoryCopy } from '../lib/bookingMetadata'
 import { type ReactNode, useEffect, useRef } from 'react'
 import { centreMallName, centreMallPath, centreMallVenue, type TicketVenue } from '../lib/centreMallEvent'
@@ -62,7 +63,7 @@ function VenueHoursPill({ label }: { label: string }) {
   )
 }
 
-export default function BookingVenueSelector({ centreMallStaffLink, allowedVenueKeys, gameGuideTrigger, language, onChange, showCentreMall, text, value }: BookingVenueSelectorProps) {
+export default function BookingVenueSelector({ centreMallStaffLink: isStaffCalendar, allowedVenueKeys, gameGuideTrigger, language, onChange, showCentreMall, text, value }: BookingVenueSelectorProps) {
   const carouselRef = useRef<HTMLDivElement>(null)
   useEffect(() => {
     const carousel = carouselRef.current
@@ -122,9 +123,10 @@ export default function BookingVenueSelector({ centreMallStaffLink, allowedVenue
               venue="cafe-des-stagiaires"
             />
           </div>
+          {!isStaffCalendar && <FamilyTournamentCard language={language} />}
           {showCentreMall && (
             <div className="booking-venue-option-shell booking-event-venue" role="presentation">
-              {centreMallStaffLink ? <Link href={`${centreMallPath}?staff=1&lang=${encodeURIComponent(language)}`} className="booking-venue-option">
+              {isStaffCalendar ? <Link href={`${centreMallPath}?staff=1&lang=${encodeURIComponent(language)}`} className="booking-venue-option">
                 <CentreMallCard language={language} />
               </Link> : <button type="button" role="radio" aria-checked={value === centreMallVenue}
                 onClick={() => onChange(centreMallVenue)}

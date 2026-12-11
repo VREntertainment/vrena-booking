@@ -28,3 +28,11 @@ test('staff nonce policy remains strict and does not opt into analytics endpoint
   assert.ok(!policy.includes('google-analytics.com'))
   assert.ok(!policy.includes("'unsafe-inline' https://"))
 })
+
+test('only the booking routes opt into framing the specific tournament form', () => {
+  const formPrefix = 'https://docs.google.com/forms/d/e/'
+  const bookingFrames = sources(buildContentSecurityPolicy({ isDev: false, allowFamilyTournamentForm: true }), 'frame-src')
+  assert.equal(bookingFrames.filter(source => source.startsWith(formPrefix)).length, 1)
+  assert.ok(!bookingFrames.includes('https://docs.google.com'))
+  assert.ok(!sources(buildContentSecurityPolicy({ isDev: false, nonce: 'test-nonce' }), 'frame-src').some(source => source.startsWith(formPrefix)))
+})
