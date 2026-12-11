@@ -26,8 +26,6 @@ const supabaseImageRemotePatterns = (() => {
 const { supabaseOrigin, supabaseRealtimeOrigin } = configuredSupabaseOrigins()
 const csp = buildContentSecurityPolicy({ isDev, supabaseOrigin, supabaseRealtimeOrigin, allowGoogleAnalytics: true })
 
-const bookingCsp = buildContentSecurityPolicy({ isDev, supabaseOrigin, supabaseRealtimeOrigin, allowGoogleAnalytics: true, allowFamilyTournamentForm: true })
-
 const securityHeaders = [
   {
     key: 'Content-Security-Policy',
@@ -71,10 +69,6 @@ const nextConfig: NextConfig = {
         source: '/(.*)',
         headers: securityHeaders,
       },
-      ...['/', '/tickets'].map(source => ({
-        source,
-        headers: [{ key: 'Content-Security-Policy', value: bookingCsp }],
-      })),
       {
         source: '/auth/zalo',
         headers: [

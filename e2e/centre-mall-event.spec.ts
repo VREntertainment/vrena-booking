@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { openBookingVenueOptions } from './support/admin'
 
 const venue = 'centre-mall-vo-van-kiet'
 const url = '/tickets?venue=' + venue + '&lang=en'
@@ -20,8 +21,9 @@ test.beforeEach(async ({ page }) => {
 test('Centre Mall uses the normal venue selector, ticket form and scoped game guide', async ({ page }, info) => {
   await page.clock.setFixedTime(new Date('2026-12-10T05:00:00Z'))
   await page.goto('/tickets?lang=en')
-  const venueButton = page.getByRole('radio', { name: venueCard })
-  const eventCard = page.locator('.booking-event-venue')
+  const options = await openBookingVenueOptions(page)
+  const venueButton = options.getByRole('radio', { name: venueCard })
+  const eventCard = options.locator('.booking-event-venue')
   await expect(eventCard).toContainText('1466 Võ Văn Kiệt, Bình Tiên, Ho Chi Minh City')
   await expect(eventCard.locator('.booking-event-ribbon')).toHaveText('Event')
   await expect(eventCard.locator('.booking-venue-map-external')).toHaveCount(1)
@@ -29,8 +31,8 @@ test('Centre Mall uses the normal venue selector, ticket form and scoped game gu
   expect(await eventCard.locator('.booking-event-ribbon > span').evaluate(el => getComputedStyle(el).backgroundColor)).toBe('rgb(220, 14, 49)')
   await venueButton.click()
   await expect(page).toHaveURL(/\/tickets\?[^#]*venue=centre-mall-vo-van-kiet/)
-  await expect(venueButton).toHaveAttribute('aria-checked', 'true')
-  await eventCard.screenshot({ path: `/tmp/calendar-event-card-${info.project.name}.png` })
+  await expect(page.getByRole('radio', { name: venueCard })).toHaveAttribute('aria-checked', 'true')
+  await page.locator('.booking-venue-picker-row .booking-event-venue').screenshot({ path: `/tmp/calendar-event-card-${info.project.name}.png` })
   await expect(page.locator('.ticket-form-panel')).toBeVisible()
   await expect(page.locator('#ticket-available-time')).toHaveValue('09:00')
   await expect(page.locator('#ticket-duration')).toHaveValue('15')
@@ -60,9 +62,9 @@ test('Centre Mall uses the normal venue selector, ticket form and scoped game gu
   await expect(page.locator('.ticket-mobile-total')).toContainText(paymentNote)
   await page.getByText('Booking details & help', { exact: true }).click()
   await expect(page.locator('.ticket-help-content')).toContainText(paymentNote)
-  await page.getByRole('radio', { name: /Hà Đô Centrosa/ }).click()
+  await (await openBookingVenueOptions(page)).getByRole('radio', { name: /Hà Đô Centrosa/ }).click()
   await expect(page.locator('.ticket-mobile-total')).toContainText('Pay at the venue')
-  await page.getByRole('radio', { name: /Thao Dien|Thảo Điền/ }).click()
+  await (await openBookingVenueOptions(page)).getByRole('radio', { name: /Thao Dien|Thảo Điền/ }).click()
   await expect(page.locator('.ticket-mobile-total')).toContainText('Pay at the venue')
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true)
 })

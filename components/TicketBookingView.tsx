@@ -12,6 +12,7 @@ import { CONSENT_CHANGE_EVENT } from '../lib/googleAnalytics'
 import { measureOpenAiTicketView } from '../lib/openAiAds'
 import type { GuestTicketContact } from '../lib/guestTicketBooking'
 import { bookingDurationCopy } from '../lib/bookingDurationCopy'
+import { familyTournamentCopy, familyTournamentDay, familyTournamentEnd, familyTournamentStart, familyTournamentVenue } from '../lib/familyTournament'
 import { vietnamClock } from '../lib/booking/arenaAvailability'
 import type { LanguageCode } from '../lib/i18n/languages'
 import ContactChannels from './ContactChannels'
@@ -52,6 +53,8 @@ type TicketTimeOption = {
   value: string
   label: string
 }
+
+const tournamentHoldOption = 'family-tournament-hold'
 
 type TicketPricingSummary = {
   unitPrice: number
@@ -175,7 +178,7 @@ export default function TicketBookingView({
   currentTicketTotalPrice,
   isCheckingTicketDiscount,
   ticketDiscountAmount,
-  paymentVoucherCode, onPaymentVoucherCodeChange, paymentVoucherVenue,
+  paymentVoucherCode, onPaymentVoucherCodeChange, paymentVoucherVenue: ticketVenue,
   ticketDiscountCode,
   ticketDiscountStatus,
   ticketDiscountSource,
@@ -211,6 +214,16 @@ export default function TicketBookingView({
   const [guestTicketAction, setGuestTicketAction] = useState<GuestTicketAction | null>(null)
   const guestTicketActionInFlightRef = useRef(false)
   const clarity = ticketClarityCopy[language]
+  const showTournamentHold = ticketVenue === familyTournamentVenue && ticketDate === familyTournamentDay
+  const tournamentHoldLabel = `${familyTournamentStart}–${familyTournamentEnd} · ${familyTournamentCopy[language].hosting}`
+  const displayedTimeOptions = [...ticketTimeOptions]
+  if (showTournamentHold) {
+    const nextAvailableIndex = displayedTimeOptions.findIndex(option => option.value >= familyTournamentEnd)
+    displayedTimeOptions.splice(nextAvailableIndex < 0 ? displayedTimeOptions.length : nextAvailableIndex, 0, {
+      value: tournamentHoldOption,
+      label: tournamentHoldLabel,
+    })
+  }
   const birthdayCopy = birthdayPackageCopy[language]
   const birthdayPackage = birthdayPackageById(birthdayPackageId)
   const isSpecialTicket = ticketType !== 'individual'
@@ -233,13 +246,13 @@ export default function TicketBookingView({
   const reservationSummary = <div className="ticket-confirmation-grid" aria-label={text.bookingSummary || 'Booking summary'}><span>{formatShortDate(ticketDate, language)}</span><span>{ticketTime}–{endTime}</span><span>{ticketPlayers} {text.players}</span><strong>{ticketTotalDisplay}</strong></div>
 
   useEffect(() => {
-    if (paymentVoucherVenue !== 'ha-do-centrosa' && paymentVoucherVenue !== 'cafe-des-stagiaires') return
-    const venue = paymentVoucherVenue === 'ha-do-centrosa' ? 'ha_do_centrosa' : 'thao_dien'
+    if (ticketVenue !== 'ha-do-centrosa' && ticketVenue !== 'cafe-des-stagiaires') return
+    const venue = ticketVenue === 'ha-do-centrosa' ? 'ha_do_centrosa' : 'thao_dien'
     const measure = () => measureOpenAiTicketView(venue, ticketType)
     measure()
     window.addEventListener(CONSENT_CHANGE_EVENT, measure)
     return () => window.removeEventListener(CONSENT_CHANGE_EVENT, measure)
-  }, [paymentVoucherVenue, ticketType])
+  }, [ticketVenue, ticketType])
 
   function handleBookTicketsClick() {
     if (!onValidateTicketSelection()) return
@@ -312,14 +325,15 @@ export default function TicketBookingView({
                 </div>
                 <div className="ticket-control ticket-control-time">
                   <label htmlFor="ticket-available-time">{text.availableTime}</label>
-                  <select id="ticket-available-time" value={ticketTime} onChange={(event) => onTicketTimeChange(event.target.value)}>
+                  <select id="ticket-available-time" aria-describedby={showTournamentHold ? 'ticket-tournament-hold' : undefined} value={ticketTime} onChange={(event) => onTicketTimeChange(event.target.value)}>
                     <option value="">{text.chooseTime}</option>
-                    {ticketTimeOptions.map((option) => (
-                      <option key={option.value} value={option.value}>
+                    {displayedTimeOptions.map((option) => (
+                      <option key={option.value} value={option.value} disabled={option.value === tournamentHoldOption} className={option.value === tournamentHoldOption ? 'ticket-tournament-option' : undefined}>
                         {option.label}
                       </option>
                     ))}
                   </select>
+                  {showTournamentHold && <p className="ticket-tournament-hold" id="ticket-tournament-hold">{tournamentHoldLabel}</p>}
                 </div>
                 <div className="ticket-control ticket-control-duration">
                   <label htmlFor="ticket-duration">{clarity.duration}</label>
@@ -407,7 +421,7 @@ export default function TicketBookingView({
                 </details>
               )}
 
-              {!eventBooking && (!isSpecialTicket || birthdayPackage) && <PaymentVoucherCheckout code={paymentVoucherCode} onChange={onPaymentVoucherCodeChange} venue={paymentVoucherVenue} total={birthdayPackage?.price ?? currentTicketTotalPrice} language={language} />}
+              {!eventBooking && (!isSpecialTicket || birthdayPackage) && <PaymentVoucherCheckout code={paymentVoucherCode} onChange={onPaymentVoucherCodeChange} venue={ticketVenue} total={birthdayPackage?.price ?? currentTicketTotalPrice} language={language} />}
 
               <div className="ticket-price-summary">
                 {showLoyaltyTools && (

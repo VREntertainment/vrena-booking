@@ -3,11 +3,12 @@
 import Link from 'next/link'
 import FamilyTournamentCard from './FamilyTournamentCard'
 import { bookingCategoryCopy } from '../lib/bookingMetadata'
-import { type ReactNode, useEffect, useRef } from 'react'
-import { centreMallName, centreMallPath, centreMallVenue, type TicketVenue } from '../lib/centreMallEvent'
+import { type ReactNode, useEffect, useId, useRef, useState, useSyncExternalStore } from 'react'
+import { centreMallName, centreMallPath, centreMallVenue, subscribeCentreMallBooking, type TicketVenue } from '../lib/centreMallEvent'
 import type { LanguageCode } from '../lib/i18n/languages'
-import { MapPin, ArrowUpRight } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, MapPin, X } from 'lucide-react'
 import type { TranslationMap } from '../lib/i18n/loadTranslation'
+import { familyTournamentEndsAt } from '../lib/familyTournament'
 
 export type BookingVenueId = 'ha-do-centrosa' | 'cafe-des-stagiaires'
 
@@ -63,80 +64,103 @@ function VenueHoursPill({ label }: { label: string }) {
   )
 }
 
+const permanentVenues = [
+  { venue: 'ha-do-centrosa', name: 'bookingVenueHaDoName', hours: 'bookingVenueHaDoHours', address: 'bookingVenueHaDoAddress' },
+  { venue: 'cafe-des-stagiaires', name: 'bookingVenueCafeName', hours: 'bookingVenueCafeHours', address: 'bookingVenueCafeAddress' },
+] as const
+
+const isTournamentVisible = () => Date.now() < familyTournamentEndsAt
+const serverTournamentVisibility = () => false
+
 export default function BookingVenueSelector({ centreMallStaffLink: isStaffCalendar, allowedVenueKeys, gameGuideTrigger, language, onChange, showCentreMall, text, value }: BookingVenueSelectorProps) {
   const carouselRef = useRef<HTMLDivElement>(null)
+  const picker = useRef<HTMLDialogElement>(null)
+  const pickerId = useId()
+  const [pickerOpen, setPickerOpen] = useState(false)
+  const tournamentVisible = useSyncExternalStore(subscribeCentreMallBooking, isTournamentVisible, serverTournamentVisibility)
+  const showTournament = !isStaffCalendar && tournamentVisible
+  const moreCount = permanentVenues.length + Number(showCentreMall) + Number(showTournament) - 1
+
   useEffect(() => {
+    if (!isStaffCalendar) return
     const carousel = carouselRef.current
     const selected = carousel?.querySelector<HTMLElement>('[aria-checked="true"]')?.parentElement
     if (!carousel || !selected) return
     const revealSelection = () => carousel.scrollTo({ left: selected.offsetLeft - carousel.offsetLeft, behavior: 'instant' })
     revealSelection()
-    // Keep the chosen venue visible after rotation or a responsive layout change.
     const observer = new ResizeObserver(revealSelection)
     observer.observe(carousel)
     return () => observer.disconnect()
-  }, [value])
-  const selectVenue = (venue: BookingVenueId) => onChange(venue)
-  return (
-    <section className="booking-venue-selector booking-venue-selector-compact booking-venue-carousel" aria-label={text.bookingVenueTitle}>
-        <div ref={carouselRef} className="booking-venue-options" role="radiogroup" aria-label={text.bookingVenueTitle}>
-          <div className="booking-venue-option-shell">
-            <button
-              disabled={allowedVenueKeys !== undefined && !allowedVenueKeys.includes('ha-do-centrosa')}
-              aria-checked={value === 'ha-do-centrosa'}
-              className={value === 'ha-do-centrosa' ? 'booking-venue-option active' : 'booking-venue-option'}
-              onClick={() => selectVenue('ha-do-centrosa')}
-              role="radio"
-              type="button"
-            >
-              <span className="booking-venue-map-placeholder" aria-hidden="true" />
-              <span className="booking-venue-copy">
-                <strong>{text.bookingVenueHaDoName}</strong>
-                <VenueHoursPill label={text.bookingVenueHaDoHours} />
-                <small>{text.bookingVenueHaDoAddress}</small>
-              </span>
-            </button>
-            <VenueMapPreview
-              name={text.bookingVenueHaDoName}
-              venue="ha-do-centrosa"
-            />
-          </div>
+  }, [isStaffCalendar, value])
 
-          <div className="booking-venue-option-shell">
-            <button
-              disabled={allowedVenueKeys !== undefined && !allowedVenueKeys.includes('cafe-des-stagiaires')}
-              aria-checked={value === 'cafe-des-stagiaires'}
-              className={value === 'cafe-des-stagiaires' ? 'booking-venue-option active' : 'booking-venue-option'}
-              onClick={() => selectVenue('cafe-des-stagiaires')}
-              role="radio"
-              type="button"
-            >
-              <span className="booking-venue-map-placeholder" aria-hidden="true" />
-              <span className="booking-venue-copy">
-                <strong>{text.bookingVenueCafeName}</strong>
-                <VenueHoursPill label={text.bookingVenueCafeHours} />
-                <small>{text.bookingVenueCafeAddress}</small>
-              </span>
-            </button>
-            <VenueMapPreview
-              name={text.bookingVenueCafeName}
-              venue="cafe-des-stagiaires"
-            />
-          </div>
-          {!isStaffCalendar && <FamilyTournamentCard language={language} />}
-          {showCentreMall && (
-            <div className="booking-venue-option-shell booking-event-venue" role="presentation">
-              {isStaffCalendar ? <Link href={`${centreMallPath}?staff=1&lang=${encodeURIComponent(language)}`} className="booking-venue-option">
-                <CentreMallCard language={language} />
-              </Link> : <button type="button" role="radio" aria-checked={value === centreMallVenue}
-                onClick={() => onChange(centreMallVenue)}
-                className={value === centreMallVenue ? 'booking-venue-option active' : 'booking-venue-option'}>
-                <CentreMallCard language={language} />
-              </button>}
-              <VenueMapPreview name={centreMallName} venue={centreMallVenue} />
-            </div>
-          )}
+  function openPicker() {
+    picker.current?.showModal()
+    setPickerOpen(true)
+  }
+
+  function renderOptions(insidePicker = false) {
+    function selectVenue(venue: TicketVenue) {
+      onChange(venue)
+      if (insidePicker) picker.current?.close()
+    }
+
+    return <>
+      {permanentVenues.map(({ venue, name, hours, address }) => (
+        <div className="booking-venue-option-shell" key={venue}>
+          <button
+            disabled={allowedVenueKeys !== undefined && !allowedVenueKeys.includes(venue)}
+            aria-checked={value === venue}
+            className={value === venue ? 'booking-venue-option active' : 'booking-venue-option'}
+            onClick={() => selectVenue(venue)}
+            role="radio"
+            type="button"
+          >
+            <span className="booking-venue-map-placeholder" aria-hidden="true" />
+            <span className="booking-venue-copy">
+              <strong>{text[name]}</strong>
+              <VenueHoursPill label={text[hours]} />
+              <small>{text[address]}</small>
+            </span>
+          </button>
+          <VenueMapPreview name={text[name]} venue={venue} />
         </div>
+      ))}
+      {showTournament && <FamilyTournamentCard language={language} />}
+      {showCentreMall && (
+        <div className="booking-venue-option-shell booking-event-venue" role="presentation">
+          {isStaffCalendar ? <Link href={`${centreMallPath}?staff=1&lang=${encodeURIComponent(language)}`} className="booking-venue-option">
+            <CentreMallCard language={language} />
+          </Link> : <button type="button" role="radio" aria-checked={value === centreMallVenue}
+            onClick={() => selectVenue(centreMallVenue)}
+            className={value === centreMallVenue ? 'booking-venue-option active' : 'booking-venue-option'}>
+            <CentreMallCard language={language} />
+          </button>}
+          <VenueMapPreview name={centreMallName} venue={centreMallVenue} />
+        </div>
+      )}
+    </>
+  }
+
+  return (
+    <section className={`booking-venue-selector booking-venue-selector-compact booking-venue-carousel${isStaffCalendar ? '' : ' booking-venue-public-picker'}`} aria-label={text.bookingVenueTitle}>
+      <div className="booking-venue-picker-row">
+        <div ref={carouselRef} className="booking-venue-options" role="radiogroup" aria-label={text.bookingVenueTitle}>
+          {renderOptions()}
+        </div>
+        {!isStaffCalendar && <button type="button" className="booking-venue-more" aria-haspopup="dialog" aria-controls={pickerId} aria-label={`${text.bookingVenueTitle} · +${moreCount}`} onClick={openPicker}>
+          <strong>+{moreCount}</strong>
+          <ArrowRight aria-hidden="true" size={20} />
+        </button>}
+      </div>
+      {!isStaffCalendar && <dialog id={pickerId} className="booking-venue-picker-dialog" ref={picker} aria-labelledby={`${pickerId}-title`} onClose={() => setPickerOpen(false)}>
+        <div className="booking-venue-picker-heading">
+          <h2 id={`${pickerId}-title`}>{text.bookingVenueTitle}</h2>
+          <button type="button" className="secondary" aria-label={text.close} onClick={() => picker.current?.close()}><X size={22} aria-hidden="true" /></button>
+        </div>
+        {pickerOpen && <div className="booking-venue-options" role="radiogroup" aria-label={text.bookingVenueTitle}>
+          {renderOptions(true)}
+        </div>}
+      </dialog>}
       <div className="booking-venue-guide">{gameGuideTrigger}</div>
     </section>
   )
