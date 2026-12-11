@@ -19,18 +19,28 @@ test('staff styles load when opening a booking from the public calendar', async 
 
 test('every public booking view uses the same compact mobile venue selector', async ({ page }, info) => {
   test.skip(info.project.name === 'chromium', 'Mobile selector contract.')
+  const origin = new URL(info.project.use.baseURL!).origin
+  await page.context().addCookies([{ name: 'vrena-cookie-consent', value: 'essential', url: origin }])
   for (const path of ['/tickets', '/sessions', '/create-session']) {
     await page.goto(path)
     if (!CUSTOMER_SOCIAL_FEATURES_ENABLED) await expect(page).toHaveURL(/\/tickets/)
     const selector = page.locator('.booking-venue-selector')
-    const cards = selector.locator('.booking-venue-options')
-    await expect(selector.getByRole('radio').first()).toBeVisible()
+    const cards = selector.locator('.booking-venue-picker-row .booking-venue-options')
+    const venue = cards.getByRole('radio', { checked: true })
+    const more = selector.locator('.booking-venue-more')
+    await expect(venue).toBeVisible()
+    await expect(cards.getByRole('radio')).toHaveCount(1)
+    await expect(more).toBeVisible()
     await expect(selector.locator('.booking-venue-guide')).toBeVisible()
-    const sizes = await cards.evaluate(el => ({ width: el.clientWidth, scroll: el.scrollWidth, card: el.firstElementChild!.getBoundingClientRect().width }))
-    expect(sizes.scroll).toBeGreaterThan(sizes.width)
-    expect(sizes.card / sizes.width).toBeGreaterThan(0.7)
-    expect(sizes.card / sizes.width).toBeLessThan(0.85)
-
+    expect(await cards.evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBe(true)
+    await more.click()
+    const dialog = selector.getByRole('dialog')
+    await expect(dialog).toBeVisible()
+    const visibleCards = await dialog.locator('.booking-venue-option').count()
+    expect(visibleCards).toBeGreaterThanOrEqual(2)
+    await expect(more).toHaveText(`+${visibleCards - 1}`)
+    await dialog.getByRole('button', { name: 'Close', exact: true }).click()
+    await expect(dialog).toBeHidden()
   }
 })
 
