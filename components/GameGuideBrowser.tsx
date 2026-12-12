@@ -5,7 +5,8 @@ import Image from 'next/image'
 import AnvioBadge from './AnvioBadge'
 import { Search, Users, ChevronDown } from 'lucide-react'
 import { gameGuideCopy } from '../lib/gameGuideCopy'
-import { filterGuideGames, isScaryGuideGame, gameMinimumAge, gameAudienceLabelKeys, guideTextItems, isStaffGuideLanguage, normalizedGuideText, type GuideFilters, type PublicGameGuideGame, type StaffGameGuide } from '../lib/gameGuideCatalog'
+import { guideContent } from '../lib/gameGuideContent'
+import { filterGuideGames, isScaryGuideGame, gameMinimumAge, gameAudienceLabelKeys, type GuideFilters, type PublicGameGuideGame, type StaffGameGuide } from '../lib/gameGuideCatalog'
 import type { LanguageCode } from '../lib/i18n/languages'
 import { collectionLabels, experienceCount } from '../lib/gameGuideCollectionLabels'
 import { gameGuideCollections, collectionText } from '../lib/gameGuideCollections'
@@ -36,24 +37,6 @@ function Artwork({ src, gameId }: { src: string; gameId: string }) {
   const poster = gameGuidePosters[gameId]
   const image = failed ? fallbackArtwork : poster || src
   return <Image className={failed ? styles.brandArtwork : poster ? styles.posterArtwork : styles.artwork} src={image} alt="" width={poster && !failed ? 640 : 192} height={poster && !failed ? 960 : 192} sizes="(max-width: 760px) 104px, 128px" onError={() => setFailed(true)} />
-}
-
-function guideContent(game: PublicGameGuideGame, guide: StaffGameGuide | undefined, language: LanguageCode, text: Record<string, string>) {
-  const customSummaryKeys: Record<string, string> = { revolta: 'gameGuideRevoltaSummary', 'city-z': 'gameGuideCityZSummary', 'station-zarya': 'gameGuideStationZaryaSummary' }
-  const custom = customSummaryKeys[game.id]
-  const block = game.id === 'mini-block-towers'
-  const escape = game.category === 'Escape'
-  const shooting = game.category === 'PVP'
-  const fallbackLanguage = isStaffGuideLanguage(guide?.guide_language) ? guide.guide_language : 'en'
-  // Unknown and collection games must not inherit a different game's weapons or scoring rules.
-  const summary = custom ? text[custom] : block ? text.gameGuideBlockTowersSummary : escape ? text.gameGuideEscapeSummary : shooting ? text.gameGuideFpsSummary : gameGuideCopy[language].neutralSummary
-  const rules = custom ? text[custom.replace('Summary', 'Rules')] : escape || !shooting ? '' : block ? text.gameGuideBlockTowersRules : text.gameGuideFpsRules
-  const tips = custom ? '' : block ? text.gameGuideBlockTowersTips : escape ? text.gameGuideEscapeTips : shooting ? text.gameGuideFpsTips : ''
-  return {
-    summary: normalizedGuideText(guide?.guide_summary, language, fallbackLanguage, summary),
-    rules: guideTextItems(normalizedGuideText(guide?.guide_rules, language, fallbackLanguage, rules)),
-    tips: guideTextItems(normalizedGuideText(guide?.guide_tips, language, fallbackLanguage, tips)),
-  }
 }
 
 export default function GameGuideBrowser({ games, centreMallGames, staffGuides, language, text, initialVenue = 'all', variant = 'page', loading = false, loadError = false, onRetry }: Props) {
