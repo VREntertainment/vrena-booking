@@ -44,7 +44,7 @@ test('employee is not marked PIN-ready without a valid kiosk role', () => {
   assert.equal(operator.pinConfigured, false)
 })
 
-test('Gong Cha employee is never marked PIN-ready', () => {
+test('Gong Cha employee without an explicit grant is not PIN-ready', () => {
   const operator = staffKioskOperatorFromEmployee({
     profile_id: '33333333-3333-4333-8333-333333333333',
     department: 'GC',
@@ -77,4 +77,15 @@ test('a Staff-only grant never makes a Manager credential usable', () => {
   assert.equal(staffKioskOperatorFromEmployee({ ...employee, kiosk_access_role: 'staff' }).pinConfigured, true)
   assert.equal(staffKioskOperatorFromEmployee({ ...employee, kiosk_access_role: 'manager' }).pinConfigured, false)
   assert.equal(staffKioskOperatorFromEmployee({ ...employee, kiosk_staff_access_granted: false, kiosk_access_role: 'staff' }).pinConfigured, false)
+})
+
+test('a separate Manager grant allows only the assigned role outside eligible departments', () => {
+  const employee = {
+    profile_id: '55555555-5555-4555-8555-555555555555',
+    department: 'Office', kiosk_manager_access_granted: true,
+    employee_code: 'TEST', legal_name: 'Test employee', job_title: null,
+    kiosk_pin_configured_at: '2026-12-12T00:00:00Z',
+  }
+  assert.equal(staffKioskOperatorFromEmployee({ ...employee, kiosk_access_role: 'manager' }).pinConfigured, true)
+  assert.equal(staffKioskOperatorFromEmployee({ ...employee, kiosk_access_role: 'staff' }).pinConfigured, false)
 })
