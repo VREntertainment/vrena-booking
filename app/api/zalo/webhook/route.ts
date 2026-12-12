@@ -2,6 +2,7 @@ import { createHash, timingSafeEqual } from 'node:crypto'
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { isFreshZaloWebhookTimestamp, zaloWebhookTimestampMs } from '@/lib/zaloWebhookFreshness'
+import { withdrawZaloConsent } from '@/lib/zaloConsentWithdrawal'
 
 export const runtime = 'nodejs'
 
@@ -145,41 +146,31 @@ export async function POST(request: NextRequest) {
     await releaseReceipt()
     return NextResponse.json({ error: 'Unable to process consent withdrawal.' }, { status: 503 })
   }
-  if (!identity) {
-    await markReceiptProcessed()
-    return NextResponse.json({ ok: true })
-  }
 
-  const profileId = cleanString(identity.profile_id, 64)
-  const { data: authData, error: authError } = await adminClient.auth.admin.getUserById(profileId)
-  if (authError && !authError.message.toLowerCase().includes('not found')) {
-    await releaseReceipt()
-    return NextResponse.json({ error: 'Unable to process consent withdrawal.' }, { status: 503 })
-  }
-
-  const isZaloOnlyAccount = authData.user?.user_metadata?.auth_origin === 'zalo_mini_app'
-
-  if (isZaloOnlyAccount) {
-    const { error: deleteUserError } = await adminClient.auth.admin.deleteUser(profileId)
-    if (deleteUserError) {
-      await releaseReceipt()
-      return NextResponse.json({ error: 'Unable to process consent withdrawal.' }, { status: 503 })
-    }
-  } else {
-    const { error: deleteHandoffsError } = await adminClient
-      .from('player_zalo_handoffs')
-      .delete()
-      .eq('profile_id', profileId)
-    if (deleteHandoffsError) {
+  if (identity) {
+    const profileId = cleanString(identity.profile_id, 64)
+    const { data: authData, error: authError } = await adminClient.auth.admin.getUserById(profileId)
+    if (authError && authError.code !== 'user_not_found' && authError.status !== 404) {
       await releaseReceipt()
       return NextResponse.json({ error: 'Unable to process consent withdrawal.' }, { status: 503 })
     }
 
-    const { error: deleteIdentityError } = await adminClient
-      .from('player_zalo_identities')
-      .delete()
-      .eq('zalo_app_user_id', event.userId)
-    if (deleteIdentityError) {
+    const now = new Date().toISOString()
+    const processed = await withdrawZaloConsent(authData?.user ?? null, event.userId, {
+      revokeIdentity: () => adminClient.from('player_zalo_identities')
+        .update({ revoked_at: now })
+        .eq('zalo_app_user_id', event.userId)
+        .eq('profile_id', profileId)
+        .is('revoked_at', null),
+      invalidateHandoffs: () => adminClient.from('player_zalo_handoffs')
+        .update({ consumed_at: now })
+        .eq('profile_id', profileId)
+        .is('consumed_at', null),
+      disableAccount: (banDuration) => adminClient.auth.admin
+        .updateUserById(profileId, { ban_duration: banDuration }),
+    })
+
+    if (!processed) {
       await releaseReceipt()
       return NextResponse.json({ error: 'Unable to process consent withdrawal.' }, { status: 503 })
     }
@@ -187,6 +178,7 @@ export async function POST(request: NextRequest) {
 
   const { error: processedError } = await markReceiptProcessed()
   if (processedError) {
+    await releaseReceipt()
     return NextResponse.json({ error: 'Unable to finalize webhook event.' }, { status: 503 })
   }
 

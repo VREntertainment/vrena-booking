@@ -99,6 +99,16 @@ export async function POST(request: NextRequest) {
     return noStoreJson({ error: 'This Zalo sign-in link expired or was already used. Reopen the Mini App.' }, 401)
   }
 
+  const { data: activeIdentity, error: identityError } = await adminClient
+    .from('player_zalo_identities')
+    .select('id')
+    .eq('profile_id', handoff.profile_id)
+    .is('revoked_at', null)
+    .maybeSingle()
+
+  if (identityError) return noStoreJson({ error: 'The VRena player account is unavailable.' }, 503)
+  if (!activeIdentity) return noStoreJson({ error: 'Zalo sign-in is no longer available for this account.' }, 401)
+
   const { data: userData, error: userError } = await adminClient.auth.admin.getUserById(handoff.profile_id)
   const email = userData.user?.email
   if (userError || !email) {

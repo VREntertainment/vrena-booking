@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createClient, type SupabaseClient, type User } from '@supabase/supabase-js'
 import { trustedClientIp, UNKNOWN_CLIENT_IP } from '@/lib/security/requestIp'
 
+import { internalEmailForZaloUser } from '@/lib/zaloConsentWithdrawal'
 export const runtime = 'nodejs'
 
 const ZALO_MINI_APP_ORIGIN = 'https://h5.zdn.vn'
@@ -216,14 +217,6 @@ async function consumeRateLimit(
         : 'Kiểm tra bảo mật đang tạm thời gián đoạn. Vui lòng thử lại sau.',
     )
   }
-}
-
-function internalEmailForZaloUser(zaloAppUserId: string) {
-  const subject = createHash('sha256')
-    .update(`vrena:zalo-player:${zaloAppUserId}`)
-    .digest('hex')
-    .slice(0, 40)
-  return `zalo-${subject}@accounts.vrena.internal`
 }
 
 async function createPlayer(
