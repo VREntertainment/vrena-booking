@@ -34,18 +34,19 @@ export async function GET(request: NextRequest) {
     return staffKioskJsonError('Could not load employee access.', 500)
   }
 
+  const canEdit = canConfigureStaffKioskPin(user.email, rank)
   return Response.json({
-    canEdit: canConfigureStaffKioskPin(user.email, rank),
+    canEdit,
     locations: locations.data,
     employees: employees.data
-      .filter((employee) => !['gc', 'gong cha'].includes(employee.department?.trim().toLowerCase()))
+      .filter((employee) => canEdit || !['gc', 'gong cha'].includes(employee.department?.trim().toLowerCase()))
       .map((employee) => ({
         id: employee.profile_id,
         name: employee.legal_name || '',
         contractEnd: employee.contract_end_date || '',
         role: employee.kiosk_access_role === 'manager' ? 'manager' : 'staff',
         pinConfigured: Boolean(employee.kiosk_pin_configured_at),
-        staffOnly: employee.kiosk_staff_access_granted,
+        staffOnly: !canEdit && employee.kiosk_staff_access_granted,
         venues: assignments.data.filter((row) => row.profile_id === employee.profile_id).map((row) => row.venue_key),
       })),
   }, { headers })

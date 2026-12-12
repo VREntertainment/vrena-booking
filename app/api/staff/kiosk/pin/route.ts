@@ -29,7 +29,7 @@ export async function GET(request: NextRequest) {
       staffKioskCurrentRank(auth),
       auth.adminClient
         .from('staff_employee_profiles')
-        .select('department, kiosk_staff_access_granted')
+        .select('department, kiosk_staff_access_granted, kiosk_manager_access_granted')
         .eq('profile_id', profileId)
         .eq('active', true)
         .is('deleted_at', null)
@@ -89,7 +89,7 @@ export async function PATCH(request: NextRequest) {
 
     const { data: employee, error: employeeError } = await auth.adminClient
       .from('staff_employee_profiles')
-      .select('department, kiosk_staff_access_granted')
+      .select('department, kiosk_staff_access_granted, kiosk_manager_access_granted')
       .eq('profile_id', profileId)
       .eq('active', true)
       .is('deleted_at', null)
@@ -100,8 +100,8 @@ export async function PATCH(request: NextRequest) {
       return staffKioskJsonError(STAFF_KIOSK_ELIGIBILITY_MESSAGE, 409)
     }
 
-    if (employee.kiosk_staff_access_granted && accessRole !== 'staff') {
-      return staffKioskJsonError('This employee is limited to Staff store access.', 403)
+    if ((employee.kiosk_staff_access_granted && accessRole !== 'staff') || (employee.kiosk_manager_access_granted && accessRole !== 'manager')) {
+      return staffKioskJsonError('Use Employee Access to change this employee’s store role.', 403)
     }
 
     const { data, error } = await auth.adminClient.rpc('staff_kiosk_configure_pin', {

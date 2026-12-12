@@ -50,7 +50,7 @@ export async function POST(request: NextRequest) {
 
     const { data: employee, error: employeeError } = await auth.adminClient
       .from('staff_employee_profiles')
-      .select('profile_id, legal_name, personal_email, department, kiosk_staff_access_granted, kiosk_access_role, kiosk_pin_configured_at, active, deleted_at')
+      .select('profile_id, legal_name, personal_email, department, kiosk_staff_access_granted, kiosk_manager_access_granted, kiosk_access_role, kiosk_pin_configured_at, active, deleted_at')
       .eq('profile_id', profileId)
       .eq('active', true)
       .is('deleted_at', null)

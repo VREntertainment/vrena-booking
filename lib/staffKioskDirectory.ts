@@ -1,7 +1,7 @@
 import { vrenaPalette } from './theme/vrenaPalette.ts'
 const STAFF_KIOSK_ELIGIBLE_DEPARTMENTS = new Set(['vrena', 'manager'])
 
-export const STAFF_KIOSK_ELIGIBILITY_MESSAGE = 'Store PIN access requires an eligible department or an explicit Staff-only grant.'
+export const STAFF_KIOSK_ELIGIBILITY_MESSAGE = 'Store PIN access requires an eligible department or an explicit store grant.'
 
 function normalizeStaffKioskDepartment(value: unknown) {
   return String(value || '')
@@ -15,8 +15,8 @@ export function isStaffKioskEligibleDepartment(department: unknown) {
   return STAFF_KIOSK_ELIGIBLE_DEPARTMENTS.has(normalizeStaffKioskDepartment(department))
 }
 
-export function isStaffKioskEligibleEmployee(employee?: { department?: unknown; kiosk_staff_access_granted?: boolean } | null) {
-  return Boolean(employee && (isStaffKioskEligibleDepartment(employee.department) || employee.kiosk_staff_access_granted === true))
+export function isStaffKioskEligibleEmployee(employee?: { department?: unknown; kiosk_staff_access_granted?: boolean; kiosk_manager_access_granted?: boolean } | null) {
+  return Boolean(employee && (isStaffKioskEligibleDepartment(employee.department) || employee.kiosk_staff_access_granted === true || employee.kiosk_manager_access_granted === true))
 }
 
 export type StaffKioskOperatorDirectoryItem = {
@@ -35,6 +35,7 @@ export type StaffKioskOperatorDirectoryItem = {
 export type StaffKioskEmployeeDirectoryRow = {
   department: string | null
   kiosk_staff_access_granted?: boolean
+  kiosk_manager_access_granted?: boolean
   profile_id: string
   employee_code: string | null
   legal_name: string | null
@@ -67,6 +68,7 @@ export function staffKioskOperatorFromEmployee(
     pinConfigured: Boolean(
       isStaffKioskEligibleEmployee(employee)
       && (!employee.kiosk_staff_access_granted || accessRole === 'staff')
+      && (!employee.kiosk_manager_access_granted || accessRole === 'manager')
       && employee.kiosk_pin_configured_at
       && accessRole,
     ),
