@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import TournamentRegistrationCard from './TournamentRegistrationCard'
 import { bookingCategoryCopy } from '../lib/bookingMetadata'
-import { type ReactNode, useEffect, useId, useRef, useState, useSyncExternalStore } from 'react'
+import { type ReactNode, useId, useRef, useState, useSyncExternalStore } from 'react'
 import { centreMallName, centreMallPath, centreMallVenue, subscribeCentreMallBooking, type TicketVenue } from '../lib/centreMallEvent'
 import type { LanguageCode } from '../lib/i18n/languages'
 import { ArrowRight, ArrowUpRight, MapPin, X } from 'lucide-react'
@@ -75,7 +75,6 @@ const isSpatialOpsTournamentVisible = () => Date.now() < spatialOpsTournamentEnd
 const serverTournamentVisibility = () => false
 
 export default function BookingVenueSelector({ centreMallStaffLink: isStaffCalendar, allowedVenueKeys, gameGuideTrigger, language, onChange, showCentreMall, text, value }: BookingVenueSelectorProps) {
-  const carouselRef = useRef<HTMLDivElement>(null)
   const picker = useRef<HTMLDialogElement>(null)
   const pickerId = useId()
   const [pickerOpen, setPickerOpen] = useState(false)
@@ -84,18 +83,6 @@ export default function BookingVenueSelector({ centreMallStaffLink: isStaffCalen
   const showTournament = !isStaffCalendar && tournamentVisible
   const showSpatialOps = !isStaffCalendar && spatialOpsVisible
   const moreCount = permanentVenues.length + Number(showCentreMall) + Number(showTournament) + Number(showSpatialOps) - 1
-
-  useEffect(() => {
-    if (!isStaffCalendar) return
-    const carousel = carouselRef.current
-    const selected = carousel?.querySelector<HTMLElement>('[aria-checked="true"]')?.parentElement
-    if (!carousel || !selected) return
-    const revealSelection = () => carousel.scrollTo({ left: selected.offsetLeft - carousel.offsetLeft, behavior: 'instant' })
-    revealSelection()
-    const observer = new ResizeObserver(revealSelection)
-    observer.observe(carousel)
-    return () => observer.disconnect()
-  }, [isStaffCalendar, value])
 
   function openPicker() {
     picker.current?.showModal()
@@ -147,17 +134,17 @@ export default function BookingVenueSelector({ centreMallStaffLink: isStaffCalen
   }
 
   return (
-    <section className={`booking-venue-selector booking-venue-selector-compact booking-venue-carousel${isStaffCalendar ? '' : ' booking-venue-public-picker'}`} aria-label={text.bookingVenueTitle}>
+    <section className="booking-venue-selector booking-venue-selector-compact booking-venue-carousel booking-venue-mobile-picker" aria-label={text.bookingVenueTitle}>
       <div className="booking-venue-picker-row">
-        <div ref={carouselRef} className="booking-venue-options" role="radiogroup" aria-label={text.bookingVenueTitle}>
+        <div className="booking-venue-options" role="radiogroup" aria-label={text.bookingVenueTitle}>
           {renderOptions()}
         </div>
-        {!isStaffCalendar && <button type="button" className="booking-venue-more" aria-haspopup="dialog" aria-controls={pickerId} aria-label={`${text.bookingVenueTitle} · +${moreCount}`} onClick={openPicker}>
+        <button type="button" className="booking-venue-more" aria-haspopup="dialog" aria-controls={pickerId} aria-label={`${text.bookingVenueTitle} · +${moreCount}`} onClick={openPicker}>
           <strong>+{moreCount}</strong>
           <ArrowRight aria-hidden="true" size={20} />
-        </button>}
+        </button>
       </div>
-      {!isStaffCalendar && <dialog id={pickerId} className="booking-venue-picker-dialog" ref={picker} aria-labelledby={`${pickerId}-title`} onClose={() => setPickerOpen(false)}>
+      <dialog id={pickerId} className="booking-venue-picker-dialog" ref={picker} aria-labelledby={`${pickerId}-title`} onClose={() => setPickerOpen(false)}>
         <div className="booking-venue-picker-heading">
           <h2 id={`${pickerId}-title`}>{text.bookingVenueTitle}</h2>
           <button type="button" className="secondary" aria-label={text.close} onClick={() => picker.current?.close()}><X size={22} aria-hidden="true" /></button>
@@ -165,7 +152,7 @@ export default function BookingVenueSelector({ centreMallStaffLink: isStaffCalen
         {pickerOpen && <div className="booking-venue-options" role="radiogroup" aria-label={text.bookingVenueTitle}>
           {renderOptions(true)}
         </div>}
-      </dialog>}
+      </dialog>
       <div className="booking-venue-guide">{gameGuideTrigger}</div>
     </section>
   )
