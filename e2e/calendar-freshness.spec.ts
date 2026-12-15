@@ -75,6 +75,8 @@ for (const venue of ['ha-do-centrosa', 'cafe-des-stagiaires']) {
       await expect(card).toBeAttached()
       await expect(page.locator('input[type="date"]')).toHaveValue(selectedWeek)
     } finally {
+      // Drain the final polling request before Playwright disposes its API response.
+      await page.unrouteAll({ behavior: 'wait' })
       await context.setOffline(false)
       const deleted = await admin.from('sessions').delete().eq('id', id)
       if (deleted.error) throw deleted.error
