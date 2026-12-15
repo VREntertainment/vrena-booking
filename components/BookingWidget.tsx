@@ -3066,7 +3066,7 @@ function BookingWorkspace({
     [activeTicketArenaCount, activeTicketDuration, getTicketTimeOptions, ticketDate])
   const ticketTimeOptions = isCentreMallTicket ? centreMallTimeOptions : regularTicketTimeOptions
   useEffect(() => {
-    if (activeView !== 'tickets' || ticketTimeOptions.length === 0) return
+    if (ticketConfirmation || activeView !== 'tickets' || ticketTimeOptions.length === 0) return
 
     const selectedTimeStillAvailable = ticketTimeOptions.some((option) => option.value === ticketTime)
     if (ticketTime && selectedTimeStillAvailable) return
@@ -3079,7 +3079,7 @@ function BookingWorkspace({
       ))
       if (ticketTime && !selectedTimeStillAvailable) setTicketConfirmation(null)
     })
-  }, [activeView, setTicketConfirmation, setTicketTime, ticketTime, ticketTimeOptions])
+  }, [activeView, setTicketConfirmation, setTicketTime, ticketConfirmation, ticketTime, ticketTimeOptions])
   const ticketNextAvailableSearchEndDate = useMemo(() => {
     if (isCentreMallTicket || !ticketDate) return ''
 
@@ -3106,7 +3106,7 @@ function BookingWorkspace({
     ticketTimeOptions.length,
   ])
   useEffect(() => {
-    if (activeView !== 'tickets' || !ticketDate || ticketTimeOptions.length > 0 || !ticketNextAvailableSearchEndDate) return
+    if (ticketConfirmation || activeView !== 'tickets' || !ticketDate || ticketTimeOptions.length > 0 || !ticketNextAvailableSearchEndDate) return
 
     const loadedThroughDate = upcomingSessionsThroughRef.current || ''
     if (loadingSessionRangeRef.current) {
@@ -3135,7 +3135,7 @@ function BookingWorkspace({
       setTicketConfirmation(null)
       clearTicketStatus()
     })
-  }, [activeView, clearTicketStatus, nextTicketDateWithAvailability, setTicketAvailabilitySearchTick, setTicketConfirmation, setTicketDate, setTicketTime, ticketAvailabilitySearchLoadingRef, ticketAvailabilitySearchTick, ticketDate, ticketNextAvailableSearchEndDate, ticketTimeOptions.length])
+  }, [activeView, clearTicketStatus, nextTicketDateWithAvailability, setTicketAvailabilitySearchTick, setTicketConfirmation, setTicketDate, setTicketTime, ticketAvailabilitySearchLoadingRef, ticketAvailabilitySearchTick, ticketConfirmation, ticketDate, ticketNextAvailableSearchEndDate, ticketTimeOptions.length])
   const challengeTimeOptions = useMemo(() => {
     return getAvailableTimeOptions(challengeDate, challengeDuration, 1)
   }, [challengeDate, challengeDuration, getAvailableTimeOptions])
@@ -3230,7 +3230,7 @@ function BookingWorkspace({
   useEffect(() => {
     // A new date's occupancy is asynchronous. Keep the calendar draft intact
     // until we can validate it; clearing it early also clears its route params.
-    if (isCentreMallTicket || !arenaOccupancy) return
+    if (ticketConfirmation || isCentreMallTicket || !arenaOccupancy) return
     return schedulePostEffectStateUpdate(() => {
       if (ticketDurationOptions.length === 0) {
         if (ticketTime) setTicketTime('')
@@ -3243,7 +3243,7 @@ function BookingWorkspace({
         setTicketConfirmation(null)
       }
     })
-  }, [activeTicketDuration, arenaOccupancy, isCentreMallTicket, setTicketConfirmation, setTicketDuration, setTicketTime, ticketDurationOptions, ticketTime])
+  }, [activeTicketDuration, arenaOccupancy, isCentreMallTicket, setTicketConfirmation, setTicketDuration, setTicketTime, ticketConfirmation, ticketDurationOptions, ticketTime])
 
   const sessionDurationRecommendation = durationRecommendation(sessionMaxPlayers, sessionDuration)
   const editSessionDurationRecommendation = durationRecommendation(editSessionMaxPlayers, editSessionDuration)

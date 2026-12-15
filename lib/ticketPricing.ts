@@ -34,7 +34,8 @@ export function calculateTicketPricing(
     : playerCount
   const chargedPlayerSpots = durationBlocks * chargedPlayersPerBlock
   const grossPrice = Math.round(baseUnitPrice * chargedPlayerSpots)
-  const discountPlayers = usesCurrentCapacityRules ? chargedPlayerSpots : playerCount
+  // Group eligibility is per session, never multiplied by the number of sessions.
+  const discountPlayers = playerCount
   const discountRate = discountPlayers >= 9 && discountPlayers <= 16
     ? 0.05
     : discountPlayers >= 5 && discountPlayers <= 8
