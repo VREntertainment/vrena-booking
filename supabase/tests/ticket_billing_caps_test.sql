@@ -17,6 +17,9 @@ begin
 end $verified_guest_fixture$;
 set local search_path = public, extensions;
 select no_plan();
+select is(public.ticket_tariff_unit_price('cafe-des-stagiaires','individual','2026-12-15','15:30'),240000,'Thao Dien before 16:00 costs 240,000');
+select is(public.ticket_tariff_unit_price('cafe-des-stagiaires','individual','2026-12-15','20:00'),290000,'Thao Dien evening rate is preserved');
+select is(public.ticket_tariff_unit_price('cafe-des-stagiaires','individual','2026-12-14','15:30'),190000,'Historical tariff remains available');
 do $$ begin
   if exists (select 1 from private.integration_settings where key='google_sheets_webhook_url' and nullif(value,'') is not null) then
     raise exception 'Local test database only';
@@ -31,10 +34,10 @@ insert into public.staff_discount_rules(name,discount_type,value,min_players,max
 ('QA billed slots 9-16','percentage',5,9,16,'individual','2020-01-01',true);
 create temp table billing_cases(id int,guests int,arenas int,minutes int,billed int,rate numeric);
 insert into billing_cases values
-(1,4,1,30,4,0),(2,5,1,30,4,0),(3,8,1,30,4,0),
+(1,4,1,30,4,0),(2,5,1,30,4,.05),(3,8,1,30,4,.05),
 (4,8,1,60,4,.05),(5,8,1,90,4,.05),(6,8,1,120,4,.05),
 (7,9,2,30,8,.05),(8,16,2,30,8,.05),(9,16,2,60,8,.05),
-(10,16,2,90,8,0),(11,2,2,30,2,0),(12,9,1,60,4,.05);
+(10,16,2,90,8,.05),(11,2,2,30,2,0),(12,9,1,60,4,.05);
 create temp table billing_results(kind text,id int,result jsonb);
 select set_config('request.jwt.claims','{"role":"anon"}',true);
 select set_config('request.jwt.claim.role','anon',true);
@@ -56,12 +59,12 @@ select is((public.create_cafe_ticket_booking_request(kind,current_date+246+id,'1
 '+8498811'||lpad(id::text,4,'0'),'Event fixture', null, pg_temp.verified_booking_email('guest@example.org'))->>'ticket_total_price')::int,0,format('Cafe accepts 16 guests for %s as a quote request',kind))
 from (values (1,'birthday'),(2,'corporate')) t(id,kind);
 -- Actual Cafe endpoint totals cover every discount boundary and multiple blocks.
-select is((public.create_cafe_ticket_booking_request('individual',current_date+260+id,'16:00',minutes,guests,1,array['revolta'],
+select is((public.create_cafe_ticket_booking_request('individual',current_date+260+id,'15:30',minutes,guests,1,array['revolta'],
 '+8498810'||lpad(id::text,4,'0'),'Cafe fixture', null, pg_temp.verified_booking_email('guest@example.org'))->>'ticket_total_price')::int,expected,
 format('Cafe: %s guests, %s minutes',guests,minutes))
 from (values (1,4,30,960000),(2,5,30,1140000),(3,8,30,1824000),(4,9,30,1824000),(5,16,30,1824000),
-(6,16,60,3648000),(7,16,90,5760000),(8,3,90,2052000)) c(id,guests,minutes,expected);
--- Authenticated booking must quote and claim using billed slots, too.
+(6,16,60,3648000),(7,16,90,5472000),(8,3,90,2160000),(9,3,60,1440000)) c(id,guests,minutes,expected);
+-- Authenticated booking must quote and claim using players per session, too.
 select set_config('request.jwt.claims','{"role":"authenticated","sub":"89000000-0000-4000-8000-000000000001"}',true);
 select set_config('request.jwt.claim.role','authenticated',true);
 insert into billing_results select 'account',id,public.create_ticket_booking('individual',current_date+300+id,'10:00',minutes,guests,arenas,array['laser-tag'],

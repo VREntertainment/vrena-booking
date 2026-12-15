@@ -16,7 +16,7 @@ export const individualTicketPrices = {
     weekendEvening: 390000,
   },
   'cafe-des-stagiaires': {
-    weekdayDay: 190000,
+    weekdayDay: 240000,
     happyHour: 240000,
     evening: 290000,
     weekendDay: 240000,
@@ -56,6 +56,12 @@ export function individualTicketUnitPrice(
     return legacyMinutes >= 18 * 60
       ? legacyIndividualTicketPrices.weekdayEvening
       : legacyIndividualTicketPrices.weekdayDay
+  }
+
+  if (venue === 'cafe-des-stagiaires' && dateValue < '2026-12-15') {
+    const day = new Date(`${dateValue}T12:00:00`).getDay()
+    const minutes = timeValue ? timeToMinutes(timeValue) : 12 * 60
+    if (day !== 0 && day !== 6 && minutes < 16 * 60) return 190000
   }
 
   const prices = venue === 'ha-do-centrosa' && dateValue < '2026-10-31'

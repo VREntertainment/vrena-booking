@@ -29,7 +29,7 @@ export const zh: TranslationMap = {
   ticketHeadsetPriceBasis: '每台 VR 头显 / {minutes} 分钟', ticketAveragePlayerPrice: '平均每位玩家：{price}', ticketArenaCountLabel: '场地数量',
   ticketOneArenaBookingCapacity: '1 个场地 · 最多 8 位客人', ticketTwoArenasBookingCapacity: '2 个场地 · 最多 16 位客人', ticketCafeArenaBookingCapacity: '1 个场地 · 最多 16 位客人',
   unitPrice: '单价', perPersonPer20Min: '每人 / 20 分钟', ticketUnitFormula: '{price} × {players} {playerWord} × 20 分钟', ticketUnitPriceBasis: '每人 / 30 分钟', ticketUnitPriceBasisLegacy: '每人 / 20 分钟', ticketFormulaPlayer: '位玩家', ticketFormulaPlayers: '位玩家',
-  ticketBilledSlotsFormula: '每个时段计费 {players} 人 × {blocks} 个时段 = {slots} 个计费人次。', ticketEveryPlayerFullPriceLegacy: '每位玩家按每 20 分钟的完整价格计费。', ticketBilledSlotsDiscountApplied: '{players} 个计费人次享受 {discount}% 折扣。', ticketBilledSlotsNoDiscount: '此预约不适用团体折扣。', ticketBilledSlotsDiscountRule: '按计费总人次计算折扣：5–8 人次优惠 5%；9–16 人次优惠 5%。每个时段为 30 分钟。',
+  ticketBilledSlotsFormula: '每个时段计费 {players} 人 × {blocks} 个时段 = {slots} 个计费人次。', ticketEveryPlayerFullPriceLegacy: '每位玩家按每 20 分钟的完整价格计费。', ticketBilledSlotsDiscountApplied: "每场 {players} 名玩家享受 {discount}% 折扣。", ticketBilledSlotsNoDiscount: '此预约不适用团体折扣。', ticketBilledSlotsDiscountRule: "团体折扣按每场人数计算：5–16 名玩家享受 5% 折扣。每场为 30 分钟。",
   ticketSmartDefaultsLabel: '推荐时段', ticketNextAvailableTime: '下一个可预约时段', ticketNoSuggestedTimes: '此日期暂无推荐时段', ticketTodayDateLabel: '今天，{date}',
   ticketAccountValueWithPoints: '创建免费账户，付款确认后即可获得 {points} 积分，价值 {value}。', ticketAccountValueNoPoints: '创建免费账户，保存预约并在付款后获得积分。',
   reservedPlayerSpots: '已预约名额', discount: '折扣', birthdayDiscount: '生日优惠：减免 5%', totalPrice: '总价', ticketPriceToConfirm: '根据活动需求确认价格',

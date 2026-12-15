@@ -40,10 +40,13 @@ for (const venue of ['ha-do-centrosa', 'cafe-des-stagiaires']) {
         await page.goto(`/tickets?venue=${venue}`)
         if (signedIn) await expect(page.locator('.profile-chip')).toContainText('Matrix')
         const date = futureDate(68)
-        const time = venue === 'ha-do-centrosa' ? '12:00' : '17:10'
+        const isCafe = venue === 'cafe-des-stagiaires'
+        const players = isCafe ? 3 : 2
+        const time = isCafe ? '15:30' : '12:00'
         await page.locator('.ticket-control-date input').fill(date)
         await page.locator('#ticket-available-time').selectOption(time)
-        await page.locator('#ticket-player-count').selectOption('2')
+        await page.locator('#ticket-player-count').selectOption(String(players))
+        if (isCafe) await page.locator('#ticket-duration').selectOption('60')
         await page.getByRole('button', { name: 'Reserve your slot', exact: true }).click()
         const dialog = page.getByRole('dialog')
         await expect(dialog).toBeVisible()
@@ -68,9 +71,10 @@ for (const venue of ['ha-do-centrosa', 'cafe-des-stagiaires']) {
         await expect(page.locator('.ticket-confirmation')).toContainText(result.data.ticket_reference)
         await expect(page.getByRole('dialog', { name: 'Your booking is confirmed' })).toBeVisible()
         await page.getByRole('button', { name: 'Not now', exact: true }).click()
-        const stored = await admin.from('sessions').select('ticket_status,date,start_time,ticket_player_count,venue_key').eq('id', reservationId).single()
+        const stored = await admin.from('sessions').select('ticket_status,date,start_time,ticket_player_count,venue_key,ticket_unit_price,ticket_total_price,duration_minutes').eq('id', reservationId).single()
         expect(stored.error).toBeNull()
-        expect(stored.data).toMatchObject({ ticket_status: 'confirmed', date, start_time: `${time}:00`, ticket_player_count: 2, venue_key: venue })
+        expect(stored.data).toMatchObject({ ticket_status: 'confirmed', date, start_time: `${time}:00`, ticket_player_count: players, venue_key: venue })
+        if (isCafe) expect(stored.data).toMatchObject({ ticket_unit_price: 240000, ticket_total_price: 1440000, duration_minutes: 60 })
         if (signedIn) {
           const saved = await admin.from('profiles').select('phone,email,role').eq('id', [...ids][0]).single()
           expect(saved.data).toEqual({ phone, email, role: 'player' })

@@ -40,7 +40,7 @@ test('prices each player for every 30-minute session', () => {
 
   assert.equal(pricing.durationBlocks, 2)
   assert.equal(pricing.grossPrice, 2_080_000)
-  assert.equal(pricing.totalPrice, 1_976_000)
+  assert.equal(pricing.totalPrice, 2_080_000)
 })
 
 test('uses 30-minute capacity steps for larger groups', () => {
@@ -73,7 +73,7 @@ test('venue capacity used by the booking form covers the Cafe five-to-nine playe
 })
 
 
-test('caps billed players and bases discounts on total paid player-slots', () => {
+test('caps billed players and bases discounts on players in each session', () => {
   for (const [capacity, arenas, guests, billed] of [
     [4,1,1,1], [4,1,4,4], [4,1,5,4], [4,1,8,4],
     [4,2,8,8], [4,2,9,8], [4,2,16,8],
@@ -82,13 +82,13 @@ test('caps billed players and bases discounts on total paid player-slots', () =>
     for (const duration of [30,60,90,120]) {
       const price=calculateTicketPricing(240000,guests,duration,30,capacity,arenas)
       const slots=billed*(duration/30)
-      const rate=slots>=9&&slots<=16?0.05:slots>=5&&slots<=8?0.05:0
+      const rate=guests>=5&&guests<=16?0.05:0
       assert.equal(price.chargedPlayersPerBlock,billed)
       assert.equal(price.discountRate,rate)
       assert.equal(price.totalPrice,Math.round(240000*slots*(1-rate)))
     }
   }
-  assert.equal(calculateTicketPricing(220000,8,30,30,4,1).totalPrice,880000)
+  assert.equal(calculateTicketPricing(220000,8,30,30,4,1).totalPrice,836000)
   assert.equal(calculateTicketPricing(220000,8,60,30,4,1).totalPrice,1672000)
   assert.equal(calculateTicketPricing(220000,8,90,30,4,1).totalPrice,2508000)
 })
@@ -101,4 +101,22 @@ test('October 31 menu applies at weekday/weekend 20:00 boundaries without changi
   assert.equal(individualTicketUnitPrice('2026-10-31','20:00'),390000)
   assert.equal(individualTicketUnitPrice('2026-10-30','09:00'),220000)
   assert.equal(individualTicketUnitPrice('2026-11-02','16:00','cafe-des-stagiaires'),240000)
+})
+
+
+test('Thao Dien charges 240,000 before 16:00 from December 15 and keeps evening and historical tariffs', () => {
+  for (const time of ['15:30', '15:59', '16:00', '19:59']) {
+    assert.equal(individualTicketUnitPrice('2026-12-15', time, 'cafe-des-stagiaires'), 240_000)
+  }
+  assert.equal(individualTicketUnitPrice('2026-12-15', '20:00', 'cafe-des-stagiaires'), 290_000)
+  assert.equal(individualTicketUnitPrice('2026-12-14', '15:30', 'cafe-des-stagiaires'), 190_000)
+})
+
+test('three players booking two sessions cost 1,440,000 without a group discount', () => {
+  const unit = individualTicketUnitPrice('2026-12-15', '15:30', 'cafe-des-stagiaires')
+  const pricing = calculateTicketPricing(unit, 3, 60, 30, 8, 1)
+  assert.equal(pricing.discountAmount, 0)
+  assert.equal(pricing.totalPrice, 1_440_000)
+  assert.equal(calculateTicketPricing(unit, 3, 180, 30, 8, 1).discountRate, 0)
+  assert.equal(calculateTicketPricing(unit, 5, 180, 30, 8, 1).discountRate, 0.05)
 })
