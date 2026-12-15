@@ -46,7 +46,10 @@ for (const venue of ['ha-do-centrosa', 'cafe-des-stagiaires']) {
         await page.locator('.ticket-control-date input').fill(date)
         await page.locator('#ticket-available-time').selectOption(time)
         await page.locator('#ticket-player-count').selectOption(String(players))
-        if (isCafe) await page.locator('#ticket-duration').selectOption('60')
+        if (isCafe) {
+          await page.locator('#ticket-duration').selectOption('60')
+          await expect(page.locator('.ticket-mobile-total strong')).toContainText('1.440.000')
+        }
         await page.getByRole('button', { name: 'Reserve your slot', exact: true }).click()
         const dialog = page.getByRole('dialog')
         await expect(dialog).toBeVisible()
