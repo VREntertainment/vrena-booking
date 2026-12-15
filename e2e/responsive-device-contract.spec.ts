@@ -77,10 +77,39 @@ for (const venue of ['ha-do-centrosa', 'cafe-des-stagiaires']) {
       await page.goto(`/create-session?mode=calendar&date=${date}&venue=${venue}&lang=en`)
       await expect(page.locator('.calendar-panel')).toHaveAttribute('aria-busy', 'false')
       await fitsPage(page)
-      const eventCard = page.locator('.booking-event-venue')
+      const selector = page.locator('.booking-venue-selector')
+      const moreVenues = selector.locator('.booking-venue-more')
+      const mobilePicker = page.viewportSize()!.width <= 720
+      if (mobilePicker) {
+        await expect(moreVenues).toBeVisible()
+        expect((await moreVenues.boundingBox())!.width).toBeGreaterThanOrEqual(44)
+        await moreVenues.click()
+      }
+      const venueOptions = mobilePicker ? selector.getByRole('dialog') : selector.locator('.booking-venue-picker-row')
+      if (mobilePicker) {
+        await expect(venueOptions).toBeVisible()
+        const pickerBounds = (await venueOptions.boundingBox())!
+        expect(pickerBounds.x).toBeGreaterThanOrEqual(0)
+        expect(pickerBounds.x + pickerBounds.width).toBeLessThanOrEqual(page.viewportSize()!.width + 1)
+        expect(pickerBounds.height).toBeLessThanOrEqual(page.viewportSize()!.height)
+        await page.screenshot({ path: `/tmp/vrena-e2e-results/venue-picker-${venue}-${info.project.name}.png` })
+      }
+      const eventCard = venueOptions.locator('.booking-event-venue')
       await expect(eventCard).toContainText('1466 Võ Văn Kiệt')
       await expect(eventCard.locator('.booking-venue-map-external')).toHaveCount(1)
       await expect(eventCard.locator('a.booking-venue-option')).toHaveAttribute('href', /staff=1/)
+      const otherVenueName = venue === 'ha-do-centrosa' ? 'Vrena Thao Dien' : 'VRena Hà Đô Centrosa'
+      const originalVenueName = venue === 'ha-do-centrosa' ? 'VRena Hà Đô Centrosa' : 'Vrena Thao Dien'
+      await venueOptions.getByRole('radio', { name: new RegExp(otherVenueName) }).click()
+      if (mobilePicker) await expect(venueOptions).not.toBeVisible()
+      await expect(selector.locator('.booking-venue-picker-row [aria-checked="true"]')).toContainText(otherVenueName)
+      await expect(page.locator('.calendar-panel')).toHaveAttribute('aria-busy', 'false')
+      if (mobilePicker) await moreVenues.click()
+      await venueOptions.getByRole('radio', { name: new RegExp(originalVenueName) }).click()
+      if (mobilePicker) await expect(venueOptions).not.toBeVisible()
+      await expect(selector.locator('.booking-venue-picker-row [aria-checked="true"]')).toContainText(originalVenueName)
+      await expect(page.locator('.calendar-panel')).toHaveAttribute('aria-busy', 'false')
+      await fitsPage(page)
       await expect(page.locator('.calendar-actions a')).toHaveCount(0)
       if (page.viewportSize()!.width <= 960) {
         const sidebar = page.locator('.booking-focused-sidebar')

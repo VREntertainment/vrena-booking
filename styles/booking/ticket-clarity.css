@@ -251,14 +251,14 @@
 }
 
 @media (max-width: 720px) {
-  .app .booking-venue-public-picker .booking-venue-picker-row {
+  .app .booking-venue-mobile-picker .booking-venue-picker-row {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 56px;
     gap: 8px;
     align-items: stretch;
   }
 
-  .app .booking-venue-public-picker .booking-venue-options {
+  .app .booking-venue-mobile-picker .booking-venue-options {
     display: grid;
     gap: 8px;
     min-width: 0;
@@ -270,7 +270,7 @@
     display: none;
   }
 
-  .app .booking-venue-public-picker .booking-venue-more {
+  .app .booking-venue-mobile-picker .booking-venue-more {
     display: grid;
     place-content: center;
     justify-items: center;
@@ -283,8 +283,8 @@
     color: var(--player-text, var(--vrena-neutral-950));
   }
 
-  .app .booking-venue-public-picker .booking-venue-more:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
-  .app .booking-venue-public-picker .booking-venue-more strong { font-size: 1.125rem; }
+  .app .booking-venue-mobile-picker .booking-venue-more:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+  .app .booking-venue-mobile-picker .booking-venue-more strong { font-size: 1.125rem; }
 }
 
 .app .booking-venue-carousel .tournament-spatial-ops {
