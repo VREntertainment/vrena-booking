@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { canConfigureStaffKioskPin, canEnterStaffConsole, canRevealStaffKioskPin, canStaffKioskOperatorAccessHr, canStaffKioskOperatorAccessStaff, isCompleteStaffKioskPin, normalizedStaffKioskPin, requiresStaffKioskPin, shouldAutoUnlockStaffKioskPin, staffKioskCalendarLanding, STAFF_KIOSK_EMAIL } from './staffKioskScope.ts'
+import { canConfigureStaffKioskPin, canEnterStaffConsole, canRevealStaffKioskPin, canRevealStaffKioskPinForEmployee, canStaffKioskOperatorAccessHr, canStaffKioskOperatorAccessStaff, isCompleteStaffKioskPin, normalizedStaffKioskPin, requiresStaffKioskPin, shouldAutoUnlockStaffKioskPin, staffKioskCalendarLanding, STAFF_KIOSK_EMAIL } from './staffKioskScope.ts'
 
 test('the shared store login requires an employee PIN', () => {
   assert.equal(requiresStaffKioskPin(STAFF_KIOSK_EMAIL), true)
@@ -91,11 +91,23 @@ test('only individually authenticated owners and admins can configure employee P
   assert.equal(canConfigureStaffKioskPin('owner@vre-vietnam.com', 120), true)
 })
 
-test('owners, admins, and office staff can reveal employee PINs', () => {
+test('owners, admins, and office staff can open employee access', () => {
   assert.equal(canRevealStaffKioskPin(STAFF_KIOSK_EMAIL, 'owner', 120), false)
   assert.equal(canRevealStaffKioskPin('owner@vre-vietnam.com', 'owner', 120), true)
   assert.equal(canRevealStaffKioskPin('admin@vre-vietnam.com', 'admin', 100), true)
   assert.equal(canRevealStaffKioskPin('office@vre-vietnam.com', 'cashier', 20), true)
   assert.equal(canRevealStaffKioskPin('manager@vre-vietnam.com', 'manager', 80), false)
   assert.equal(canRevealStaffKioskPin('viewer@vre-vietnam.com', 'viewer', 20), false)
+})
+
+test('office staff can support standard employees, while manager PIN visibility requires an admin', () => {
+  const staff = { kiosk_access_role: 'staff', kiosk_manager_access_granted: false }
+  const manager = { kiosk_access_role: 'manager', kiosk_manager_access_granted: true }
+  assert.equal(canRevealStaffKioskPinForEmployee('office@vre-vietnam.com', 'cashier', 20, staff), true)
+  assert.equal(canRevealStaffKioskPinForEmployee('office@vre-vietnam.com', 'cashier', 20, manager), false)
+  assert.equal(canRevealStaffKioskPinForEmployee('office@vre-vietnam.com', 'cashier', 20, { ...staff, kiosk_manager_access_granted: true }), false)
+  assert.equal(canRevealStaffKioskPinForEmployee('office@vre-vietnam.com', 'cashier', 20, {}), false)
+  assert.equal(canRevealStaffKioskPinForEmployee('office@vre-vietnam.com', 'cashier', 0, staff), false)
+  assert.equal(canRevealStaffKioskPinForEmployee('admin@vre-vietnam.com', 'admin', 100, manager), true)
+  assert.equal(canRevealStaffKioskPinForEmployee(STAFF_KIOSK_EMAIL, 'owner', 120, manager), false)
 })
