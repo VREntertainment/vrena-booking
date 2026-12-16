@@ -4,7 +4,7 @@ import {
   staffKioskCurrentRank,
   staffKioskJsonError,
 } from '@/lib/security/staffKioskServer'
-import { canConfigureStaffKioskPin, canRevealStaffKioskPin } from '@/lib/staffKioskScope'
+import { canConfigureStaffKioskPin, canRevealStaffKioskPin, canRevealStaffKioskPinForEmployee } from '@/lib/staffKioskScope'
 import {
   isStaffKioskEligibleEmployee,
   STAFF_KIOSK_ELIGIBILITY_MESSAGE,
@@ -25,11 +25,11 @@ export async function GET(request: NextRequest) {
 
   try {
     const [{ data: profile, error: profileError }, rank, { data: employee, error: employeeError }] = await Promise.all([
-      auth.adminClient.from('profiles').select('role').eq('id', auth.user.id).maybeSingle(),
+      auth.adminClient.from('profiles').select('role').eq('id', auth.user.id).is('deleted_at', null).maybeSingle(),
       staffKioskCurrentRank(auth),
       auth.adminClient
         .from('staff_employee_profiles')
-        .select('department, kiosk_staff_access_granted, kiosk_manager_access_granted')
+        .select('department, kiosk_staff_access_granted, kiosk_manager_access_granted, kiosk_access_role')
         .eq('profile_id', profileId)
         .eq('active', true)
         .is('deleted_at', null)
@@ -41,6 +41,9 @@ export async function GET(request: NextRequest) {
       return staffKioskJsonError('Owner, Admin, or Office Staff access required.', 403)
     }
     if (!employee) return staffKioskJsonError('Active employee HR file not found.', 404)
+    if (!canRevealStaffKioskPinForEmployee(auth.user.email, profile?.role, rank, employee)) {
+      return staffKioskJsonError('Owner or Admin access required for this PIN.', 403)
+    }
     if (!isStaffKioskEligibleEmployee(employee)) {
       return staffKioskJsonError(STAFF_KIOSK_ELIGIBILITY_MESSAGE, 409)
     }
