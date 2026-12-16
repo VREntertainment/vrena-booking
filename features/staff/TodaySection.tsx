@@ -58,6 +58,7 @@ import { visitCopy, visitProgress } from '../../lib/staffVisit'
 import { ButtonIconText } from './shared'
 
 export type TodaySectionProps = {
+  playedGames: ReadonlyMap<string, string>
   onEditBooking: (sessionId: string) => void
   resolveBookingPayment: (order: import('../../lib/staff/types').StaffOrder, action: BookingPaymentAction) => void
   text: StaffConsoleCopy
@@ -105,6 +106,7 @@ export type TodaySectionProps = {
 }
 
 export default function TodaySection({
+  playedGames,
   text,
   operationsDate,
   setOperationsDate,
@@ -226,7 +228,7 @@ export default function TodaySection({
           const terminal = order && ['cancelled', 'refunded', 'no_show', 'completed'].includes(order.order_status)
           const detailsId = `visit-details-${session.id}`
           const detailLabel = vi ? 'Chi tiết lượt chơi' : 'Visit details'
-          const gameName = sessionGameName(session, games, text)
+          const gameName = (playedGames.get(session.id) ?? sessionGameName(session, games, text)) || text.gameFallback
           const setExpanded = (expanded: boolean) => setExpandedOperationSessions((current) => ({ ...current, [session.id]: expanded }))
           const showStatusConfirmation = order && statusConfirmation?.id === session.id
           const showPayment = order && paymentOrderId === order.id

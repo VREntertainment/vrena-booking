@@ -10,6 +10,7 @@ import { customerBookingDurations } from '../lib/customerBookingDurations'
 import { gameGuidePosters } from '../lib/gameGuidePosters'
 import { gameGuideCopy } from '../lib/gameGuideCopy'
 
+import { useStaffPlayedGames } from '../hooks/useStaffPlayedGames'
 import { useStaffLocations } from '../hooks/useStaffLocations'
 import AnvioBadge from './AnvioBadge'
 import { gameCategoryDisplay } from '../lib/gameGuideCatalog'
@@ -4135,6 +4136,9 @@ function BookingWorkspace({
     if (venue) return schedulePostEffectStateUpdate(() => applyStaffCalendarVenue(venue))
   }, [activeView, createSessionMode, sharedKioskAccount, staffLocationAllowed, staffLocations])
   const canManageCalendarBookings = staffLocationAllowed && canAccessStaffConsole && (sharedKioskAccount ? ['staff', 'manager'].includes(kioskOperator?.accessRole || '') : staffAccessRank >= 50)
+  const calendarIds = useMemo(() => calendarSessions.map(session => session.id), [calendarSessions])
+  const playedGames = useStaffPlayedGames(canManageCalendarBookings && activeView === 'create' && createSessionMode === 'calendar'
+    ? calendarScope + '|' + bookingVenue + '|' + calendarWeekStart : '', calendarIds)
   const venueOpenMinutes = isHaDoBookingVenue ? OPEN_MINUTES : CAFE_OPEN_MINUTES
   const venueCloseMinutes = isHaDoBookingVenue ? CLOSE_MINUTES : CAFE_CLOSE_MINUTES
   const calendarStepMinutes = isHaDoBookingVenue ? TIME_STEP_MINUTES : CAFE_TIME_STEP_MINUTES
@@ -5785,7 +5789,8 @@ function BookingWorkspace({
                             })}
                             {daySessions.map((session) => {
                               const categoryText = bookingCategoryCopy[language]
-                              const gameTitles = selectedBookingGames(session).map((id) => brandedGameName(id, gameGuideCatalog.find((game) => game.id === id)?.title || games.find((game) => game.id === id)?.title || id)).join(', ')
+                              const recorded = playedGames.get(session.id)
+                              const gameTitles = recorded ?? selectedBookingGames(session).map((id) => brandedGameName(id, gameGuideCatalog.find((game) => game.id === id)?.title || games.find((game) => game.id === id)?.title || id)).join(', ')
                               const categoryLabel = categoryText[bookingCategory(session)]
                               const isTicket = isTicketSession(session)
                               const start = timeToMinutes(session.start_time)
@@ -5809,7 +5814,8 @@ function BookingWorkspace({
 
                               return (
                                 <button
-                                  aria-label={calendarSessionLabel}
+                                  aria-label={recorded ? calendarSessionLabel + ' · ' + recorded : calendarSessionLabel}
+                                  data-played={recorded ? 'true' : undefined}
                                   className={isTicket ? 'calendar-session-block ticket' : 'calendar-session-block'}
                                   data-calendar-density={compactBooking ? 'time-only' : 'full'}
                                   data-calendar-short={visibleEnd - visibleStart < 30}

@@ -1,5 +1,6 @@
 'use client'
 
+import { bookingSaved } from '../hooks/useStaffPlayedGames'
 import { useStaffLocations } from '../hooks/useStaffLocations'
 
 import StaffGamesPlayed, { type PlayedGamesDraft } from './staff/StaffGamesPlayed'
@@ -56,6 +57,7 @@ export default function StaffCalendarBookingDialog({ sessionId, language, onClos
   const dialog = useRef<HTMLDialogElement>(null)
   const formId = useId()
   const busy = useRef(false)
+  const [savedGames, setSavedGames] = useState('')
   const gamesPlayedDraft = useRef<PlayedGamesDraft | null>(null)
   const originalDraft = useRef<Draft | null>(null)
   const { locations } = useStaffLocations()
@@ -257,6 +259,7 @@ export default function StaffCalendarBookingDialog({ sessionId, language, onClos
           p_session_id: sessionId, p_game_ids: played.gameIds, p_expected_updated_at: played.expectedUpdatedAt,
         })
         if (result.error) throw new Error(result.error.message)
+        bookingSaved()
         onSaved(draft.date, false, draft.venue)
         return
       }
@@ -280,6 +283,7 @@ export default function StaffCalendarBookingDialog({ sessionId, language, onClos
         total: orders[0] ? Number(prices[orders[0].id]?.total ?? orders[0].total) : session.ticket_total_price ?? null, source: 'Shared booking calendar',
         summary: deleted ? 'Booking deleted from the shared calendar.' : 'Existing booking updated from the shared calendar. Recorded payments are unchanged.',
       }).catch(() => {})
+      bookingSaved()
       onSaved(deleted ? session.date : draft.date, deleted, draft.venue)
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : String(cause))
@@ -449,8 +453,8 @@ export default function StaffCalendarBookingDialog({ sessionId, language, onClos
         <label>{text.time}<input required type="time" min={draft.allowOutsideHours ? '00:00' : staffBookingHours(draft.venue, draft.duration).min} max={draft.allowOutsideHours ? '23:59' : staffBookingHours(draft.venue, draft.duration).max} value={draft.time} onChange={(event) => patch({ time: event.target.value })} /></label>
         <label className="full calendar-outside-hours"><input type="checkbox" checked={draft.allowOutsideHours} onChange={(event) => patch({ allowOutsideHours: event.target.checked })} /><span>{text.outsideHours}</span></label>
         <details className="full calendar-games-details">
-          <summary>{text.gamesPlayed}</summary>
-          <StaffGamesPlayed draftRef={gamesPlayedDraft} sessionId={sessionId} language={language} disabled={saving || draft.venue !== session?.venue_key} />
+          <summary><span>{text.gamesPlayed}</span>{savedGames && <span className="calendar-saved-games">{savedGames}</span>}</summary>
+          <StaffGamesPlayed onSummary={setSavedGames} draftRef={gamesPlayedDraft} sessionId={sessionId} language={language} disabled={saving || draft.venue !== session?.venue_key} />
           {draft.venue !== session?.venue_key && <p className="field-help">{language === 'vi' ? 'Lưu địa điểm mới trước khi sửa trò chơi đã chơi.' : 'Save the new venue before editing games played.'}</p>}
         </details>
         <label>{text.players}<input disabled={isSimRacing} required min={1} max={64} type="number" value={draft.players} onChange={(event) => patch({ players: Number(event.target.value) })} /></label>

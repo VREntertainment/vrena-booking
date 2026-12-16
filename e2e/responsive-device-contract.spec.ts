@@ -254,6 +254,12 @@ for (const venue of ['ha-do-centrosa', 'cafe-des-stagiaires']) {
       await page.keyboard.press('Escape')
       await expect(unsaved).toBeVisible()
       await unsaved.getByRole('button', { name: 'Discard changes', exact: true }).click()
+      // Confirm is already persisted, even if unrelated edits are discarded.
+      await expect(card.locator('.calendar-session-popover')).toContainText('Laser Limbo — Team Deathmatch')
+      await expect(card).toHaveAccessibleName(/Spatial Ops — Team Deathmatch/)
+      await expect(card).not.toContainText('Games not selected')
+      if (venue === 'cafe-des-stagiaires') await expect(card.locator('.calendar-session-compact small')).toBeVisible()
+      await fitsPage(page)
       const order = await admin.from('staff_orders').insert({
         order_number: `CAL-${id}`, session_id: id, booking_date: date, booking_time: fixture.start_time,
         players_count: 4, arena_id: venue === 'ha-do-centrosa' ? 'arena-1' : 'cafe:arena-1',

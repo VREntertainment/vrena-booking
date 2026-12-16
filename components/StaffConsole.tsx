@@ -142,6 +142,7 @@ import { staffConsoleRoleRank as staffRank } from '../lib/staffRoles'
 
 import { supabase } from '../lib/supabase/client'
 import AppLoadingState from './AppLoadingState'
+import { useBookingRevision, useStaffPlayedGames } from '../hooks/useStaffPlayedGames'
 import { staffKioskCopy } from './StaffKioskGate'
 
 export default function StaffConsole({ profile, authEmail, language, kioskOperator, onKioskLock, onOpenPlayerProfile, onOpenSessionCalendar, initialBooking, onBookingCreated }: StaffConsoleProps) {
@@ -463,6 +464,13 @@ export default function StaffConsole({ profile, authEmail, language, kioskOperat
     const frame = requestAnimationFrame(() => { lastFocusedOrder.current = confirmedSummary.orderNumber; confirmedOrderRef.current?.scrollIntoView({ block: 'center', behavior: 'smooth' }); confirmedOrderRef.current?.focus({ preventScroll: true }) })
     return () => cancelAnimationFrame(frame)
   }, [currentTab, confirmedSummary, browsedOrders])
+  const reportRevision = useBookingRevision(currentTab === 'report' && reportView === 'business', true)
+  const playedIds = useMemo(() => {
+    if (currentTab === 'today') return operationSessions.map(session => session.id)
+    const rows = currentTab === 'orders' ? browsedOrders?.rows : currentTab === 'report' && reportView === 'business' ? reportSnapshot?.orders : []
+    return (rows ?? []).flatMap(order => order.session_id ? [order.session_id] : [])
+  }, [currentTab, operationSessions, browsedOrders, reportSnapshot, reportView])
+  const playedGames = useStaffPlayedGames(canCreateOrders && playedIds.length ? [profile?.id, kioskOperator?.profileId, rank, currentTab].join('|') : '', playedIds)
   const unlinkedVoucherOrderIds = useMemo(() => {
     const rows = currentTab === 'orders' ? browsedOrders?.rows : currentTab === 'report' ? reportSnapshot?.orders : currentTab === 'today' ? orders : []
     return (rows ?? []).filter(order => !order.session_id).map(order => order.id).sort()
@@ -688,6 +696,7 @@ export default function StaffConsole({ profile, authEmail, language, kioskOperat
       const unknownPayment = payments.length === 0 && order.payment_status === 'partially_paid'
       const highlighted = order.order_number === confirmedSummary?.orderNumber
       const game = games.find((item) => item.id === order.game_id)
+      const recorded = order.session_id ? playedGames.get(order.session_id) : undefined
       const voucherAction = canCreateOrders && !order.session_id && <StaffPaymentVouchers order={order} summary={unlinkedVoucherSummaries[order.id]} payments={payments} language={resolvedLanguage} onClosed={() => { if (currentTab === 'report') void loadReportData(true) }} onChanged={async () => {
         const [updated, receipts] = await Promise.all([supabase.from('staff_orders').select('*').eq('id', order.id).single(), fetchOrderPayments([order])])
         if (updated.error) throw new Error(updated.error.message)
@@ -715,7 +724,7 @@ export default function StaffConsole({ profile, authEmail, language, kioskOperat
       return <Fragment key={order.id}>
         <StaffOrderListEntry
           language={resolvedLanguage} order={order} payments={payments} paid={paid}
-          balance={unknownPayment ? null : balance} gameName={game ? brandedGameName(game.slug, game.name) : text.gameFallback}
+          balance={unknownPayment ? null : balance} gameName={(recorded ?? (game && brandedGameName(game.slug, game.name))) || text.gameFallback}
           recordPayment={canCreateOrders && canPay ? recordPayment : undefined}
           actions={actions} disabled={saving} highlighted={highlighted} rowRef={highlighted ? confirmedOrderRef : undefined}
         />
@@ -1001,9 +1010,9 @@ export default function StaffConsole({ profile, authEmail, language, kioskOperat
       return
     }
     void Promise.all([loadGames(), loadReportData(true)])
-    // Report data is intentionally refreshed only by visible range/filter state.
+    // Refresh the visible range after calendar edits, including those made in another tab.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [rank, currentTab, reportView, reportStart, reportEnd, compareEnabled, compareStart, compareEnd, dataRetry])
+  }, [rank, currentTab, reportView, reportStart, reportEnd, compareEnabled, compareStart, compareEnd, dataRetry, reportRevision])
 
 
   if (rank < 20) {
@@ -1114,6 +1123,7 @@ export default function StaffConsole({ profile, authEmail, language, kioskOperat
       />)}
 
       {currentTabReady && currentTab === 'today' && (<TodaySection
+        playedGames={playedGames}
         text={text}
         operationsDate={operationsDate}
         setOperationsDate={setOperationsDate}

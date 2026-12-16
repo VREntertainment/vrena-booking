@@ -179,3 +179,13 @@
 @media (max-width: 600px) {
   .app .calendar-client-contact-fields { grid-template-columns: minmax(0, 1fr); }
 }
+
+.app .calendar-saved-games { display: block; font-weight: 400; overflow-wrap: anywhere; }
+.app .calendar-games-details[open] .calendar-saved-games { display: none; }
+.app .calendar-session-popover { overflow-wrap: anywhere; }
+/* Keep the time readable in short or parallel lanes. Add the saved line only
+   when the card can fit it, including when the times stack vertically. */
+.app .calendar-session-block[data-calendar-density="time-only"][data-played] { container-type: size; }
+@container calendar-card ((min-width: 101px) and (min-height: 30px)) or (min-height: 40px) {
+  .app .calendar-session-block[data-calendar-density="time-only"][data-played] .calendar-session-compact > small { display: block; }
+}
