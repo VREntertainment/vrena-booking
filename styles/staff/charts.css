@@ -10,52 +10,6 @@
   width: max-content;
 }
 
-.app .staff-attendance-settings {
-  max-width: 980px;
-}
-
-.app .staff-standard-shifts {
-  display: grid;
-  gap: 8px;
-  margin-top: 10px;
-  overflow: visible;
-  position: relative;
-}
-
-.app .staff-standard-shifts > strong {
-  color: var(--vrena-neutral-600);
-  font-size: 13px;
-}
-
-.app .staff-standard-shift-row {
-  align-items: end;
-  background: var(--vrena-neutral-50);
-  border: 1px solid var(--vrena-neutral-300);
-  border-radius: 8px;
-  display: grid;
-  gap: 8px;
-  grid-template-columns: minmax(92px, 0.75fr) repeat(3, minmax(110px, 1fr));
-  padding: 8px;
-  overflow: visible;
-  position: relative;
-  z-index: 1;
-}
-
-.app .staff-standard-shift-row:focus-within {
-  z-index: 100;
-}
-
-.app .staff-standard-shift-row > strong {
-  align-self: center;
-  color: var(--vrena-neutral-950);
-  font-size: 13px;
-}
-
-.app .staff-attendance-table td,
-.app .staff-attendance-table th {
-  white-space: nowrap;
-}
-
 .app .staff-report-graphics {
   display: grid;
   grid-template-columns: minmax(0, 1.35fr) minmax(260px, 0.7fr);
@@ -727,48 +681,8 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .app .staff-attendance-summary {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .app .staff-standard-shift-row {
-    grid-template-columns: 1fr;
-  }
-
-  .app .staff-planning-toolbar {
-    align-items: stretch;
-  }
-
-  .app .staff-planning-toolbar label,
-  .app .staff-planning-actions,
-  .app .staff-planning-scope,
-  .app .staff-planning-actions button {
-    flex: 1 1 100%;
-  }
-
-  .app .staff-planning-grid {
-    min-width: 900px;
-  }
-
-  .app .staff-attendance-layout {
-    grid-template-columns: 1fr;
-  }
-
   .app .staff-employee-summary {
     grid-template-columns: 1fr;
-  }
-
-  .app .staff-attendance-row {
-    grid-template-columns: 1fr;
-  }
-
-  .app .staff-attendance-row-actions {
-    justify-content: flex-start;
-    max-width: none;
-  }
-
-  .app .staff-attendance-actions {
-    justify-content: flex-start;
   }
 
   .app .staff-operation-session {

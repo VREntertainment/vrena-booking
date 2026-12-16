@@ -27,10 +27,6 @@ values
   ('public', 'session_participants'),
   ('public', 'session_waitlist'),
   ('public', 'sessions'),
-  ('public', 'staff_attendance_approvals'),
-  ('public', 'staff_attendance_logs'),
-  ('public', 'staff_attendance_settings'),
-  ('public', 'staff_check_in_locations'),
   ('public', 'staff_discount_rules'),
   ('public', 'staff_employee_profiles'),
   ('public', 'staff_games'),
@@ -38,15 +34,12 @@ values
   ('public', 'staff_hr_documents'),
   ('public', 'staff_hr_settings'),
   ('public', 'staff_hr_setup_options'),
-  ('public', 'staff_leave_requests'),
   ('public', 'staff_loyalty_rules'),
   ('public', 'staff_order_payments'),
   ('public', 'staff_orders'),
   ('public', 'staff_payroll_items'),
   ('public', 'staff_payroll_runs'),
   ('public', 'staff_pricing_rules'),
-  ('public', 'staff_schedule_shifts'),
-  ('public', 'staff_zalo_settings'),
   ('public', 'tournament_editors'),
   ('public', 'tournament_matches'),
   ('public', 'tournament_pool_entries'),
@@ -71,7 +64,7 @@ insert into public.clubs (id,owner_id,name,visibility)
 values ('75555555-5555-4555-8555-555555555555','74444444-4444-4444-8444-444444444444','Guard public club','public');
 
 select case when
-  (select count(*) from expected_anonymous_auth_guards) = 47
+  (select count(*) from expected_anonymous_auth_guards) = 40
   and (
     select count(*)
     from expected_anonymous_auth_guards expected
@@ -79,16 +72,16 @@ select case when
       on policies.schemaname = expected.schema_name
      and policies.tablename = expected.table_name
      and policies.policyname = 'permanent accounts only'
-  ) = 47
+  ) = 40
   and (
     select count(*)
     from pg_policies
     where policyname = 'permanent accounts only'
-  ) = 47
+  ) = 40
 then
-  'ok 1 - the permanent-account guard covers exactly the 47 application and storage tables'
+  'ok 1 - the permanent-account guard covers exactly the 40 application and storage tables'
 else
-  'not ok 1 - the permanent-account guard covers exactly the 47 application and storage tables'
+  'not ok 1 - the permanent-account guard covers exactly the 40 application and storage tables'
 end;
 
 select case when (
@@ -103,7 +96,7 @@ select case when (
     and policies.roles = array['authenticated'::name]
     and position('is_anonymous' in coalesce(policies.qual, '')) > 0
     and position('is_anonymous' in coalesce(policies.with_check, '')) > 0
-) = 47 then
+) = 40 then
   'ok 2 - every guard is restrictive and checks anonymous Auth on old and new rows'
 else
   'not ok 2 - every guard is restrictive and checks anonymous Auth on old and new rows'

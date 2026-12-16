@@ -988,19 +988,8 @@
   .app .staff-accountant-export-check,
   .app .staff-accountant-export-panel button,
   .app .staff-compare-toggle,
-  .app .staff-planning-panel,
-  .app .staff-planning-scope,
-  .app .staff-planning-corner,
-  .app .staff-planning-day,
-  .app .staff-planning-staff,
-  .app .staff-planning-cell,
-  .app .staff-planning-cell-button,
-  .app .staff-shift-chip,
-  .app .staff-attendance-form,
-  .app .staff-attendance-row,
   .app .staff-employee-row,
   .app .staff-employee-selected,
-  .app .staff-standard-shift-row,
   .app .staff-report-date-modal,
   .app .staff-report-date-presets button,
   .app .staff-report-calendar-day,
@@ -1097,16 +1086,9 @@
   .app .staff-report-curve-legend,
   .app .staff-hourly-axis,
   .app .staff-comparison-list small,
-  .app .staff-planning-title span,
-  .app .staff-planning-toolbar label,
-  .app .staff-planning-scope button,
-  .app .staff-planning-day span,
-  .app .staff-planning-staff small,
   .app .staff-employee-list > .staff-helper-text,
   .app .staff-employee-row small,
   .app .staff-employee-selected > div > span,
-  .app .staff-standard-shifts > strong,
-  .app .staff-shift-chip small,
   .app .staff-report-bar-group small,
   .app .staff-weekday-bar-group small {
     color: var(--vrena-neutral-400);
@@ -1126,15 +1108,7 @@
     color: var(--vrena-neutral-100);
   }
 
-  .app .staff-standard-shift-row > strong {
-    color: var(--vrena-neutral-100);
-  }
-
   .app .staff-operations-card .staff-card-heading p,
-  .app .staff-attendance-card .staff-card-heading p,
-  .app .staff-attendance-range,
-  .app .staff-attendance-person span,
-  .app .staff-attendance-meta span,
   .app .staff-operation-time span,
   .app .staff-operation-meta span,
   .app .staff-operation-order span,
@@ -1154,12 +1128,6 @@
     color: var(--vrena-white);
   }
 
-  .app .staff-shift-chip.has-warning {
-    background: color-mix(in srgb, var(--vrena-red-400) 12%, transparent);
-    border-color: color-mix(in srgb, var(--vrena-red-400) 28%, transparent);
-  }
-
-  .app .staff-shift-chip em,
   .app .staff-warning-text {
     color: var(--vrena-red-300);
   }
@@ -1372,8 +1340,7 @@
 
   .app .staff-tabs button,
   .app .staff-tab-categories button,
-  .app .staff-commerce-switcher button,
-  .app .staff-attendance-tabs button {
+  .app .staff-commerce-switcher button {
     border-color: var(--staff-modern-border);
     background: color-mix(in srgb, var(--vrena-neutral-900) 84%, transparent);
     color: var(--vrena-neutral-100);
@@ -1381,21 +1348,14 @@
 
   .app .staff-tabs button:not(.active):hover,
   .app .staff-tab-categories button:not(.active):hover,
-  .app .staff-commerce-switcher button:not(.active):hover,
-  .app .staff-attendance-tabs button:not(.active):hover {
+  .app .staff-commerce-switcher button:not(.active):hover {
     border-color: color-mix(in srgb, var(--vrena-purple-400) 32%, transparent);
     background: var(--vrena-neutral-800);
   }
 
   .app .staff-card,
-  .app .staff-attendance-card,
-  .app .staff-planning-panel,
-  .app .staff-attendance-form,
   .app .staff-employee-selected,
-  .app .staff-attendance-settings,
-  .app .staff-attendance-row,
   .app .staff-employee-row,
-  .app .staff-standard-shift-row,
   .app .staff-checkbox-row {
     border-color: var(--staff-modern-border);
     background: var(--staff-modern-surface);
@@ -1405,9 +1365,6 @@
   .app .staff-card input:not([type="checkbox"]),
   .app .staff-card select,
   .app .staff-card textarea,
-  .app .staff-attendance-form input:not([type="checkbox"]),
-  .app .staff-attendance-form select,
-  .app .staff-attendance-form textarea,
   .app .staff-picker-shell {
     border-color: var(--staff-modern-border-strong);
     background: var(--staff-modern-soft);
@@ -1463,7 +1420,6 @@
   }
 
   .app .staff-summary-grid > div,
-  .app .staff-attendance-summary > div,
   .app .staff-price-lines,
   .app .staff-report-graph,
   .app .staff-report-card,
@@ -1485,8 +1441,6 @@
   .app .staff-hr-roster-panel,
   .app .staff-hr-workspace,
   .app .staff-hr-table-panel,
-  .app .staff-hr-week-controls,
-  .app .staff-hr-content .staff-attendance-layout > .staff-attendance-list:not(.staff-hr-roster-panel),
   .app .staff-hr-payslip {
     border-color: var(--staff-modern-border);
     background: var(--staff-modern-surface);
@@ -1561,15 +1515,6 @@
   .app .staff-hr-workspace-head {
     border-color: var(--staff-modern-border);
     background: color-mix(in srgb, var(--staff-modern-surface) 94%, transparent);
-  }
-
-  .app .staff-planning-cell-button {
-    background: color-mix(in srgb, var(--vrena-purple-400) 12%, transparent);
-  }
-
-  .app .staff-planning-scope button.active {
-    background: var(--vrena-selection-bg);
-    color: var(--vrena-selection-ink);
   }
 }
 

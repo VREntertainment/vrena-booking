@@ -1,20 +1,13 @@
 import type { staffBookingCopy } from './bookingCopy'
 import type { RefObject } from 'react'
 import type { LanguageCode } from '../i18n/languages'
-import type { ProgressivePitBracket } from '../hrPayrollPolicy'
 import type { StaffKioskOperator } from '../../components/StaffKioskGate'
 
-export type StaffTab = 'new' | 'clientProfile' | 'today' | 'attendance' | 'hr' | 'games' | 'prices' | 'discounts' | 'roles' | 'restore' | 'orders' | 'report' | 'tournaments'
+export type StaffTab = 'new' | 'clientProfile' | 'today' | 'hr' | 'games' | 'prices' | 'discounts' | 'roles' | 'restore' | 'orders' | 'report' | 'tournaments'
 
 export type StaffTabGroupId = 'operate' | 'reports' | 'team' | 'setup' | 'admin'
 
 export type StaffCommerceTab = 'discounts' | 'vouchers' | 'loyalty'
-
-export type StaffAttendanceTab = 'schedule' | 'clock' | 'timesheet' | 'leave' | 'settings'
-
-export type StaffHrTab = 'employees' | 'schedule' | 'timesheet' | 'payroll' | 'adjustments' | 'advances' | 'zalo' | 'settings'
-
-export type StaffScheduleScope = 'all' | 'department' | 'mine'
 
 export type StaffOperationScope = 'today' | 'past'
 
@@ -29,16 +22,6 @@ export type StaffReportView = 'business' | 'qr' | 'reputation'
 export type StaffReportRangePreset = 'today' | 'yesterday' | 'this_week' | 'last_week' | 'this_month' | 'last_month' | 'last_30' | 'last_60' | 'last_90'
 
 export type AccountantExportFormat = 'excel' | 'csv'
-
-export type StaffShiftTemplateId = 'opening' | 'afternoon' | 'evening' | 'full_day'
-
-export type StaffShiftTemplate = {
-  id: StaffShiftTemplateId
-  start_time: string
-  end_time: string
-  break_minutes: string
-  shift_role: string
-}
 
 export type StaffEmploymentType = 'full_time' | 'part_time' | 'contractor' | 'intern' | 'probation' | 'probation_full_time' | 'probation_part_time'
 
@@ -183,14 +166,6 @@ export type StaffLoyaltyRule = {
   notes: string | null
 }
 
-export type StaffShiftStatus = 'draft' | 'published' | 'completed' | 'cancelled'
-
-export type StaffAttendanceStatus = 'present' | 'late' | 'absent' | 'no_show' | 'leave' | 'holiday'
-
-export type StaffLeaveType = 'annual' | 'sick' | 'unpaid' | 'personal' | 'public_holiday'
-
-export type StaffLeaveStatus = 'requested' | 'approved' | 'rejected' | 'cancelled'
-
 export type StaffGender = 'female' | 'male' | 'non_binary' | 'prefer_not_to_say' | 'other'
 
 export type StaffContractStatus = 'active' | 'probation' | 'suspended' | 'ended' | 'draft'
@@ -206,63 +181,6 @@ export type StaffPayrollStatus = 'draft' | 'pending' | 'approved' | 'paid' | 'ca
 export type StaffPayrollPayCycle = 'monthly' | 'semi_monthly' | 'weekly' | 'custom'
 
 export type StaffHrDocumentType = 'profile_photo' | 'cv' | 'contract' | 'national_id' | 'payslip' | 'other'
-
-export type StaffScheduleShift = {
-  id: string
-  staff_profile_id: string
-  location: string
-  shift_role: string
-  shift_date: string
-  start_time: string
-  end_time: string
-  break_minutes: number
-  status: StaffShiftStatus
-  notes: string | null
-  created_by: string | null
-  created_at: string
-  updated_at: string
-}
-
-export type StaffAttendanceLog = {
-  id: string
-  staff_profile_id: string
-  shift_id: string | null
-  work_date: string
-  clock_in_at: string | null
-  clock_out_at: string | null
-  break_minutes: number
-  status: StaffAttendanceStatus
-  regular_minutes: number
-  overtime_minutes: number
-  night_minutes: number
-  holiday_minutes: number
-  late_minutes: number
-  early_leave_minutes: number
-  is_half_day: boolean
-  approval_status: 'pending' | 'approved'
-  approved_by: string | null
-  approved_at: string | null
-  manager_note: string | null
-  created_by: string | null
-  created_at: string
-  updated_at: string
-}
-
-export type StaffLeaveRequest = {
-  id: string
-  staff_profile_id: string
-  leave_type: StaffLeaveType
-  start_date: string
-  end_date: string
-  hours: number
-  reason: string | null
-  status: StaffLeaveStatus
-  requested_by: string | null
-  reviewed_by: string | null
-  reviewed_at: string | null
-  created_at: string
-  updated_at: string
-}
 
 export type StaffEmployeeProfile = {
   profile_id: string
@@ -327,86 +245,6 @@ export type StaffEmployeeProfile = {
   created_by: string | null
   created_at: string
   updated_at: string
-}
-
-export type StaffAttendanceSettings = {
-  id: string
-  location: string
-  standard_daily_minutes: number
-  standard_weekly_minutes: number
-  standard_break_minutes: number
-  overtime_monthly_cap_minutes: number
-  overtime_yearly_cap_minutes: number
-  night_start: string
-  night_end: string
-  annual_leave_days: number
-  half_day_enabled: boolean
-  half_day_min_minutes: number
-  half_day_max_minutes: number
-  count_late_early_on_half_day: boolean
-  late_arrival_enabled: boolean
-  late_after_minutes: number
-  early_leave_enabled: boolean
-  early_leave_before_minutes: number
-  overtime_before_shift_enabled: boolean
-  overtime_before_shift_minutes: number
-  overtime_after_shift_enabled: boolean
-  overtime_after_shift_minutes: number
-  single_clock_for_consecutive_shifts: boolean
-  work_week_start: number
-  weekly_rest_days: number[]
-  shift_templates: StaffShiftTemplate[]
-  updated_by: string | null
-  updated_at: string | null
-}
-
-export type StaffHrSettings = {
-  id: string
-  currency: string
-  standard_monthly_days: number
-  standard_monthly_hours: number
-  rest_period_minutes: number
-  normal_overtime_multiplier: number
-  night_overtime_multiplier: number
-  holiday_overtime_multiplier: number
-  lunch_allowance_vnd: number
-  annual_leave_days: number
-  employee_contribution_rate: number
-  employer_contribution_rate: number
-  pit_withholding_rate: number
-  policy_version: string
-  effective_from: string
-  policy_status: 'draft' | 'active' | 'retired'
-  legal_source_url: string | null
-  legal_reviewed_on: string | null
-  personal_deduction_vnd: number
-  dependent_deduction_vnd: number
-  short_term_pit_rate: number
-  pit_brackets: ProgressivePitBracket[]
-  employee_social_insurance_rate: number
-  employee_health_insurance_rate: number
-  employee_unemployment_insurance_rate: number
-  employer_social_insurance_rate: number
-  employer_health_insurance_rate: number
-  employer_unemployment_insurance_rate: number
-  employer_trade_union_rate: number
-  night_work_bonus_rate: number
-  night_overtime_extra_rate: number
-  leave_accrual_days_per_month: number
-  leave_qualifying_worked_days: number
-  leave_join_cutoff_day: number
-  leave_exit_cutoff_day: number
-  leave_carry_forward_month: number
-  leave_carry_forward_day: number
-  pay_period_start_day: number
-  auto_create_payroll_runs: boolean
-  auto_update_payroll_daily: boolean
-  personal_income_tax_enabled: boolean
-  social_insurance_enabled: boolean
-  last_auto_payroll_sync_on: string | null
-  payslip_note: string | null
-  updated_by: string | null
-  updated_at: string | null
 }
 
 export type StaffHrSetupOption = {
@@ -540,43 +378,6 @@ export type StaffHrDocument = {
   size_bytes: number
   uploaded_by: string | null
   created_at: string
-}
-
-export type StaffPayrollCalculation = {
-  profileId: string
-  scheduledMinutes: number
-  periodStandardMinutes: number
-  periodStandardDays: number
-  payrollBasis: 'published_schedule' | 'working_calendar'
-  workedMinutes: number
-  workedDays: number
-  mealDays: number
-  salaryPaidDays: number
-  regularMinutes: number
-  salaryPaidMinutes: number
-  overtimeMinutes: number
-  nightMinutes: number
-  holidayMinutes: number
-  paidLeaveHours: number
-  paidLeaveDays: number
-  leaveBalanceDays: number
-  restWarningCount: number
-  hourlyRate: number
-  basePay: number
-  overtimePay: number
-  mealAllowance: number
-  otherAllowances: number
-  allowances: number
-  bonuses: number
-  advances: number
-  deductions: number
-  contributionBase: number
-  employeeContributions: number
-  employerContributions: number
-  pitWithheld: number
-  grossIncome: number
-  netIncome: number
-  companyCost: number
 }
 
 export type StaffOrder = {
@@ -721,7 +522,7 @@ export type SoftDeletedRecord = {
   deleted_by_phone?: string | null
 }
 
-export type StaffDataKey = 'games' | 'prices' | 'discounts' | 'loyalty' | 'today' | 'todaySessions' | 'attendance' | 'hr' | 'orders' | 'profiles' | 'achievementAwards' | 'restore' | 'report' | 'qrReport'
+export type StaffDataKey = 'games' | 'prices' | 'discounts' | 'loyalty' | 'today' | 'todaySessions' | 'hr' | 'orders' | 'profiles' | 'achievementAwards' | 'restore' | 'report' | 'qrReport'
 
 export type StaffReportSummary = {
   bookingSources?: Array<{ source: string; bookings: number; sales: number }>

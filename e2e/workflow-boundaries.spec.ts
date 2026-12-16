@@ -32,7 +32,9 @@ test('employee access keeps access fields and generates a six-digit PIN', async 
   await expect(page.getByLabel(/Contract end date/)).toBeVisible()
   await expect(page.getByText('The PIN also expires on this date.', { exact: true })).toBeVisible()
   await expect(page.getByRole('combobox', { name: 'Access level', exact: true })).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Payroll', exact: true })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: /^(Attendance|Timesheet|Schedule|Shifts|Leave|Payroll)$/i })).toHaveCount(0)
+  await expect(page.getByRole('tab', { name: /^(Attendance|Timesheet|Schedule|Shifts|Leave)$/i })).toHaveCount(0)
+  expect((await page.request.post('/api/zalo/attendance')).status()).toBe(404)
   // The Employee Access redesign intentionally removed this configuration shortcut.
   await expect(page.getByRole('button', { name: 'Zalo Mini App', exact: true })).toHaveCount(0)
   await page.getByRole('button', { name: 'Add employee', exact: true }).click()
