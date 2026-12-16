@@ -5,7 +5,7 @@ begin;
 select '1..11';
 
 select case when (
-  select count(*) = 21
+  select count(*) = 19
   from pg_proc procedures
   join pg_namespace namespaces on namespaces.oid = procedures.pronamespace
   where namespaces.nspname = 'private'
@@ -21,8 +21,6 @@ select case when (
       'can_manage_staff_hr_document_path',
       'can_manage_tournament',
       'can_read_club_member_row',
-      'can_read_staff_attendance_row',
-      'can_read_staff_attendance_settings',
       'can_read_staff_hr_document_path',
       'can_use_club_messages',
       'can_view_session_row',
@@ -41,7 +39,7 @@ else
 end;
 
 select case when (
-  select count(*) = 21
+  select count(*) = 19
   from pg_proc procedures
   join pg_namespace namespaces on namespaces.oid = procedures.pronamespace
   where namespaces.nspname = 'public'
@@ -57,8 +55,6 @@ select case when (
       'can_manage_staff_hr_document_path',
       'can_manage_tournament',
       'can_read_club_member_row',
-      'can_read_staff_attendance_row',
-      'can_read_staff_attendance_settings',
       'can_read_staff_hr_document_path',
       'can_use_club_messages',
       'can_view_session_row',

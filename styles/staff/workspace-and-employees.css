@@ -182,12 +182,7 @@
 
 .app .staff-hr-roster-panel,
 .app .staff-hr-workspace,
-.app .staff-hr-table-panel,
-.app .staff-hr-content .staff-attendance-layout > .staff-attendance-list:not(.staff-hr-roster-panel),
-.app .staff-hr-content .staff-attendance-layout > .staff-attendance-form,
-.app .staff-hr-content .staff-attendance-layout > .staff-attendance-settings,
-.app .staff-hr-week-controls,
-.app .staff-hr-planning-panel {
+.app .staff-hr-table-panel {
   border: 0;
   border-radius: 0;
   background: transparent;
@@ -213,15 +208,13 @@
 }
 
 .app .staff-hr-payroll-layout > :first-child,
-.app .staff-hr-settings-layout > :first-child,
-.app .staff-hr-content > .staff-attendance-layout:not(.staff-hr-employee-layout):not(.staff-hr-schedule-layout) > :first-child {
+.app .staff-hr-settings-layout > :first-child {
   padding: 0 20px 0 0;
   border-right: 1px solid var(--staff-modern-border);
 }
 
 .app .staff-hr-payroll-layout > :last-child,
-.app .staff-hr-settings-layout > :last-child,
-.app .staff-hr-content > .staff-attendance-layout:not(.staff-hr-employee-layout):not(.staff-hr-schedule-layout) > :last-child {
+.app .staff-hr-settings-layout > :last-child {
   padding: 0 0 0 20px;
 }
 
@@ -909,18 +902,8 @@
   background: color-mix(in srgb, var(--vrena-cyan-600) 8%, var(--vrena-white));
 }
 
-.app .staff-hr-week-controls {
-  padding: 0 0 12px;
-  border-bottom: 1px solid var(--staff-modern-border);
-}
-
-.app .staff-hr-schedule-stack,
 .app .staff-hr-table-panel {
   gap: 14px;
-}
-
-.app .staff-hr-planning-panel {
-  padding: 0;
 }
 
 .app .staff-hr-payslip {
@@ -962,8 +945,7 @@
 
   .app .staff-hr-roster-panel,
   .app .staff-hr-payroll-layout > :first-child,
-  .app .staff-hr-settings-layout > :first-child,
-  .app .staff-hr-content > .staff-attendance-layout:not(.staff-hr-employee-layout):not(.staff-hr-schedule-layout) > :first-child {
+  .app .staff-hr-settings-layout > :first-child {
     padding: 0 0 18px;
     border-right: 0;
     border-bottom: 1px solid var(--staff-modern-border);
@@ -972,8 +954,7 @@
   .app .staff-hr-workspace,
   .app .staff-hr-content .staff-hr-employee-layout > .staff-hr-workspace,
   .app .staff-hr-payroll-layout > :last-child,
-  .app .staff-hr-settings-layout > :last-child,
-  .app .staff-hr-content > .staff-attendance-layout:not(.staff-hr-employee-layout):not(.staff-hr-schedule-layout) > :last-child {
+  .app .staff-hr-settings-layout > :last-child {
     padding: 18px 0 0;
   }
 
@@ -1148,8 +1129,6 @@
   .app .staff-hr-roster-panel,
   .app .staff-hr-workspace,
   .app .staff-hr-table-panel,
-  .app .staff-hr-week-controls,
-  .app .staff-hr-content .staff-attendance-layout > .staff-attendance-list:not(.staff-hr-roster-panel),
   .app .staff-hr-payslip {
     background: transparent;
   }

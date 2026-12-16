@@ -1,7 +1,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
-select plan(7);
+select plan(10);
 
 create temporary table retirement_archive(name text primary key);
 insert into retirement_archive values
@@ -15,33 +15,47 @@ insert into retirement_archive values
   ('staff_zalo_attendance_events'),
   ('staff_zalo_identities');
 
-create temporary table retirement_operations(name text primary key);
-insert into retirement_operations values
-  ('staff_approve_attendance_period(date,date)'),
-  ('staff_zalo_attendance_clock(uuid,text,timestamp with time zone)'),
-  ('staff_zalo_attendance_clock(uuid,text,double precision,double precision,text,timestamp with time zone)');
-
 select is(
-  (select count(*)::integer from retirement_archive where to_regclass('public.' || name) is not null),
-  9, 'all historical attendance, shift, leave and Zalo attendance relations still exist'
+  (select count(*)::integer from retirement_archive
+   where to_regclass('public.' || name) is null
+     and to_regclass('staff_hr_archive.' || name) is not null),
+  9, 'all retired records exist only outside the public API'
 );
 select ok(not exists (
-  select 1
-  from retirement_archive
-  cross join (values ('anon'), ('authenticated')) r(role_name)
-  where has_table_privilege(r.role_name, 'public.' || name, 'SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER')
-     or has_any_column_privilege(r.role_name, 'public.' || name, 'SELECT, INSERT, UPDATE, REFERENCES')
-), 'browser roles no longer have direct privileges to retired HR data');
-select ok(not exists (
   select 1 from retirement_archive
-  where not has_table_privilege('service_role', 'public.' || name, 'SELECT')
-), 'trusted service archive reads remain available for historical use');
-select ok(not exists (
-  select 1
-  from retirement_operations
   cross join (values ('anon'), ('authenticated'), ('service_role')) r(role_name)
-  where has_function_privilege(r.role_name, 'public.' || name, 'EXECUTE')
-), 'only the owner can execute retired approval or Zalo clock operations');
+  where has_schema_privilege(r.role_name, 'staff_hr_archive', 'USAGE, CREATE')
+     or has_table_privilege(r.role_name, 'staff_hr_archive.' || name, 'SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER')
+     or has_any_column_privilege(r.role_name, 'staff_hr_archive.' || name, 'SELECT, INSERT, UPDATE, REFERENCES')
+), 'neither browser nor application server roles can access the archive');
+select ok(not exists (
+  select 1 from pg_class c
+  where c.relnamespace = 'staff_hr_archive'::regnamespace and c.relkind = 'r'
+    and (not c.relrowsecurity or exists (select from pg_policy where polrelid = c.oid))
+), 'the archive has row security and no permissive venue-wide policies');
+select ok(not exists (
+  select from pg_constraint
+  where contype = 'f' and
+    ((conrelid in (select oid from pg_class where relnamespace = 'staff_hr_archive'::regnamespace))
+      <> (confrelid in (select oid from pg_class where relnamespace = 'staff_hr_archive'::regnamespace)))
+), 'no live foreign keys can change the archive or block profile edits');
+select ok(not exists (
+  select from pg_trigger t join pg_class c on c.oid = t.tgrelid
+  where c.relnamespace = 'staff_hr_archive'::regnamespace and not t.tgisinternal
+), 'clock rules and business triggers are gone');
+select ok(not exists (
+  select from pg_proc
+  where pronamespace in ('public'::regnamespace, 'private'::regnamespace)
+    and (proname in ('staff_approve_attendance_period', 'staff_zalo_attendance_clock',
+      'staff_attendance_apply_rules', 'staff_sync_payroll_draft',
+      'can_read_staff_attendance_row', 'can_read_staff_attendance_settings')
+      or prosrc ~ 'staff_(attendance_logs|schedule_shifts|leave_requests|zalo_attendance_events)')
+), 'no approval, clock, shift, leave or payroll sync routines remain');
+select ok(
+  has_function_privilege('service_role', 'public.staff_kiosk_configure_pin(uuid,uuid,text,uuid,text,text)', 'EXECUTE')
+  and to_regclass('private.staff_kiosk_pin_credentials') is not null,
+  'the kiosk PIN store and server-side configuration remain available'
+);
 select ok(
   has_function_privilege('authenticated', 'public.staff_set_employee_locations(uuid,text[])', 'EXECUTE')
   and has_function_privilege('service_role', 'public.staff_set_employee_locations(uuid,text[])', 'EXECUTE')

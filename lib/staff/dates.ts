@@ -101,33 +101,6 @@ export function rangeLabel(start: string, end: string) {
   return start === end ? shortDateLabel(start) : `${shortDateLabel(start)} - ${shortDateLabel(end)}`
 }
 
-export function attendanceWeekRange(anchor: string) {
-  const start = startOfWeek(anchor)
-  return [start, addDays(start, 6)] as const
-}
-
-export function attendanceDateRange(start: string, end: string) {
-  const normalizedStart = start || todayString()
-  const normalizedEnd = end || normalizedStart
-  const [orderedStart, orderedEnd] = normalizedStart <= normalizedEnd
-    ? [normalizedStart, normalizedEnd]
-    : [normalizedEnd, normalizedStart]
-  const maxEnd = addDays(orderedStart, 30)
-  return [orderedStart, orderedEnd > maxEnd ? maxEnd : orderedEnd] as const
-}
-
-export function attendanceRangeLength(start: string, end: string) {
-  const startTime = dateFromInput(start).getTime()
-  const endTime = dateFromInput(end).getTime()
-  if (!Number.isFinite(startTime) || !Number.isFinite(endTime)) return 7
-  return Math.max(1, Math.min(31, Math.round((endTime - startTime) / 86400000) + 1))
-}
-
-export function attendanceDateKeys(start: string, end: string) {
-  const dayCount = attendanceRangeLength(start, end)
-  return Array.from({ length: dayCount }, (_, index) => addDays(start, index))
-}
-
 export function localDateTimeIso(dateValue: string, timeValue: string) {
   const normalized = normalizeTime(timeValue) || '00:00'
   return new Date(`${dateValue}T${normalized}:00`).toISOString()

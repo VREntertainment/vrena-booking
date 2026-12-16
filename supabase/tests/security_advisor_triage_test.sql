@@ -83,9 +83,7 @@ select is(
       ('private', 'integration_settings', 'integration settings deny browser access'),
       ('public', 'bookings', 'bookings deny browser access'),
       ('public', 'message_translations', 'message translations deny browser access'),
-      ('public', 'security_rate_limits', 'security rate limits deny browser access'),
-      ('public', 'staff_zalo_attendance_events', 'staff Zalo attendance events deny browser access'),
-      ('public', 'staff_zalo_identities', 'staff Zalo identities deny browser access')
+      ('public', 'security_rate_limits', 'security rate limits deny browser access')
     )
       and cmd = 'ALL'
       and 'anon' = any(roles)
@@ -93,7 +91,7 @@ select is(
       and qual = 'false'
       and with_check = 'false'
   ),
-  6::bigint,
+  4::bigint,
   'every service-only table has an explicit browser-role deny policy'
 );
 
@@ -106,9 +104,7 @@ select is(
       ('private', 'integration_settings'),
       ('public', 'bookings'),
       ('public', 'message_translations'),
-      ('public', 'security_rate_limits'),
-      ('public', 'staff_zalo_attendance_events'),
-      ('public', 'staff_zalo_identities')
+      ('public', 'security_rate_limits')
     )
       and (
         has_table_privilege('anon', tables.oid, 'select')
@@ -134,16 +130,14 @@ select is(
       ('private', 'integration_settings'),
       ('public', 'bookings'),
       ('public', 'message_translations'),
-      ('public', 'security_rate_limits'),
-      ('public', 'staff_zalo_attendance_events'),
-      ('public', 'staff_zalo_identities')
+      ('public', 'security_rate_limits')
     )
       and has_table_privilege('service_role', tables.oid, 'select')
       and has_table_privilege('service_role', tables.oid, 'insert')
       and has_table_privilege('service_role', tables.oid, 'update')
       and has_table_privilege('service_role', tables.oid, 'delete')
   ),
-  6::bigint,
+  4::bigint,
   'trusted service clients retain CRUD access to every service-only table'
 );
 
