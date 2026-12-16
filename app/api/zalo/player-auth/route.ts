@@ -202,14 +202,14 @@ async function consumeRateLimit(
   limit: number,
   windowSeconds: number,
 ) {
-  const { error } = await adminClient.rpc('consume_rate_limit', {
+  const { data, error } = await adminClient.rpc('consume_rate_limit', {
     p_action: 'otp_request',
     p_limit: limit,
     p_window_seconds: windowSeconds,
     p_subject: subject,
   })
-  if (error) {
-    const message = cleanString(error.message, 200)
+  if (error || data?.allowed !== true) {
+    const message = error ? cleanString(error.message, 200) : 'Too many attempts'
     throw new Error(
       message.includes('Too many attempts')
         ? 'Bạn đã thử quá nhiều lần. Vui lòng chờ một phút rồi thử lại.'
@@ -339,9 +339,12 @@ export async function POST(request: NextRequest) {
 
   try {
     const ip = trustedClientIp(request.headers)
-    const tokenHash = createHash('sha256').update(accessToken).digest('hex').slice(0, 24)
-    const preAuthSubject = ip === UNKNOWN_CLIENT_IP ? `token:${tokenHash}` : `ip:${ip}`
-    await consumeRateLimit(adminClient, `zalo-player-preauth:${preAuthSubject}`, 40, 60)
+    if (ip !== UNKNOWN_CLIENT_IP) {
+      await consumeRateLimit(adminClient, `zalo-player-preauth:ip:${ip}`, 40, 60)
+    } else {
+      await consumeRateLimit(adminClient, 'zalo-player-preauth:unattributed', 180, 60)
+    }
+    await consumeRateLimit(adminClient, 'zalo-player-preauth:global', 300, 60)
 
     if (action === 'register') {
       if (body.acceptedTerms !== true) {
