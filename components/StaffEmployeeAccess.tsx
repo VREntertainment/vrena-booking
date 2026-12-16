@@ -8,10 +8,12 @@ import '../app/staff/staff.css'
 type Employee = {
   id: string | null
   name: string
+  personalEmail: string
   contractEnd: string
   role: 'manager' | 'staff'
+  roleSaved: boolean
+  kioskEligible: boolean
   pinConfigured: boolean
-  canRevealPin: boolean
   staffOnly: boolean
   venues: string[]
 }
@@ -30,7 +32,8 @@ type Directory = {
 const directoryUrl = '/api/staff/employees/record'
 
 const emptyEmployee: Employee = {
-  id: null, name: '', contractEnd: '', role: 'staff', pinConfigured: false, canRevealPin: false, staffOnly: false, venues: [],
+  id: null, name: '', personalEmail: '', contractEnd: '', role: 'staff', roleSaved: false,
+  kioskEligible: false, pinConfigured: false, staffOnly: false, venues: [],
 }
 
 async function request<T>(url: string, init?: RequestInit): Promise<T> {
@@ -54,25 +57,47 @@ function generateEmployeePin() {
   return String(sample[0] % 1_000_000).padStart(6, '0')
 }
 
+function validPersonalEmail(value: string) {
+  const email = value.trim()
+  return email.length > 0 && email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+}
+
+function maskPersonalEmail(value: string) {
+  const [localPart, domain] = value.trim().toLowerCase().split('@')
+  if (!localPart || !domain) return ''
+  const visible = localPart.slice(0, Math.min(2, localPart.length))
+  return `${visible}${'•'.repeat(Math.max(3, localPart.length - visible.length))}@${domain}`
+}
+
 export default function StaffEmployeeAccess({ language }: { language: 'en' | 'vi' }) {
   const vi = language === 'vi'
   const [directory, setDirectory] = useState<Directory>()
   const [employee, setEmployee] = useState<Employee>(emptyEmployee)
+  const [savedEmployee, setSavedEmployee] = useState<Employee>(emptyEmployee)
   const [pin, setPin] = useState('')
-  const [revealedPin, setRevealedPin] = useState('')
   const [feedback, setFeedback] = useState<Feedback>()
-  const [fieldErrors, setFieldErrors] = useState({ name: false, pin: false })
+  const [fieldErrors, setFieldErrors] = useState({ name: false, personalEmail: false, pin: false })
   const [busy, setBusy] = useState(false)
+  const [emailing, setEmailing] = useState(false)
   const [generatedPin, setGeneratedPin] = useState(false)
 
   const selectEmployee = useCallback((record: Employee) => {
     setEmployee(record)
+    setSavedEmployee(record)
     setPin(record.id ? '' : generateEmployeePin())
     setGeneratedPin(!record.id)
-    setRevealedPin('')
     setFeedback(undefined)
-    setFieldErrors({ name: false, pin: false })
+    setFieldErrors({ name: false, personalEmail: false, pin: false })
   }, [])
+
+  const hasUnsavedChanges = Boolean(pin)
+    || employee.id !== savedEmployee.id
+    || employee.name !== savedEmployee.name
+    || employee.personalEmail !== savedEmployee.personalEmail
+    || employee.contractEnd !== savedEmployee.contractEnd
+    || employee.role !== savedEmployee.role
+    || employee.venues.length !== savedEmployee.venues.length
+    || employee.venues.some((venue) => !savedEmployee.venues.includes(venue))
 
   const load = useCallback(async (id?: string) => {
     const result = await request<Directory>(directoryUrl)
@@ -99,9 +124,14 @@ export default function StaffEmployeeAccess({ language }: { language: 'en' | 'vi
       event.currentTarget.querySelector<HTMLInputElement>('#hr-full-name')?.focus()
       return
     }
+    if (employee.personalEmail.trim() && !validPersonalEmail(employee.personalEmail)) {
+      setFieldErrors((errors) => ({ ...errors, personalEmail: true }))
+      event.currentTarget.querySelector<HTMLInputElement>('#hr-personal-email')?.focus()
+      return
+    }
     setBusy(true)
     setFeedback(undefined)
-    setFieldErrors({ name: false, pin: false })
+    setFieldErrors({ name: false, personalEmail: false, pin: false })
     try {
       const saved = await request<{ id: string }>(directoryUrl, {
         method: 'POST',
@@ -109,7 +139,6 @@ export default function StaffEmployeeAccess({ language }: { language: 'en' | 'vi
       })
       setPin('')
       setGeneratedPin(false)
-      setRevealedPin('')
       await load(saved.id)
       window.dispatchEvent(new Event('staff-locations-updated'))
       setFeedback({ tone: 'success', message: vi ? 'Đã lưu quyền truy cập.' : 'Employee access saved.' })
@@ -120,17 +149,53 @@ export default function StaffEmployeeAccess({ language }: { language: 'en' | 'vi
     }
   }
 
-  async function reveal() {
-    if (!employee.id) return
+  async function emailNewPin() {
+    if (!employee.id || hasUnsavedChanges || !employee.roleSaved || !employee.kioskEligible
+      || !validPersonalEmail(employee.personalEmail)) return
+
+    const recipient = maskPersonalEmail(employee.personalEmail)
+    const confirmed = window.confirm(vi
+      ? `Tạo và gửi PIN mới cho ${employee.name} đến ${recipient}?\n\nPIN trước đó sẽ ngừng hoạt động ngay lập tức. Bạn có muốn tiếp tục không?`
+      : `Generate and email a new PIN for ${employee.name} to ${recipient}?\n\nThe previous PIN will stop working immediately. Continue?`)
+    if (!confirmed) return
+
     setBusy(true)
+    setEmailing(true)
     setFeedback(undefined)
     try {
-      const result = await request<{ pin: string | null }>(`/api/staff/kiosk/pin?profileId=${employee.id}`)
-      setRevealedPin(result.pin || '')
-      if (!result.pin) setFeedback({ tone: 'info', message: vi ? 'Chưa có mã PIN.' : 'PIN unavailable.' })
+      const result = await request<{ recipient: string }>('/api/staff/kiosk/pin/email', {
+        method: 'POST',
+        body: JSON.stringify({ profileId: employee.id }),
+      })
+      setEmployee((current) => ({ ...current, pinConfigured: true }))
+      setSavedEmployee((current) => ({ ...current, pinConfigured: true }))
+      setDirectory((current) => current ? {
+        ...current,
+        employees: current.employees.map((record) => record.id === employee.id
+          ? { ...record, pinConfigured: true }
+          : record),
+      } : current)
+      setFeedback({
+        tone: 'success',
+        message: vi
+          ? `Đã tạo PIN mới và gửi đến ${result.recipient}. PIN trước đó không còn hiệu lực.`
+          : `A new PIN was generated and emailed to ${result.recipient}. The previous PIN no longer works.`,
+      })
     } catch (error) {
-      setFeedback({ tone: 'danger', message: (error as Error).message })
+      const message = (error as Error).message
+      setFeedback({
+        tone: 'danger',
+        message: !vi ? message
+          : message.includes('PIN was reset, but email delivery failed')
+            ? 'PIN đã được đặt lại nhưng gửi email thất bại. Hãy tạo và gửi PIN mới để thử lại; PIN trước đó không còn hiệu lực.'
+            : message.includes('email is not configured')
+              ? 'Chưa cấu hình dịch vụ gửi email PIN. Hãy cấu hình dịch vụ email trước khi đặt lại PIN.'
+              : message.includes('reset recently')
+                ? 'PIN này vừa được đặt lại. Vui lòng chờ trước khi thử lại.'
+                : `Không thể tạo và gửi PIN mới. ${message}`,
+      })
     } finally {
+      setEmailing(false)
       setBusy(false)
     }
   }
@@ -150,7 +215,23 @@ export default function StaffEmployeeAccess({ language }: { language: 'en' | 'vi
     },
   ].filter((group) => group.records.length > 0)
   const selectedGroup = groups.find((group) => group.records.some((record) => record.id === employee.id))
-  const { name: nameError, pin: pinError } = fieldErrors
+  const { name: nameError, personalEmail: personalEmailError, pin: pinError } = fieldErrors
+  const savedEmailIsValid = validPersonalEmail(employee.personalEmail)
+  const emailPinDisabled = busy || !employee.id || !savedEmailIsValid || !employee.roleSaved
+    || !employee.kioskEligible || hasUnsavedChanges
+  const emailPinHelp = !employee.id
+    ? (vi ? 'Lưu hồ sơ nhân viên trước khi gửi PIN.' : 'Save the employee before emailing a PIN.')
+    : !savedEmailIsValid
+      ? (vi ? 'Nhập địa chỉ email cá nhân hợp lệ và lưu thay đổi trước.' : 'Enter a valid personal email and save it first.')
+      : !employee.roleSaved
+        ? (vi ? 'Đặt cấp quyền và PIN, sau đó lưu trước.' : 'Set an access level and PIN, then save first.')
+        : !employee.kioskEligible
+          ? (vi ? 'Nhân viên này chưa đủ điều kiện truy cập PIN tại cửa hàng.' : 'This employee is not eligible for store PIN access.')
+          : hasUnsavedChanges
+            ? (vi ? 'Lưu các thay đổi trước khi tạo PIN mới.' : 'Save pending changes before generating a new PIN.')
+            : (vi
+                ? `PIN mới sẽ được gửi đến ${maskPersonalEmail(employee.personalEmail)} và PIN trước đó sẽ ngừng hoạt động.`
+                : `The new PIN will go to ${maskPersonalEmail(employee.personalEmail)} and the previous PIN will stop working.`)
 
   return (
     <section className="section staff-console hr-access" data-testid="staff-console" aria-labelledby="hr-access-title">
@@ -235,6 +316,20 @@ export default function StaffEmployeeAccess({ language }: { language: 'en' | 'vi
                         }} />
                       {nameError && <span className="hr-access-error" id="hr-name-error">{vi ? 'Nhập họ và tên.' : 'Enter the employee’s full name.'}</span>}
                     </label>
+                    {directory.canEdit && <label className="hr-access-field" htmlFor="hr-personal-email">
+                      <span>{vi ? 'Email cá nhân (không bắt buộc)' : 'Personal email (optional)'}</span>
+                      <input id="hr-personal-email" type="email" inputMode="email" autoComplete="email" maxLength={254}
+                        value={employee.personalEmail} aria-invalid={personalEmailError || undefined}
+                        aria-describedby={personalEmailError ? 'hr-personal-email-error' : 'hr-personal-email-help'}
+                        onInvalid={() => setFieldErrors((errors) => ({ ...errors, personalEmail: true }))}
+                        onChange={(event) => {
+                          if (personalEmailError) setFieldErrors((errors) => ({ ...errors, personalEmail: false }))
+                          setEmployee({ ...employee, personalEmail: event.target.value })
+                        }} />
+                      {personalEmailError
+                        ? <span className="hr-access-error" id="hr-personal-email-error">{vi ? 'Nhập địa chỉ email hợp lệ hoặc để trống.' : 'Enter a valid email address or leave it blank.'}</span>
+                        : <span className="hr-access-help" id="hr-personal-email-help">{vi ? 'PIN mới chỉ được gửi đến địa chỉ đã lưu này.' : 'New PINs are sent only to this saved address.'}</span>}
+                    </label>}
                     <label className="hr-access-field">
                       <span>{vi ? 'Ngày hết hạn hợp đồng (không bắt buộc)' : 'Contract end date (optional)'}</span>
                       <input type="date" value={employee.contractEnd} readOnly={!directory.canEdit} aria-describedby="hr-contract-help"
@@ -273,7 +368,7 @@ export default function StaffEmployeeAccess({ language }: { language: 'en' | 'vi
                   </fieldset>
                 </div>
 
-                {(directory.canEdit || (employee.pinConfigured && employee.canRevealPin)) && (
+                {directory.canEdit && (
                   <div className="hr-access-section">
                     <h4>{vi ? 'Mã PIN đăng nhập' : 'Sign-in PIN'}</h4>
                     {directory.canEdit && (
@@ -297,15 +392,17 @@ export default function StaffEmployeeAccess({ language }: { language: 'en' | 'vi
                       {directory.canEdit && <button type="button" className="secondary" onClick={() => {
                         setPin(generateEmployeePin())
                         setGeneratedPin(true)
-                        setRevealedPin('')
                         if (pinError) setFieldErrors((errors) => ({ ...errors, pin: false }))
                         setFeedback({ tone: 'info', message: vi ? 'Đã tạo PIN mới. Lưu để áp dụng.' : 'New PIN generated. Save to apply it.' })
                       }}>{vi ? 'Tạo PIN ngẫu nhiên' : 'Generate random PIN'}</button>}
-                      {employee.pinConfigured && employee.canRevealPin && <button type="button" className="secondary" onClick={() => revealedPin ? setRevealedPin('') : void reveal()}>
-                        {revealedPin ? (vi ? 'Ẩn PIN' : 'Hide PIN') : (vi ? 'Hiện PIN' : 'Show PIN')}
-                      </button>}
-                      {revealedPin && <output className="hr-access-pin-value" aria-label={vi ? 'PIN hiện tại' : 'Current PIN'}>{revealedPin}</output>}
+                      <button type="button" className="secondary" disabled={emailPinDisabled}
+                        aria-describedby="hr-pin-email-help" onClick={() => void emailNewPin()}>
+                        {emailing
+                          ? (vi ? 'Đang tạo và gửi…' : 'Generating and sending…')
+                          : (vi ? 'Tạo và gửi PIN mới qua email' : 'Generate and email new PIN')}
+                      </button>
                     </div>
+                    <p className="hr-access-help" id="hr-pin-email-help">{emailPinHelp}</p>
                   </div>
                 )}
                 <div className="hr-access-footer">
