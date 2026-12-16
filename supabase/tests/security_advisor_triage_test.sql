@@ -3,7 +3,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
 
-select plan(8);
+select plan(9);
 
 select is(
   (
@@ -165,6 +165,7 @@ select is(
       and has_function_privilege('anon', procedures.oid, 'execute')
   ),
   array[
+    'public.admit_payment_voucher_booking(p_name text, p_code text, p_request_id uuid)',
     'public.booking_arena_occupancy(p_from date, p_to date)',
     'public.booking_calendar_list_page(p_start_date date, p_end_date date, p_limit integer, p_offset integer, p_include_blocked_times boolean)',
     'public.centre_mall_availability(p_date date, p_staff boolean)',
@@ -187,6 +188,12 @@ select is(
     'public.ticket_loyalty_earn_quote(p_game_id text, p_booking_date date, p_paid_total integer, p_player_count integer)'
   ]::text[],
   'the anonymous SECURITY DEFINER surface matches the reviewed public RPC allowlist'
+);
+
+select ok(
+  not has_table_privilege('anon', 'private.payment_voucher_booking_admission', 'select, insert, update, delete')
+  and not has_table_privilege('authenticated', 'private.payment_voucher_booking_admission', 'select, insert, update, delete'),
+  'The narrow public voucher RPC does not expose its private data or grant table access'
 );
 
 select * from finish();
