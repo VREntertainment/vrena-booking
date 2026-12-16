@@ -161,6 +161,7 @@ select case when (
     and procedures.prosecdef
     and has_function_privilege('authenticated', procedures.oid, 'execute')
 ) = array[
+  'admit_payment_voucher_booking(text,text,uuid)',
   'booking_arena_occupancy(date,date)',
   'booking_calendar_list_page(date,date,integer,integer,boolean)',
   'centre_mall_availability(date,boolean)',
