@@ -1,10 +1,11 @@
+import { randomInt } from 'node:crypto'
 import type { NextRequest } from 'next/server'
 import {
   authenticateStaffKioskRequest,
   staffKioskCurrentRank,
   staffKioskJsonError,
 } from '@/lib/security/staffKioskServer'
-import { canRevealStaffKioskPin, canRevealStaffKioskPinForEmployee } from '@/lib/staffKioskScope'
+import { canConfigureStaffKioskPin } from '@/lib/staffKioskScope'
 import { maskEmailAddress, sendStaffPinEmail } from '@/lib/staffPinEmail'
 import {
   isStaffKioskEligibleEmployee,
@@ -39,27 +40,20 @@ export async function POST(request: NextRequest) {
   if (!/^[0-9a-f-]{36}$/i.test(profileId)) return staffKioskJsonError('Choose an employee HR file.', 400)
 
   try {
-    const [{ data: actorProfile, error: actorError }, rank] = await Promise.all([
-      auth.adminClient.from('profiles').select('role').eq('id', auth.user.id).is('deleted_at', null).maybeSingle(),
-      staffKioskCurrentRank(auth),
-    ])
-    if (actorError) throw new Error(actorError.message)
-    if (!canRevealStaffKioskPin(auth.user.email, actorProfile?.role, rank)) {
-      return staffKioskJsonError('Owner, Admin, or Office Staff access required.', 403)
+    const rank = await staffKioskCurrentRank(auth)
+    if (!canConfigureStaffKioskPin(auth.user.email, rank)) {
+      return staffKioskJsonError('Sign in with an individual Owner or Admin account to reset employee PINs.', 403)
     }
 
     const { data: employee, error: employeeError } = await auth.adminClient
       .from('staff_employee_profiles')
-      .select('profile_id, legal_name, personal_email, department, kiosk_staff_access_granted, kiosk_manager_access_granted, kiosk_access_role, kiosk_pin_configured_at, active, deleted_at')
+      .select('legal_name, personal_email, department, kiosk_staff_access_granted, kiosk_manager_access_granted, kiosk_access_role')
       .eq('profile_id', profileId)
       .eq('active', true)
       .is('deleted_at', null)
       .maybeSingle()
     if (employeeError) throw new Error(employeeError.message)
     if (!employee) return staffKioskJsonError('Active employee HR file not found.', 404)
-    if (!canRevealStaffKioskPinForEmployee(auth.user.email, actorProfile?.role, rank, employee)) {
-      return staffKioskJsonError('Owner or Admin access required for this PIN.', 403)
-    }
     if (!isStaffKioskEligibleEmployee(employee)) {
       return staffKioskJsonError(STAFF_KIOSK_ELIGIBILITY_MESSAGE, 409)
     }
@@ -68,8 +62,8 @@ export async function POST(request: NextRequest) {
     if (!validEmail(recipientEmail)) {
       return staffKioskJsonError('Save a valid personal email in this employee HR file first.', 409)
     }
-    if (!employee.kiosk_pin_configured_at || (employee.kiosk_access_role !== 'manager' && employee.kiosk_access_role !== 'staff')) {
-      return staffKioskJsonError('Create an employee PIN before sending it by email.', 409)
+    if (employee.kiosk_access_role !== 'manager' && employee.kiosk_access_role !== 'staff') {
+      return staffKioskJsonError('Choose Manager or Staff access before resetting this PIN.', 409)
     }
 
     const { error: rateLimitError } = await auth.adminClient.rpc('consume_rate_limit', {
@@ -82,30 +76,28 @@ export async function POST(request: NextRequest) {
       const isRateLimited = rateLimitError.message.includes('Too many attempts')
       return staffKioskJsonError(
         isRateLimited
-          ? 'This PIN was emailed recently. Please wait before sending it again.'
+          ? 'This PIN was reset recently. Please wait before resetting it again.'
           : 'PIN email security checks are temporarily unavailable.',
         isRateLimited ? 429 : 503,
       )
     }
 
-    const { data: revealed, error: revealError } = await auth.adminClient.rpc('staff_kiosk_reveal_pin', {
+    const pin = String(randomInt(1_000_000)).padStart(6, '0')
+    const { error: configureError } = await auth.adminClient.rpc('staff_kiosk_configure_pin', {
+      p_access_role: employee.kiosk_access_role,
       p_actor_profile_id: auth.user.id,
       p_actor_user_id: auth.user.id,
       p_operator_token_hash: null,
+      p_pin: pin,
       p_profile_id: profileId,
     })
-    if (revealError) return staffKioskJsonError(revealError.message, 400)
-    const pinResult = revealed && typeof revealed === 'object' ? revealed as Record<string, unknown> : {}
-    const pin = typeof pinResult.pin === 'string' ? pinResult.pin : ''
-    if (pinResult.available !== true || !/^\d{6}$/.test(pin)) {
-      return staffKioskJsonError('No PIN is configured for this employee.', 409)
-    }
+    if (configureError) return staffKioskJsonError(configureError.message, 400)
 
     const recipientDomain = recipientEmail.split('@')[1] || ''
     const { error: requestAuditError } = await auth.adminClient.from('audit_logs').insert({
       actor_user_id: auth.user.id,
       auth_user_id: auth.user.id,
-      action: 'kiosk_pin_email_requested',
+      action: 'kiosk_pin_reset_email_requested',
       entity_type: 'staff_employee_profiles',
       entity_id: profileId,
       new_value: { recipient_domain: recipientDomain },
@@ -130,7 +122,7 @@ export async function POST(request: NextRequest) {
     const { error: deliveredAuditError } = await auth.adminClient.from('audit_logs').insert({
       actor_user_id: auth.user.id,
       auth_user_id: auth.user.id,
-      action: 'kiosk_pin_emailed',
+      action: 'kiosk_pin_reset_emailed',
       entity_type: 'staff_employee_profiles',
       entity_id: profileId,
       new_value: { recipient_domain: recipientDomain },
@@ -143,7 +135,7 @@ export async function POST(request: NextRequest) {
       headers: { 'Cache-Control': 'no-store, private' },
     })
   } catch (error) {
-    console.error('Employee PIN email request failed.', error instanceof Error ? error.name : 'UnknownError')
-    return staffKioskJsonError('Could not send employee PIN email.', 500)
+    console.error('Employee PIN reset email request failed.', error instanceof Error ? error.name : 'UnknownError')
+    return staffKioskJsonError('Could not reset and send the employee PIN.', 500)
   }
 }

@@ -11,7 +11,6 @@ type Employee = {
   contractEnd: string
   role: 'manager' | 'staff'
   pinConfigured: boolean
-  canRevealPin: boolean
   staffOnly: boolean
   venues: string[]
 }
@@ -30,7 +29,7 @@ type Directory = {
 const directoryUrl = '/api/staff/employees/record'
 
 const emptyEmployee: Employee = {
-  id: null, name: '', contractEnd: '', role: 'staff', pinConfigured: false, canRevealPin: false, staffOnly: false, venues: [],
+  id: null, name: '', contractEnd: '', role: 'staff', pinConfigured: false, staffOnly: false, venues: [],
 }
 
 async function request<T>(url: string, init?: RequestInit): Promise<T> {
@@ -59,7 +58,6 @@ export default function StaffEmployeeAccess({ language }: { language: 'en' | 'vi
   const [directory, setDirectory] = useState<Directory>()
   const [employee, setEmployee] = useState<Employee>(emptyEmployee)
   const [pin, setPin] = useState('')
-  const [revealedPin, setRevealedPin] = useState('')
   const [feedback, setFeedback] = useState<Feedback>()
   const [fieldErrors, setFieldErrors] = useState({ name: false, pin: false })
   const [busy, setBusy] = useState(false)
@@ -69,7 +67,6 @@ export default function StaffEmployeeAccess({ language }: { language: 'en' | 'vi
     setEmployee(record)
     setPin(record.id ? '' : generateEmployeePin())
     setGeneratedPin(!record.id)
-    setRevealedPin('')
     setFeedback(undefined)
     setFieldErrors({ name: false, pin: false })
   }, [])
@@ -109,25 +106,9 @@ export default function StaffEmployeeAccess({ language }: { language: 'en' | 'vi
       })
       setPin('')
       setGeneratedPin(false)
-      setRevealedPin('')
       await load(saved.id)
       window.dispatchEvent(new Event('staff-locations-updated'))
       setFeedback({ tone: 'success', message: vi ? 'Đã lưu quyền truy cập.' : 'Employee access saved.' })
-    } catch (error) {
-      setFeedback({ tone: 'danger', message: (error as Error).message })
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  async function reveal() {
-    if (!employee.id) return
-    setBusy(true)
-    setFeedback(undefined)
-    try {
-      const result = await request<{ pin: string | null }>(`/api/staff/kiosk/pin?profileId=${employee.id}`)
-      setRevealedPin(result.pin || '')
-      if (!result.pin) setFeedback({ tone: 'info', message: vi ? 'Chưa có mã PIN.' : 'PIN unavailable.' })
     } catch (error) {
       setFeedback({ tone: 'danger', message: (error as Error).message })
     } finally {
@@ -273,7 +254,7 @@ export default function StaffEmployeeAccess({ language }: { language: 'en' | 'vi
                   </fieldset>
                 </div>
 
-                {(directory.canEdit || (employee.pinConfigured && employee.canRevealPin)) && (
+                {directory.canEdit && (
                   <div className="hr-access-section">
                     <h4>{vi ? 'Mã PIN đăng nhập' : 'Sign-in PIN'}</h4>
                     {directory.canEdit && (
@@ -297,14 +278,9 @@ export default function StaffEmployeeAccess({ language }: { language: 'en' | 'vi
                       {directory.canEdit && <button type="button" className="secondary" onClick={() => {
                         setPin(generateEmployeePin())
                         setGeneratedPin(true)
-                        setRevealedPin('')
                         if (pinError) setFieldErrors((errors) => ({ ...errors, pin: false }))
                         setFeedback({ tone: 'info', message: vi ? 'Đã tạo PIN mới. Lưu để áp dụng.' : 'New PIN generated. Save to apply it.' })
                       }}>{vi ? 'Tạo PIN ngẫu nhiên' : 'Generate random PIN'}</button>}
-                      {employee.pinConfigured && employee.canRevealPin && <button type="button" className="secondary" onClick={() => revealedPin ? setRevealedPin('') : void reveal()}>
-                        {revealedPin ? (vi ? 'Ẩn PIN' : 'Hide PIN') : (vi ? 'Hiện PIN' : 'Show PIN')}
-                      </button>}
-                      {revealedPin && <output className="hr-access-pin-value" aria-label={vi ? 'PIN hiện tại' : 'Current PIN'}>{revealedPin}</output>}
                     </div>
                   </div>
                 )}

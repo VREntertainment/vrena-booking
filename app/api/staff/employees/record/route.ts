@@ -4,7 +4,7 @@ import {
   staffKioskCurrentRank,
   staffKioskJsonError,
 } from '@/lib/security/staffKioskServer'
-import { canConfigureStaffKioskPin, canRevealStaffKioskPin, canRevealStaffKioskPinForEmployee } from '@/lib/staffKioskScope'
+import { canAccessStaffEmployeeDirectory, canConfigureStaffKioskPin } from '@/lib/staffKioskScope'
 
 const headers = { 'Cache-Control': 'no-store, private' }
 const uuid = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i
@@ -19,7 +19,7 @@ export async function GET(request: NextRequest) {
     adminClient.from('profiles').select('role').eq('id', user.id).is('deleted_at', null).maybeSingle(),
   ])
   if (profile.error) return staffKioskJsonError('Could not verify employee access permissions.', 500)
-  if (!canRevealStaffKioskPin(user.email, profile.data?.role, rank)) {
+  if (!canAccessStaffEmployeeDirectory(user.email, profile.data?.role, rank)) {
     return staffKioskJsonError('Employee access administration required.', 403)
   }
 
@@ -45,8 +45,7 @@ export async function GET(request: NextRequest) {
         name: employee.legal_name || '',
         contractEnd: employee.contract_end_date || '',
         role: employee.kiosk_access_role === 'manager' ? 'manager' : 'staff',
-        pinConfigured: Boolean(employee.kiosk_pin_configured_at),
-        canRevealPin: canRevealStaffKioskPinForEmployee(user.email, profile.data?.role, rank, employee),
+        pinConfigured: canEdit && Boolean(employee.kiosk_pin_configured_at),
         staffOnly: !canEdit && employee.kiosk_staff_access_granted,
         venues: assignments.data.filter((row) => row.profile_id === employee.profile_id).map((row) => row.venue_key),
       })),
