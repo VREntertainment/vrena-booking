@@ -11,6 +11,7 @@ type Employee = {
   contractEnd: string
   role: 'manager' | 'staff'
   pinConfigured: boolean
+  canRevealPin: boolean
   staffOnly: boolean
   venues: string[]
 }
@@ -29,7 +30,7 @@ type Directory = {
 const directoryUrl = '/api/staff/employees/record'
 
 const emptyEmployee: Employee = {
-  id: null, name: '', contractEnd: '', role: 'staff', pinConfigured: false, staffOnly: false, venues: [],
+  id: null, name: '', contractEnd: '', role: 'staff', pinConfigured: false, canRevealPin: false, staffOnly: false, venues: [],
 }
 
 async function request<T>(url: string, init?: RequestInit): Promise<T> {
@@ -272,7 +273,7 @@ export default function StaffEmployeeAccess({ language }: { language: 'en' | 'vi
                   </fieldset>
                 </div>
 
-                {(directory.canEdit || employee.pinConfigured) && (
+                {(directory.canEdit || (employee.pinConfigured && employee.canRevealPin)) && (
                   <div className="hr-access-section">
                     <h4>{vi ? 'Mã PIN đăng nhập' : 'Sign-in PIN'}</h4>
                     {directory.canEdit && (
@@ -300,7 +301,7 @@ export default function StaffEmployeeAccess({ language }: { language: 'en' | 'vi
                         if (pinError) setFieldErrors((errors) => ({ ...errors, pin: false }))
                         setFeedback({ tone: 'info', message: vi ? 'Đã tạo PIN mới. Lưu để áp dụng.' : 'New PIN generated. Save to apply it.' })
                       }}>{vi ? 'Tạo PIN ngẫu nhiên' : 'Generate random PIN'}</button>}
-                      {employee.pinConfigured && <button type="button" className="secondary" onClick={() => revealedPin ? setRevealedPin('') : void reveal()}>
+                      {employee.pinConfigured && employee.canRevealPin && <button type="button" className="secondary" onClick={() => revealedPin ? setRevealedPin('') : void reveal()}>
                         {revealedPin ? (vi ? 'Ẩn PIN' : 'Hide PIN') : (vi ? 'Hiện PIN' : 'Show PIN')}
                       </button>}
                       {revealedPin && <output className="hr-access-pin-value" aria-label={vi ? 'PIN hiện tại' : 'Current PIN'}>{revealedPin}</output>}
