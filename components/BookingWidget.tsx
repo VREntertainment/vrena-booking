@@ -211,7 +211,7 @@ import { cleanMessageText, equivalentMessageText } from '../lib/messageText'
 import { buildPlayerStatsShareSummary, hasShareablePlayerStats } from '../lib/playerStatsShare'
 import type { RateLimitAction } from '../lib/security/rateLimit'
 import type { BookingForm } from '../lib/staff/types'
-import { canEnterStaffConsole, canRevealStaffKioskPin, canStaffKioskOperatorAccessStaff, requiresStaffKioskPin, staffKioskCalendarLanding } from '../lib/staffKioskScope'
+import { canAccessStaffEmployeeDirectory, canEnterStaffConsole, canStaffKioskOperatorAccessStaff, requiresStaffKioskPin, staffKioskCalendarLanding } from '../lib/staffKioskScope'
 import { isStaffAdminEmail as isAdminEmail, isStaffAdminRole as isAdminRole, staffRoleRank as staffConsoleRank } from '../lib/staffRoles'
 import { setStaffKioskOperatorToken } from '../lib/supabase/client'
 import { ticketPriceBlockMinutesForDate } from '../lib/ticketTariffs'
@@ -4125,7 +4125,7 @@ function BookingWorkspace({
       })
   ))
   const canAccessHrConsole = Boolean(profile && canAccessStaffConsole
-    && canRevealStaffKioskPin(staffAccountEmail, profile.role, staffAccessRank))
+    && canAccessStaffEmployeeDirectory(staffAccountEmail, profile.role, staffAccessRank))
   const { locations: staffLocations } = useStaffLocations(canAccessStaffConsole, kioskOperator?.profileId || profile?.id || '')
   const staffLocationAllowed = !canAccessStaffConsole || staffLocations.some((location) => location.venue_key === bookingVenue)
   const applyStaffCalendarVenue = useEffectEvent(handleBookingVenueChange)

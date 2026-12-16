@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { buildStaffPinEmail, maskEmailAddress, sendStaffPinEmail } from './staffPinEmail.ts'
+import { buildStaffPinEmail, isStaffPinEmailConfigured, isValidStaffPinEmailAddress, maskEmailAddress, sendStaffPinEmail } from './staffPinEmail.ts'
 
 test('masks the saved HR email without hiding its destination domain', () => {
   assert.equal(maskEmailAddress('Employee.Name@Example.com'), 'em•••••••••••@example.com')
@@ -34,6 +34,26 @@ test('rejects malformed PINs before building an email', () => {
   }), /exactly six digits/)
 })
 
+test('validates the saved employee email used for PIN delivery', () => {
+  assert.equal(isValidStaffPinEmailAddress('employee@example.com'), true)
+  assert.equal(isValidStaffPinEmailAddress(' employee@example.com '), true)
+  assert.equal(isValidStaffPinEmailAddress('employee@localhost'), false)
+  assert.equal(isValidStaffPinEmailAddress('employee @example.com'), false)
+  assert.equal(isValidStaffPinEmailAddress(`${'a'.repeat(243)}@example.com`), false)
+})
+
+test('detects PIN email configuration before a reset is attempted', () => {
+  const original = process.env.RESEND_API_KEY
+  try {
+    delete process.env.RESEND_API_KEY
+    assert.equal(isStaffPinEmailConfigured(), false)
+    process.env.RESEND_API_KEY = 'test-only-key'
+    assert.equal(isStaffPinEmailConfigured(), true)
+  } finally {
+    if (original === undefined) delete process.env.RESEND_API_KEY
+    else process.env.RESEND_API_KEY = original
+  }
+})
 
 test('PIN delivery uses a transactional sender rather than an unrelated notification mailbox', async (t) => {
   const keys = ['RESEND_API_KEY', 'STAFF_PIN_FROM_EMAIL', 'RESEND_FROM_EMAIL', 'NOTIFICATION_FROM_EMAIL'] as const
@@ -58,5 +78,30 @@ test('PIN delivery uses a transactional sender rather than an unrelated notifica
       if (original[key] === undefined) delete process.env[key]
       else process.env[key] = original[key]
     }
+  }
+})
+
+test('surfaces a mocked provider rejection without sending real email', async (t) => {
+  const original = process.env.RESEND_API_KEY
+  try {
+    process.env.RESEND_API_KEY = 'test-only-key'
+    t.mock.method(console, 'error', () => undefined)
+    t.mock.method(globalThis, 'fetch', async () => new Response(JSON.stringify({ message: 'Quota exceeded' }), {
+      headers: { 'content-type': 'application/json' },
+      status: 429,
+    }))
+
+    await assert.rejects(
+      sendStaffPinEmail({
+        accessRole: 'staff',
+        employeeName: 'Test employee',
+        pin: '012345',
+        recipientEmail: 'test@example.com',
+      }),
+      /Could not send employee PIN email \(429\)/,
+    )
+  } finally {
+    if (original === undefined) delete process.env.RESEND_API_KEY
+    else process.env.RESEND_API_KEY = original
   }
 })
