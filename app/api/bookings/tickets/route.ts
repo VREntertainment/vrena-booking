@@ -75,6 +75,14 @@ export async function POST(request: NextRequest) {
   if (hasVoucher && (centreMall || !/^[A-Z2-9]{8}$/.test(body.paymentVoucherCode as string) || typeof body.paymentVoucherRequestId !== 'string')) {
     return reply({ error: { message: 'Enter a valid voucher code for this booking.' } }, 400)
   }
+  if (hasVoucher) {
+    const admission = await client.rpc('admit_payment_voucher_booking', {
+      p_name: body.name, p_code: body.paymentVoucherCode, p_request_id: body.paymentVoucherRequestId,
+    })
+    if (admission.error || admission.data !== true) {
+      return reply({ data: null, error: { message: 'Unable to apply the voucher right now. Please try again.' } }, 400)
+    }
+  }
   const { data, error } = hasVoucher
     ? await client.rpc('book_ticket_with_payment_voucher', { p_name: body.name, p_args: args, p_code: body.paymentVoucherCode, p_request_id: body.paymentVoucherRequestId })
     : await client.rpc(body.name, args)
