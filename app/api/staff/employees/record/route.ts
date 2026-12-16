@@ -4,7 +4,7 @@ import {
   staffKioskCurrentRank,
   staffKioskJsonError,
 } from '@/lib/security/staffKioskServer'
-import { canConfigureStaffKioskPin, canRevealStaffKioskPin } from '@/lib/staffKioskScope'
+import { canConfigureStaffKioskPin, canRevealStaffKioskPin, canRevealStaffKioskPinForEmployee } from '@/lib/staffKioskScope'
 
 const headers = { 'Cache-Control': 'no-store, private' }
 const uuid = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i
@@ -25,7 +25,7 @@ export async function GET(request: NextRequest) {
 
   const [employees, locations, assignments] = await Promise.all([
     adminClient.from('staff_employee_profiles')
-      .select('profile_id,legal_name,department,contract_end_date,kiosk_access_role,kiosk_pin_configured_at,kiosk_staff_access_granted')
+      .select('profile_id,legal_name,department,contract_end_date,kiosk_access_role,kiosk_pin_configured_at,kiosk_staff_access_granted,kiosk_manager_access_granted')
       .eq('active', true).is('deleted_at', null).order('legal_name'),
     adminClient.from('staff_locations').select('venue_key,name').eq('active', true).order('name'),
     adminClient.from('staff_employee_locations').select('profile_id,venue_key'),
@@ -46,6 +46,7 @@ export async function GET(request: NextRequest) {
         contractEnd: employee.contract_end_date || '',
         role: employee.kiosk_access_role === 'manager' ? 'manager' : 'staff',
         pinConfigured: Boolean(employee.kiosk_pin_configured_at),
+        canRevealPin: canRevealStaffKioskPinForEmployee(user.email, profile.data?.role, rank, employee),
         staffOnly: !canEdit && employee.kiosk_staff_access_granted,
         venues: assignments.data.filter((row) => row.profile_id === employee.profile_id).map((row) => row.venue_key),
       })),
