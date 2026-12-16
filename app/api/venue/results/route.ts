@@ -109,6 +109,7 @@ async function importPlayerResult(
   const { data: existing, error: existingError } = await adminClient
     .from('venue_game_results')
     .select('id, match_status')
+    .eq('venue_key', venueKey)
     .eq('source_capture_id', payload.captureId)
     .eq('player_name', player.name)
     .maybeSingle()

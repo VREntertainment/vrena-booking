@@ -79,6 +79,7 @@ export async function POST(request: NextRequest) {
   const { data: existing, error: existingError } = await adminClient
     .from('venue_result_reviews')
     .select('id, created_at')
+    .eq('venue_key', principal.venueKey)
     .eq('source_capture_id', captureId)
     .maybeSingle()
   if (existingError) {
