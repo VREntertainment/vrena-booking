@@ -258,6 +258,13 @@ test('staff booking: repeated confirmation clicks recover after a failed check',
   test.skip(testInfo.project.name !== 'chromium', 'Exercise the request lock once.')
   await loginAsAdmin(page)
   await openAdmin(page)
+  const bookingDate = page.getByLabel('Booking date', { exact: true })
+  await bookingDate.fill(futureDate(117))
+  await expect(bookingDate).toHaveValue(futureDate(117))
+  const startTime = page.getByRole('button', { name: 'Booking time', exact: true })
+  await startTime.click()
+  await page.getByRole('option', { name: '15:30', exact: true }).click()
+  await expect(startTime).toHaveText('15:30')
   await page.getByRole('checkbox', { name: 'Guest booking', exact: true }).check()
   let rateChecks = 0
   let writes = 0
@@ -299,6 +306,13 @@ test('staff booking: client contacts and available discounts follow the selectio
   let writes = 0
   await page.route('**/rest/v1/rpc/staff_create_booking_with_metadata', async (route) => { writes += 1; await route.abort() })
   await openAdmin(page)
+  const bookingDate = page.getByLabel('Booking date', { exact: true })
+  await bookingDate.fill(futureDate(117))
+  await expect(bookingDate).toHaveValue(futureDate(117))
+  const startTime = page.getByRole('button', { name: 'Booking time', exact: true })
+  await startTime.click()
+  await page.getByRole('option', { name: '15:30', exact: true }).click()
+  await expect(startTime).toHaveText('15:30')
   const name = page.getByRole('combobox', { name: 'Customer name', exact: true })
   await name.click()
   await page.getByRole('option').filter({ hasText: 'Client Alpha' }).click()
