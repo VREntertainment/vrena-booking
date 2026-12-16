@@ -73,6 +73,13 @@ function adminClient() {
   return createClient(url, serviceRoleKey, { auth: { persistSession: false, autoRefreshToken: false } })
 }
 
+async function consumeCheckoutBudget(admin: NonNullable<ReturnType<typeof adminClient>>, subject: string, limit: number) {
+  const { data, error } = await admin.rpc('consume_rate_limit', {
+    p_action: 'booking_attempt', p_limit: limit, p_window_seconds: 60, p_subject: subject,
+  })
+  return !error && data?.allowed === true
+}
+
 async function parseBody(request: NextRequest) {
   const raw = await request.text()
   if (raw.length > 16_384) throw new Error('Booking request too large.')
@@ -242,6 +249,12 @@ export async function POST(request: NextRequest) {
 
     const privateKey = process.env.ZALO_CHECKOUT_PRIVATE_KEY
     if (privateKey && data.zmp_order_id) {
+      // Already-finalized orders remain immediately readable. On a full
+      // upstream budget, preserve the normal pending/poll response.
+      if (!await consumeCheckoutBudget(admin, `zalo-checkout:status:order:${data.zmp_order_id}`, 60)
+        || !await consumeCheckoutBudget(admin, 'zalo-checkout:status:global', 300)) {
+        return reply(request, { data: { status: 'pending' }, error: null })
+      }
       const checkoutStatus = await fetchZaloOrderStatus(privateKey, data.zmp_order_id)
       if (checkoutStatus && isReservableCodOrderStatus(checkoutStatus, data.expected_amount, checkoutToken)) {
         const finalized = await finalizeZaloCheckoutSelection(admin, {
@@ -291,7 +304,7 @@ export async function POST(request: NextRequest) {
   const { data: rateLimit, error: rateLimitError } = await admin.rpc('consume_rate_limit', {
     p_action: 'booking_attempt', p_limit: 10, p_window_seconds: 60, p_subject: subject,
   })
-  if (rateLimitError || !rateLimit?.allowed) {
+  if (rateLimitError || !rateLimit?.allowed || !await consumeCheckoutBudget(admin, 'zalo-checkout:prepare:global', 180)) {
     return reply(request, { data: null, error: { message: 'Please wait before starting another Checkout.' } }, 429)
   }
 
