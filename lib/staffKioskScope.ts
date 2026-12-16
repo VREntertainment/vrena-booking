@@ -90,5 +90,16 @@ export function canConfigureStaffKioskPin(email: string | null | undefined, role
 }
 
 export function canRevealStaffKioskPin(email: string | null | undefined, role: string | null | undefined, roleRank: number) {
-  return !requiresStaffKioskPin(email) && (roleRank >= 100 || role?.trim().toLowerCase() === 'cashier')
+  return Boolean(normalizedStaffKioskEmail(email)) && !requiresStaffKioskPin(email)
+    && (roleRank >= 100 || (roleRank >= 20 && role?.trim().toLowerCase() === 'cashier'))
+}
+
+export function canRevealStaffKioskPinForEmployee(
+  email: string | null | undefined,
+  role: string | null | undefined,
+  roleRank: number,
+  employee: { kiosk_access_role?: unknown; kiosk_manager_access_granted?: unknown },
+) {
+  return canRevealStaffKioskPin(email, role, roleRank)
+    && (roleRank >= 100 || (employee.kiosk_access_role === 'staff' && employee.kiosk_manager_access_granted === false))
 }

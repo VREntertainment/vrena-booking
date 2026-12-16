@@ -4,7 +4,7 @@ import {
   staffKioskCurrentRank,
   staffKioskJsonError,
 } from '@/lib/security/staffKioskServer'
-import { canRevealStaffKioskPin } from '@/lib/staffKioskScope'
+import { canRevealStaffKioskPin, canRevealStaffKioskPinForEmployee } from '@/lib/staffKioskScope'
 import { maskEmailAddress, sendStaffPinEmail } from '@/lib/staffPinEmail'
 import {
   isStaffKioskEligibleEmployee,
@@ -40,7 +40,7 @@ export async function POST(request: NextRequest) {
 
   try {
     const [{ data: actorProfile, error: actorError }, rank] = await Promise.all([
-      auth.adminClient.from('profiles').select('role').eq('id', auth.user.id).maybeSingle(),
+      auth.adminClient.from('profiles').select('role').eq('id', auth.user.id).is('deleted_at', null).maybeSingle(),
       staffKioskCurrentRank(auth),
     ])
     if (actorError) throw new Error(actorError.message)
@@ -57,6 +57,9 @@ export async function POST(request: NextRequest) {
       .maybeSingle()
     if (employeeError) throw new Error(employeeError.message)
     if (!employee) return staffKioskJsonError('Active employee HR file not found.', 404)
+    if (!canRevealStaffKioskPinForEmployee(auth.user.email, actorProfile?.role, rank, employee)) {
+      return staffKioskJsonError('Owner or Admin access required for this PIN.', 403)
+    }
     if (!isStaffKioskEligibleEmployee(employee)) {
       return staffKioskJsonError(STAFF_KIOSK_ELIGIBILITY_MESSAGE, 409)
     }
