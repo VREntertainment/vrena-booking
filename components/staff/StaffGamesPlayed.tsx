@@ -2,12 +2,12 @@
 
 import { useEffect, useImperativeHandle, useState, type Ref } from 'react'
 import { supabase } from '../../lib/supabase/client'
-import { brandedGameName } from '../../lib/anvio'
+import { playedGameList, type PlayableGame as Option } from '../../lib/playedGameLabels'
+import { bookingSaved } from '../../hooks/useStaffPlayedGames'
 import { gameAvailableAtVenue } from '../../lib/bookingMetadata'
 import AnvioBadge from '../AnvioBadge'
 import styles from './StaffGamesPlayed.module.css'
 
-type Option = { id: string; parent_slug: string; title: string; kind: string }
 type Saved = { game_ids: string[]; updated_at: string; recording_source?: string }
 export type PlayedGamesDraft = {
   gameIds: string[]
@@ -15,7 +15,7 @@ export type PlayedGamesDraft = {
   blocked: boolean
 }
 
-export default function StaffGamesPlayed({ sessionId, language = 'en', disabled = false, draftRef }: { sessionId: string; language?: string; disabled?: boolean; draftRef?: Ref<PlayedGamesDraft | null> }) {
+export default function StaffGamesPlayed({ sessionId, language = 'en', disabled = false, draftRef, onSummary }: { onSummary?: (label: string) => void; sessionId: string; language?: string; disabled?: boolean; draftRef?: Ref<PlayedGamesDraft | null> }) {
   const vi = language === 'vi'
   const [options, setOptions] = useState<Option[]>([])
   const [selected, setSelected] = useState<string[]>([])
@@ -49,6 +49,8 @@ export default function StaffGamesPlayed({ sessionId, language = 'en', disabled 
     void load()
     return () => { cancelled = true }
   }, [sessionId, reload])
+  const summary = saved ? playedGameList(saved.game_ids, new Map(options.map(item => [item.id, item]))) : ''
+  useEffect(() => { onSummary?.(summary) }, [onSummary, summary])
   async function save() {
     if (saving || disabled || loading) return
     setSaving(true)
@@ -58,6 +60,7 @@ export default function StaffGamesPlayed({ sessionId, language = 'en', disabled 
     })
     setSaving(false)
     if (result.error) { setError(result.error.message); return }
+    bookingSaved()
     setSaved(result.data as Saved)
     setSelected((result.data as Saved).game_ids)
     setConfirmed(true)
@@ -78,11 +81,7 @@ export default function StaffGamesPlayed({ sessionId, language = 'en', disabled 
     <p>{vi ? 'Chọn tất cả trò chơi, trò chơi nhỏ và chế độ khách đã chơi.' : 'Select every game, mini-game and mode the group played.'}</p>
     {loading ? <p role="status">{vi ? 'Đang tải…' : 'Loading…'}</p> : <>
       {saved?.recording_source === 'booked_game_backfill' && <p>{vi ? 'Đã sao chép từ trò chơi đặt trước. Xác nhận lại nếu cần sửa.' : 'Copied from the booked game. Confirm again if changes are needed.'}</p>}
-      {saved && <p>{vi ? 'Đã lưu' : 'Saved'}: {saved.game_ids.length ? saved.game_ids.map(id => {
-        const item = options.find(option => option.id === id)
-        const parent = options.find(option => option.id === item?.parent_slug)
-        return item ? `${item.kind === 'game' ? '' : `${parent?.title || item.parent_slug} — `}${brandedGameName(item.parent_slug, item.title)}` : id
-      }).join('; ') : (vi ? 'Chưa có trò chơi' : 'No games recorded')}</p>}
+      {saved && <p>{vi ? 'Đã lưu' : 'Saved'}: {summary || (vi ? 'Chưa có trò chơi' : 'No games recorded')}</p>}
       <input type="search" aria-label={vi ? 'Tìm trò chơi đã chơi' : 'Search games played'} placeholder={vi ? 'Tìm trò chơi hoặc chế độ' : 'Search games or modes'} value={query} onChange={event => setQuery(event.target.value)} />
       <div className={styles.catalog}>
         {parents.map(parent => {

@@ -108,3 +108,13 @@ test('source reporting reconciles Social Media and unspecified legacy bookings a
   assert.equal(staffOrderExportRows(rows, [], new Map())[0].booking_source, 'Social Media')
   assert.equal(staffOrderExportRows(rows, [], new Map(), staffConsoleText.vi)[0].booking_source, 'Mạng xã hội')
 })
+
+test('Excel uses the saved games of the linked booking and keeps a single payment total', () => {
+  const payments = paymentMapFromRows([payment('cash', 100000, 'cash'), payment('bank', 340000, 'bank_transfer')])
+  const games = new Map([['td', 'Portal Mafia — Deathmatch; Portal Zombie'], ['cleared', '']])
+  const rows = staffOrderExportRows([order({ session_id: 'td' }), order({ id: 'b', session_id: 'cleared' })], [], payments, staffConsoleText.en, games)
+  assert.equal(rows.length, 2)
+  assert.equal(rows[0].game, games.get('td'))
+  assert.equal(rows[1].game, '')
+  assert.equal(rows[0].paid_amount, rows[0].total)
+})

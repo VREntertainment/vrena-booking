@@ -1,3 +1,4 @@
+import { loadPlayedGames } from '../../hooks/useStaffPlayedGames'
 import type { ReportsActionContext } from './reports.actions'
 import { staffConsoleText } from '../../lib/staff/copy'
 import { rangeLabel } from '../../lib/staff/dates'
@@ -8,9 +9,10 @@ import type { StaffAuditLog } from '../../lib/staff/types'
 export async function exportExcelReport(context: ReportsActionContext) {
   const { reportStart, reportEnd, text, report, reportOrders, games, reportPaymentsByOrderId } = context
 
+  const playedGames = await loadPlayedGames(reportOrders.flatMap(order => order.session_id ? [order.session_id] : []))
   await downloadExcel(`vrena-daily-report-${reportStart}-${reportEnd}.xlsx`, [
     { title: `${text.tabs.report} ${rangeLabel(reportStart, reportEnd)}`, rows: staffReportRows(report, text) },
-    { title: text.labels.orders, rows: staffOrderExportRows(reportOrders, games, reportPaymentsByOrderId, text) },
+    { title: text.labels.orders, rows: staffOrderExportRows(reportOrders, games, reportPaymentsByOrderId, text, playedGames) },
   ], text)
 }
 

@@ -61,14 +61,14 @@ export function staffReportRows(report: StaffReportSummary, text: StaffConsoleCo
   ]
 }
 
-export function staffOrderExportRows(orders: StaffOrder[], games: StaffGame[], paymentsByOrderId: Map<string, StaffOrderPayment[]>, text: StaffConsoleCopy = staffConsoleText.en) {
+export function staffOrderExportRows(orders: StaffOrder[], games: StaffGame[], paymentsByOrderId: Map<string, StaffOrderPayment[]>, text: StaffConsoleCopy = staffConsoleText.en, playedGames?: ReadonlyMap<string, string>) {
   return orders.map((order) => ({
     order_number: order.order_number,
     booking_source: bookingSourceLabel(order.booking_source, text),
     date: order.booking_date,
     time: normalizeTime(order.booking_time),
     customer: order.customer_name || order.customer_phone || order.customer_email || text.walkIn,
-    game: games.find((game) => game.id === order.game_id)?.name || '',
+    game: (order.session_id ? playedGames?.get(order.session_id) : undefined) ?? games.find((game) => game.id === order.game_id)?.name ?? '',
     players: order.players_count,
     subtotal: formatVnd(order.subtotal),
     discount: formatVnd(order.discount_total),

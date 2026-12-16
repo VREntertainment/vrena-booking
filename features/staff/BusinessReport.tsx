@@ -3,7 +3,8 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { Banknote, MapPin } from 'lucide-react'
 import { ReportToolbarMenu } from './ReportToolbarMenu'
-import { brandedGameName } from '../../lib/anvio'
+import { playedGameLabel, type PlayableGame as CatalogEntry } from '../../lib/playedGameLabels'
+import { useBookingRevision } from '../../hooks/useStaffPlayedGames'
 import { orderedRange, previousPeriodRange, reportPresetRange } from '../../lib/staff/dates'
 import { centreMallName, centreMallVenue } from '../../lib/centreMallEvent'
 import { decisionFinancial, decisionPeriod, reportDayCount, reportVenue, reportVenueKeys, type ReportVenue, type ReportVenueFilter } from '../../lib/staff/decisionReport'
@@ -25,7 +26,6 @@ type Props = {
 }
 type VenueMetric = 'revenue' | 'bookings' | 'players' | 'paidPlayers'
 type Facts = Awaited<ReturnType<typeof loadDecisionReport>>
-type CatalogEntry = { id: string; title: string; parent_slug: string; kind: string }
 type Snapshot = { key: string; current: Facts; previous: Facts | null; locations: string[]; games: CatalogEntry[] }
 const colors: Record<ReportVenue, ChartColor> = { 'ha-do-centrosa': 'hado', 'cafe-des-stagiaires': 'thao', [centreMallVenue]: 'secondary', other: 'other' }
 const wholeDate = (date: string) => new Date(`${date}T00:00:00Z`)
@@ -72,19 +72,13 @@ const labels = {
   },
 }
 
-function gameLabel(id: string, catalog: Map<string, CatalogEntry>) {
-  const game = catalog.get(id)
-  if (!game) return id
-  if (game.kind === 'game') return brandedGameName(game.parent_slug, game.title)
-  return `${catalog.get(game.parent_slug)?.title || game.parent_slug} — ${game.title}`
-}
-
 export default function BusinessReport({ start, end, compareStart, compareEnd, compare, language, text, toolbar }: Props) {
   const [selectedVenues, setSelectedVenues] = useState<ReadonlySet<ReportVenue> | null>(null)
   const [revenueBasis, setRevenueBasis] = useState<'net' | 'gross'>('net')
   const [metric, setMetric] = useState<'revenue' | 'sales' | 'bookings' | 'players' | 'paidPlayers'>('revenue')
   const [showGames, setShowGames] = useState(false)
   const [heatComparison, setHeatComparison] = useState(false)
+  const bookingRevision = useBookingRevision(true, true)
   const [snapshot, setSnapshot] = useState<Snapshot | null>(null)
   const [failed, setFailed] = useState('')
   const [retry, setRetry] = useState(0)
@@ -118,7 +112,7 @@ export default function BusinessReport({ start, end, compareStart, compareEnd, c
     }
     void load()
     return () => controller.abort()
-  }, [from, to, compare, compareFrom, compareTo, key])
+  }, [from, to, compare, compareFrom, compareTo, key, bookingRevision])
 
   const loaded = snapshot?.key === key ? snapshot : null
   const venueNames = { 'ha-do-centrosa': 'Hà Đô Centrosa', 'cafe-des-stagiaires': 'Thảo Điền', [centreMallVenue]: centreMallName, other: t.other }
@@ -224,7 +218,7 @@ export default function BusinessReport({ start, end, compareStart, compareEnd, c
     const value = parts.reduce((total, entry) => total + entry.value, 0)
     const before = reportVenueKeys.reduce((total, item) => total + (former?.[item] ?? 0), 0)
     const detail = [...parts.map((part) => `${part.label} ${count(part.value)}`), ...(previous ? [`${t.previous} ${count(before)}`] : [])].join(' · ')
-    return { id, label: gameLabel(id, catalog), value, detail, parts }
+    return { id, label: playedGameLabel(id, catalog), value, detail, parts }
   }).sort((a, b) => b.value - a.value || a.label.localeCompare(b.label))
   const venueTotals = selected
   const venuePrevious = previous ?? (loaded.previous

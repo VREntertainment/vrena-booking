@@ -161,3 +161,23 @@ test('monthly revenue starts in January, filters venues and stops at the end of 
     start: '2026-01-01', netSales: 37, grossSales: null,
   })
 })
+
+test('replacing or clearing games on one booking updates rankings without changing bookings or revenue', () => {
+  const date = '2026-12-15'
+  const sessions = { date, venue_key: 'cafe-des-stagiaires' }
+  const rows = [order('td', { booking_date: date, sessions })]
+  const report = (game_ids: string[]) => decisionPeriod(date, date, rows, [
+    { session_id: 'linked', game_ids, sessions },
+  ], 'cafe-des-stagiaires', 1, [{ sale_date: date, venue_key: sessions.venue_key, net_sales: 180000, gross_sales: 200000 }])
+  const updated = report(['portal-mafia:modes:deathmatch', 'portal-zombie'])
+  assert.equal(updated.games.get('portal-mafia:modes:deathmatch')?.['cafe-des-stagiaires'], 1)
+  assert.equal(updated.games.get('portal-zombie')?.['cafe-des-stagiaires'], 1)
+  assert.equal(updated.recordedSessions, 1)
+  assert.equal(report([]).games.size, 0)
+  for (const snapshot of [report(['city-z']), updated, report([])]) {
+    assert.equal(snapshot.bookings, 1)
+    assert.equal(snapshot.sales, 200000)
+    assert.equal(snapshot.netSales, 180000)
+    assert.equal(snapshot.grossSales, 200000)
+  }
+})
