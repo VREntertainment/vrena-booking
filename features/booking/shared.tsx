@@ -23,19 +23,9 @@ export const CONSENT_WAIVER_URL = `${VRENA_WEBSITE_URL}/consent-form`
 
 export const LEGAL_CONSENT_VERSION = '2026-07-06'
 
-export const CLUB_BANNER_MAX_BYTES = 2 * 1024 * 1024
-
-export const CLUB_BANNER_TYPES = ['image/jpeg', 'image/png', 'image/webp']
-
 export const AVATAR_IMAGE_MAX_BYTES = 2 * 1024 * 1024
 
 export const AVATAR_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp']
-
-export const CLUB_MESSAGE_MAX_LENGTH = 150
-
-export const CLUB_MESSAGE_LIMIT = 30
-
-export const SESSION_MESSAGE_PAGE_SIZE = 30
 
 export const TICKET_NEXT_AVAILABLE_SCAN_DAYS = 35
 
@@ -43,8 +33,6 @@ export type BookingWidgetProps = {
   embedded?: boolean
   externalLanguage?: LanguageCode
   initialText?: TranslationMap
-  initialSelectedPlayerId?: string
-  initialSelectedPlayerSessionId?: string
   initialView?: AppView
   initialBirthdayPackageId?: import('../../lib/birthdayPackages').BirthdayPackageId | 'custom'
   initialCentreMallSelected?: boolean
@@ -64,7 +52,7 @@ export const BOOKING_ACTIVE_VIEW_STORAGE_KEY = 'vrena.booking.activeView'
 
 export const NAVIGATION_COLLAPSE_STORAGE_KEY = 'vrena.console.sidebarCollapsed.v1'
 
-export const bookingAppViews: AppView[] = ['sessions', 'tickets', 'create', 'leaderboard', 'clubs', 'profile', 'hr', 'staff']
+export const bookingAppViews: AppView[] = ['tickets', 'create', 'profile', 'hr', 'staff']
 
 export function isBookingAppView(value: unknown): value is AppView {
   return typeof value === 'string' && bookingAppViews.includes(value as AppView)

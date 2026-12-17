@@ -103,7 +103,7 @@ select is(
   'an unrelated user cannot read another participant payment/profile row'
 );
 
-select lives_ok(
+select throws_ok(
   $$
     insert into public.session_participants (session_id, profile_id, display_name)
     values (
@@ -112,7 +112,7 @@ select lives_ok(
       'Security Attacker'
     )
   $$,
-  'a signed-in user can still join an available public session as themselves'
+  '42501', null, 'a signed-in customer cannot join a session directly'
 );
 
 select throws_ok(
@@ -143,7 +143,7 @@ select throws_ok(
   'a user cannot bypass session capacity with a direct insert'
 );
 
-select lives_ok(
+select throws_ok(
   $$
     insert into public.sessions (
       id,
@@ -166,21 +166,11 @@ select lives_ok(
       'community'
     )
   $$,
-  'a signed-in user can still create their own community session'
+  '42501', null, 'a signed-in customer cannot create a community session'
 );
 
-select throws_ok(
-  $$
-    update public.sessions
-    set booking_type = 'ticket',
-        ticket_status = 'confirmed',
-        ticket_total_price = 100000
-    where id = 'dddddddd-dddd-4ddd-8ddd-dddddddddddd'
-  $$,
-  'P0001',
-  'Ticket booking fields can only be changed by staff.',
-  'a community owner cannot forge a trusted ticket booking'
-);
+select is_empty($$select id from public.sessions where id='dddddddd-dddd-4ddd-8ddd-dddddddddddd'$$,
+  'the rejected session does not exist');
 
 select ok(
   not has_function_privilege(

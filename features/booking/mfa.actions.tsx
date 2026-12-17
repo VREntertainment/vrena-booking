@@ -1,6 +1,5 @@
 'use client'
 
-import { CUSTOMER_SOCIAL_FEATURES_ENABLED } from '../../lib/customerExperience'
 
 
 import { getSupabase } from '../../lib/booking/client'
@@ -165,7 +164,7 @@ export function createBookingMfaActions(getContext: () => MfaActionContext) {
       setProfileStatus('')
       await refreshMfaFactors()
       await loadProfile({ skipMfaChallenge: true })
-      setActiveView(CUSTOMER_SOCIAL_FEATURES_ENABLED ? 'leaderboard' : 'profile')
+      setActiveView('profile')
     } finally {
       mfaVerificationInFlightRef.current = false
       setIsMfaLoading(false)

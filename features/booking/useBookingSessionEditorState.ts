@@ -20,7 +20,6 @@ import type { BookingForm } from '../../lib/staff/types'
 export function useBookingSessionEditorState({ incomingCalendar, initialView }: { incomingCalendar: import("../../lib/bookingCalendar").CalendarNavigation | null | undefined; initialView: import("../../components/AppSidebar").AppView }) {
   const [calendarEditSession, setCalendarEditSession] = useState<Session | null>(null)
   const [calendarBookingDraft, setCalendarBookingDraft] = useState<Pick<BookingForm, 'date' | 'time' | 'venueKey'> | undefined>(() => incomingCalendar?.mode === 'staff-booking' && initialView === 'staff' ? { date: incomingCalendar.date, time: incomingCalendar.time, venueKey: incomingCalendar.venue } : undefined)
-  const [sessionVisibility, setSessionVisibility] = useState<'public' | 'private'>('public')
   const [sessionType, setSessionType] = useState<'game' | 'tournament'>('game')
   const [sessionName, setSessionName] = useState('')
   const [sessionDate, setSessionDate] = useState(localDateString())
@@ -29,7 +28,6 @@ export function useBookingSessionEditorState({ incomingCalendar, initialView }: 
   const [sessionMaxPlayers, setSessionMaxPlayers] = useState(4)
   const [sessionArenaCount, setSessionArenaCount] = useState(1)
   const [sessionNotes, setSessionNotes] = useState('')
-  const [sessionClubId, setSessionClubId] = useState('')
   const [selectedGames, setSelectedGames] = useState<GameId[]>(['laser-tag'])
   const [createStatus, setCreateStatus] = useState('')
   const [isCreating, setIsCreating] = useState(false)
@@ -54,8 +52,6 @@ export function useBookingSessionEditorState({ incomingCalendar, initialView }: 
     setCalendarEditSession,
     calendarBookingDraft,
     setCalendarBookingDraft,
-    sessionVisibility,
-    setSessionVisibility,
     sessionType,
     setSessionType,
     sessionName,
@@ -72,8 +68,6 @@ export function useBookingSessionEditorState({ incomingCalendar, initialView }: 
     setSessionArenaCount,
     sessionNotes,
     setSessionNotes,
-    sessionClubId,
-    setSessionClubId,
     selectedGames,
     setSelectedGames,
     createStatus,

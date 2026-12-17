@@ -5,26 +5,17 @@ begin;
 select '1..11';
 
 select case when (
-  select count(*) = 21
+  select count(*) = 12
   from pg_proc procedures
   join pg_namespace namespaces on namespaces.oid = procedures.pronamespace
   where namespaces.nspname = 'private'
     and procedures.proname in (
-      'can_insert_club_member_row',
-      'can_join_session_row',
       'can_manage_avatar_object_path',
-      'can_manage_club_banner_path',
-      'can_manage_club_member',
-      'can_manage_club_settings',
       'can_manage_session_row',
       'can_manage_staff_game_image_path',
       'can_manage_staff_hr_document_path',
       'can_manage_tournament',
-      'can_read_club_member_row',
-      'can_read_staff_attendance_row',
-      'can_read_staff_attendance_settings',
       'can_read_staff_hr_document_path',
-      'can_use_club_messages',
       'can_view_session_row',
       'is_staff_attendance_editor',
       'is_staff_console_user',
@@ -41,26 +32,17 @@ else
 end;
 
 select case when (
-  select count(*) = 21
+  select count(*) = 12
   from pg_proc procedures
   join pg_namespace namespaces on namespaces.oid = procedures.pronamespace
   where namespaces.nspname = 'public'
     and procedures.proname in (
-      'can_insert_club_member_row',
-      'can_join_session_row',
       'can_manage_avatar_object_path',
-      'can_manage_club_banner_path',
-      'can_manage_club_member',
-      'can_manage_club_settings',
       'can_manage_session_row',
       'can_manage_staff_game_image_path',
       'can_manage_staff_hr_document_path',
       'can_manage_tournament',
-      'can_read_club_member_row',
-      'can_read_staff_attendance_row',
-      'can_read_staff_attendance_settings',
       'can_read_staff_hr_document_path',
-      'can_use_club_messages',
       'can_view_session_row',
       'is_staff_attendance_editor',
       'is_staff_console_user',
@@ -118,15 +100,12 @@ else
 end;
 
 select case when (
-  select count(*) = 4
+  select count(*) = 1
   from pg_proc procedures
   join pg_namespace namespaces on namespaces.oid = procedures.pronamespace
   where namespaces.nspname = 'public'
     and procedures.proname in (
-      'claim_guest_ticket_booking',
-      'create_friend_challenge',
-      'join_private_session_with_code',
-      'join_private_session_waitlist_with_code'
+      'claim_guest_ticket_booking'
     )
     and procedures.prosecdef
     and has_function_privilege('authenticated', procedures.oid, 'execute')
@@ -138,16 +117,16 @@ else
 end;
 
 select case when (
-  select count(*) = 2
+  select count(*) = 1
   from pg_proc procedures
   join pg_namespace namespaces on namespaces.oid = procedures.pronamespace
   where namespaces.nspname = 'public'
-    and procedures.proname in ('claim_guest_ticket_booking', 'create_friend_challenge')
+    and procedures.proname = 'claim_guest_ticket_booking'
     and pg_get_functiondef(procedures.oid) like '%is_anonymous%'
 ) then
-  'ok 7 - account-link and challenge RPCs reject anonymous Auth users'
+  'ok 7 - account-link RPC rejects anonymous Auth users'
 else
-  'not ok 7 - account-link and challenge RPCs reject anonymous Auth users'
+  'not ok 7 - account-link RPC rejects anonymous Auth users'
 end;
 
 select case when (
@@ -166,12 +145,10 @@ select case when (
   'booking_calendar_list_page(date,date,integer,integer,boolean)',
   'centre_mall_availability(date,boolean)',
   'claim_guest_ticket_booking(text,text)',
-  'clubs_list_page()',
   'consume_booking_attempt_rate_limit(text)',
   'consume_user_action_rate_limit(text,text)',
   'create_cafe_ticket_booking_request(text,date,time without time zone,integer,integer,integer,text[],text,text,text)',
   'create_cafe_ticket_booking_request(text,date,time without time zone,integer,integer,integer,text[],text,text,text,text)',
-  'create_friend_challenge(uuid,date,time without time zone,integer,text)',
   'create_guest_ticket_booking(text,date,time without time zone,integer,integer,integer,text[],integer,integer,text,text,text)',
   'create_guest_ticket_booking(text,date,time without time zone,integer,integer,integer,text[],integer,integer,text,text,text,text)',
   'create_sim_racing_booking(date,time without time zone,text,text)',
@@ -181,22 +158,14 @@ select case when (
   'current_staff_actor_profile_id()',
   'current_staff_operator_session_id()',
   'current_staff_role_rank()',
-  'get_leaderboard_players_page(integer,integer,text,text,uuid,uuid,text)',
-  'get_leaderboard_players_page_v2(integer,integer,text,text,uuid,uuid,text,text)',
-  'get_leaderboard_players_page_v3(integer,integer,text,text,uuid,uuid,text,text)',
   'get_my_player_game_count_overrides()',
   'get_soft_deleted_records(integer)',
   'get_soft_deleted_records_v2(integer)',
   'get_staff_daily_report(date,date,date,date,integer)',
-  'join_private_session_waitlist_with_code(uuid,text,text,text,text,text,text,text,text)',
-  'join_private_session_with_code(uuid,text,text,text,text,text,text,text,text)',
   'log_tournament_audit(uuid,text,jsonb,jsonb)',
   'profile_search(text,integer,integer,text,boolean,text)',
-  'public_profile_search(text,integer)',
   'reserve_centre_mall_ticket(date,time without time zone,integer,text,text,text,boolean,uuid)',
   'restore_soft_deleted_record(text,uuid)',
-  'session_detail(uuid)',
-  'sessions_list_page(date,date,integer,integer,boolean)',
   'set_session_participant_chapter_time(uuid,text,integer,integer)',
   'set_staff_profile_role(uuid,text)',
   'sim_racing_available_times(date)',
@@ -213,6 +182,7 @@ select case when (
   'staff_delete_session_operation(uuid,text)',
   'staff_employee_directory()',
   'staff_get_booking_details(uuid)',
+  'staff_get_client_play_stats(uuid,text,boolean)',
   'staff_get_player_achievement_history(uuid)',
   'staff_get_player_stat_overrides(uuid)',
   'staff_list_player_session_options(uuid,date)',
@@ -241,8 +211,7 @@ select case when (
   'ticket_discount_code_quote(text,date,integer,integer,text,integer,time without time zone,text)',
   'ticket_loyalty_earn_quote(text,date,integer,integer)',
   'ticket_loyalty_redemption_settings(text,date)',
-  'ticket_loyalty_redemption_settings(text,date,integer,integer)',
-  'transfer_club_ownership(uuid,uuid)'
+  'ticket_loyalty_redemption_settings(text,date,integer,integer)'
 ]::text[] then
   'ok 8 - authenticated SECURITY DEFINER functions match the reviewed allowlist'
 else

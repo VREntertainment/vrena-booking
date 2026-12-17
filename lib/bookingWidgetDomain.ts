@@ -1,5 +1,3 @@
-import type { LeaderboardCriterion, LeaderboardPlayer } from '../components/LeaderboardPanel'
-import type { StaffProfile } from '../components/StaffConsole'
 import { ARENA_COUNT, localDateString } from './booking/availability.ts'
 import { matchWinnerFromSeries } from './booking/tournamentRules.ts'
 import {
@@ -19,17 +17,11 @@ import { individualTicketUnitPrice as resolveIndividualTicketUnitPrice, ticketPr
 export { ticketArenaCapacityForVenue } from './ticketPricing'
 
 export const SESSION_LOAD_BATCH_DAYS = 7
-export const LEADERBOARD_PAGE_SIZE = 20
 export const DEFAULT_APP_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://booking.vre-vietnam.com'
 export const MAX_DISPLAY_NAME_LENGTH = 10
 
 export type TicketStatus = 'pending' | 'confirmed' | 'cancelled' | 'completed'
 export type BookingType = 'community' | 'ticket' | 'challenge'
-export type ChallengeStatus = 'pending' | 'accepted' | 'declined' | 'completed' | 'cancelled'
-export type ClubRole = 'owner' | 'admin' | 'moderator' | 'member'
-export type ClubMemberRole = Exclude<ClubRole, 'owner'>
-export type ClubTab = 'hall' | 'members' | 'sessions' | 'messages' | 'settings'
-export type ClubSessionScope = 'upcoming' | 'past'
 export type ParticipantPaymentMethod = 'cash' | 'bank_transfer'
 export type ParticipantPaymentSplit = {
   payment_method: ParticipantPaymentMethod
@@ -223,106 +215,11 @@ export type ParticipantChapterTime = {
   updated_at?: string | null
 }
 
-export type WaitlistEntry = {
-  id: string
-  session_id: string
-  profile_id: string
-  display_name: string | null
-  avatar_url: string | null
-  avatar_emoji?: string | null
-  avatar_initials?: string | null
-  avatar_color?: string | null
-  avatar_text_color?: string | null
-  profile_motto?: string | null
-  created_at?: string | null
-}
-
-export type FriendConnection = {
-  id: string
-  follower_id: string
-  following_id: string
-  display_name: string | null
-  avatar_url: string | null
-  avatar_emoji?: string | null
-  avatar_initials?: string | null
-  avatar_color?: string | null
-  avatar_text_color?: string | null
-  profile_motto?: string | null
-  created_at?: string | null
-}
-
-export type SessionInvite = {
-  id: string
-  session_id: string
-  inviter_id: string
-  recipient_id: string
-  recipient_display_name: string | null
-  recipient_avatar_url: string | null
-  recipient_avatar_emoji?: string | null
-  recipient_avatar_initials?: string | null
-  recipient_avatar_color?: string | null
-  recipient_avatar_text_color?: string | null
-  recipient_profile_motto?: string | null
-  status: 'pending' | 'accepted' | 'declined'
-  created_at?: string | null
-}
-
-export type SessionMessage = {
-  id: string
-  session_id: string
-  author_id: string
-  author_display_name: string | null
-  author_avatar_url: string | null
-  author_avatar_emoji?: string | null
-  author_avatar_initials?: string | null
-  author_avatar_color?: string | null
-  author_avatar_text_color?: string | null
-  author_profile_motto?: string | null
-  message_type: 'announcement' | 'comment'
-  body: string
-  moderation_status?: 'approved' | 'pending_review' | 'rejected' | null
-  moderation_reason?: string | null
-  reviewed_by?: string | null
-  reviewed_at?: string | null
-  moderation_categories?: Record<string, unknown> | null
-  moderation_score?: number | null
-  created_at?: string | null
-}
-
-export type SessionMessagePageState = {
-  loaded: boolean
-  loading: boolean
-  hasMore: boolean
-  oldestCreatedAt: string | null
-}
-
-export type ClubMessage = {
-  id: string
-  club_id: string
-  author_id: string
-  author_display_name: string | null
-  author_avatar_url: string | null
-  author_avatar_emoji?: string | null
-  author_avatar_initials?: string | null
-  author_avatar_color?: string | null
-  author_avatar_text_color?: string | null
-  author_profile_motto?: string | null
-  message_type: 'public' | 'admin_private'
-  body: string
-  created_at?: string | null
-}
-
-export type MessageTranslationResponse = {
-  sourceLanguage?: string | null
-  translatedText?: string
-  changed?: boolean
-}
-
 export type TournamentFormat = 'pool_only' | 'pool_to_semifinal' | 'pool_to_final' | 'single_elimination' | 'double_elimination' | 'leaderboard'
 export type QualificationRule = 'top_1' | 'top_2' | 'top_4' | 'custom'
 export type MatchStage = 'pool' | 'round_of_16' | 'quarterfinal' | 'semifinal' | 'final' | 'third_place' | 'leaderboard' | 'custom'
 export type MatchStatus = 'waiting' | 'next' | 'live' | 'completed' | 'pending'
-export type RealtimeRefreshTask = 'profile' | 'sessions' | 'leaderboard' | 'clubs' | 'tournament' | 'network' | 'expandedDetails' | 'expandedMessages'
+export type RealtimeRefreshTask = 'profile' | 'sessions' | 'tournament'
 
 export type Session = {
   client_confirmed?: boolean
@@ -332,7 +229,6 @@ export type Session = {
   id: string
   venue_key?: string
   owner_id: string
-  club_id: string | null
   session_type: 'game' | 'tournament'
   name: string
   date: string
@@ -344,7 +240,6 @@ export type Session = {
   game_votes: Record<string, GameId>
   confirmed_game_id?: GameId | null
   visibility: 'public' | 'private'
-  invite_code: string | null
   notes: string | null
   status: 'open' | 'cancelled' | 'completed'
   tournament_format?: TournamentFormat | null
@@ -369,12 +264,7 @@ export type Session = {
   ticket_status?: TicketStatus | null
   ticket_reference?: string | null
   ticket_customer_id?: string | null
-  challenge_target_id?: string | null
-  challenge_status?: ChallengeStatus | null
-  challenge_accepted_at?: string | null
-  challenge_declined_at?: string | null
   session_participants?: Participant[]
-  session_waitlist?: WaitlistEntry[]
 }
 
 export type BlockedTime = {
@@ -390,93 +280,6 @@ export type SessionListPageResult = {
   blockedTimes: BlockedTime[]
   hasMoreAfter: boolean | null
   source: 'rpc' | 'select'
-}
-
-export type ClubMember = {
-  id: string
-  club_id: string
-  profile_id: string
-  display_name: string | null
-  avatar_url: string | null
-  avatar_emoji?: string | null
-  avatar_initials?: string | null
-  avatar_color?: string | null
-  avatar_text_color?: string | null
-  profile_motto?: string | null
-  status: 'pending' | 'approved'
-  role?: ClubMemberRole | null
-  created_at?: string | null
-  deleted_at?: string | null
-}
-
-export type Club = {
-  id: string
-  owner_id: string
-  name: string
-  motto?: string | null
-  description: string | null
-  banner_url?: string | null
-  theme_color?: string | null
-  default_language?: LanguageCode | string | null
-  ranking_criterion?: LeaderboardCriterion | string | null
-  visibility: 'public' | 'private'
-  pin_code?: string | null
-  member_count: number | null
-  created_at: string
-  club_members?: ClubMember[]
-}
-
-export type ClubListPageRow = Omit<Club, 'club_members'> & {
-  club_members?: ClubMember[] | null
-}
-
-export function clubMembers(club: Club | undefined): ClubMember[] {
-  if (!Array.isArray(club?.club_members)) return []
-  return club.club_members.filter((member) => Boolean(member?.id && member.profile_id && !member.deleted_at))
-}
-
-export function normalizeClubListPageRow(row: ClubListPageRow): Club {
-  return {
-    ...row,
-    club_members: Array.isArray(row.club_members) ? row.club_members : [],
-  }
-}
-
-export function mergeCurrentUserClubMembership(club: Club, memberships: ClubMember[]): Club {
-  const currentUserMemberships = memberships.filter((member) => member.club_id === club.id && !member.deleted_at)
-  if (currentUserMemberships.length === 0) return club
-
-  const mergedMembers = new Map<string, ClubMember>()
-  clubMembers(club).forEach((member) => mergedMembers.set(member.id, member))
-  currentUserMemberships.forEach((member) => mergedMembers.set(member.id, member))
-  return { ...club, club_members: Array.from(mergedMembers.values()) }
-}
-
-export function mergeClubRecords(primaryClubs: Club[], fallbackClubs: Club[]): Club[] {
-  const clubsById = new Map<string, Club>()
-  fallbackClubs.forEach((club) => clubsById.set(club.id, club))
-  primaryClubs.forEach((club) => clubsById.set(club.id, {
-    ...clubsById.get(club.id),
-    ...club,
-  }))
-
-  return Array.from(clubsById.values()).sort((left, right) => {
-    const leftTime = left.created_at ? new Date(left.created_at).getTime() : 0
-    const rightTime = right.created_at ? new Date(right.created_at).getTime() : 0
-    return rightTime - leftTime || left.name.localeCompare(right.name)
-  })
-}
-
-export function clubRoleForProfile(club: Club, profileId: string | undefined): ClubRole {
-  if (!profileId) return 'member'
-  if (club.owner_id === profileId) return 'owner'
-  const member = clubMembers(club).find((item) => item.profile_id === profileId)
-  if (member?.status !== 'approved') return 'member'
-  return member.role || 'member'
-}
-
-export function clubMemberCount(club: Club): number {
-  return club.member_count ?? clubMembers(club).filter((member) => member.status === 'approved').length
 }
 
 export type TournamentEditor = {
@@ -578,17 +381,8 @@ export type TournamentMatchInsert = {
   best_of?: 1 | 3 | 5 | number | null
 }
 
-export function generateInviteCode() {
-  const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
-  return Array.from({ length: 6 }, () => alphabet[Math.floor(Math.random() * alphabet.length)]).join('')
-}
-
 export function isTicketSession(session: Pick<Session, 'booking_type'>) {
   return session.booking_type === 'ticket'
-}
-
-export function isChallengeSession(session: Pick<Session, 'booking_type'>) {
-  return session.booking_type === 'challenge'
 }
 
 export function ticketTypeLabel(ticketType: TicketType, text: Record<string, string>) {
@@ -839,46 +633,6 @@ export function anonymousProfileName(profile: Pick<Profile, 'id' | 'nickname' | 
 export function finiteNumber(value: unknown, fallback = 0) {
   const numericValue = Number(value)
   return Number.isFinite(numericValue) ? numericValue : fallback
-}
-
-export function leaderboardPlayerFromStaffProfile(profile: StaffProfile, fallbackName: string): LeaderboardPlayer {
-  const isAnonymous = Boolean(profile.anonymous_mode)
-  const averageAccuracyOverride = Number(profile.average_accuracy_override)
-  const bestEscapeDurationSecondsOverride = Number(profile.best_escape_duration_seconds_override)
-  const totalProjectilesOverride = Number(profile.total_projectiles_override)
-  const name = isAnonymous
-    ? anonymousProfileName({
-      id: profile.id,
-      nickname: profile.nickname || null,
-      anonymous_callsign: profile.anonymous_callsign || null,
-    })
-    : compactDisplayName(profile.nickname || profile.full_name || profile.phone || profile.email, fallbackName)
-
-  return {
-    profileId: profile.id,
-    displayName: name,
-    avatarUrl: isAnonymous ? null : profile.avatar_url || null,
-    avatarEmoji: isAnonymous ? ANONYMOUS_MASK_EMOJI : profile.avatar_emoji || null,
-    avatarInitials: isAnonymous ? null : profile.avatar_initials || null,
-    avatarColor: isAnonymous ? ANONYMOUS_MASK_COLOR : profile.avatar_color || null,
-    avatarTextColor: isAnonymous ? ANONYMOUS_MASK_TEXT_COLOR : profile.avatar_text_color || null,
-    profileMotto: isAnonymous ? null : profile.profile_motto || null,
-    sessionsJoined: 0,
-    gamesJoined: 0,
-    wins: 0,
-    bestPerformerCount: 0,
-    baseTotalScore: 0,
-        totalScore: 0,
-        scoreAdjustment: 0,
-    loyaltyPoints: Math.max(0, Math.floor(Number(profile.loyalty_points_total ?? 0) || 0)),
-        totalAccuracy: 0,
-    accuracyCount: 0,
-    totalProjectiles: Number.isFinite(totalProjectilesOverride) ? Math.max(0, Math.floor(totalProjectilesOverride)) : 0,
-    averageAccuracy: Number.isFinite(averageAccuracyOverride) ? averageAccuracyOverride : null,
-    reliabilityScore: 0,
-    bestEscapeDurationSeconds: Number.isFinite(bestEscapeDurationSecondsOverride) && bestEscapeDurationSecondsOverride > 0 ? bestEscapeDurationSecondsOverride : null,
-    bestByGame: [],
-  }
 }
 
 export function compactInitials(value: string) {

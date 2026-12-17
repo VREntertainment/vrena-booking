@@ -471,36 +471,6 @@
   line-height: 1.55;
 }
 
-.app.player-workspace :is(
-  .sessions-section,
-  .leaderboard-section,
-  .tickets-section,
-  .clubs-section,
-  .create-session-section,
-  .profile-account-section-unframed
-) {
-  gap: 24px;
-}
-
-.app.player-workspace :is(
-  .profile-account-section-unframed .profile-sub-tabs,
-  .sessions-section .sub-tabs,
-  .clubs-section .form-segmented,
-  .create-session-section .create-session-mode-toggle
-) {
-  gap: 28px;
-}
-
-.app.player-workspace :is(
-  .profile-account-section-unframed .profile-sub-tabs button,
-  .sessions-section .sub-tabs button,
-  .clubs-section .form-segmented button,
-  .create-session-section .create-session-mode-toggle button
-) {
-  min-height: 38px;
-  padding-block: 8px;
-}
-
 .app.player-workspace input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]),
 .app.player-workspace :is(select, textarea, .country-button, .date-input-shell) {
   min-height: 48px;
@@ -614,15 +584,6 @@
   padding: 13px 14px;
 }
 
-.app.player-workspace .leaderboard-section {
-  gap: 20px;
-}
-
-.app.player-workspace .leaderboard-controls {
-  gap: 14px;
-  width: min(760px, 100%);
-}
-
 .app.player-workspace .current-rank-card,
 .app.player-workspace .hall-gallery-card {
   padding: 20px;
@@ -664,61 +625,6 @@
   .app.player-workspace .current-rank-card:focus-within {
     transform: none;
   }
-}
-
-.app.player-workspace .leaderboard-list {
-  gap: 16px;
-}
-
-.app.player-workspace .leaderboard-row {
-  min-height: 134px;
-  padding: 20px 18px 18px;
-}
-
-.app.player-workspace .clubs-section .club-discovery-toolbar {
-  gap: 18px;
-}
-
-.app.player-workspace .clubs-section .club-create-panel {
-  gap: 18px;
-  margin-top: 20px;
-  padding: 20px;
-}
-
-.app.player-workspace .clubs-section .club-list {
-  gap: 44px;
-  margin-top: 34px;
-}
-
-.app.player-workspace .clubs-section .club-list-group {
-  gap: 20px;
-}
-
-.app.player-workspace .clubs-section .club-list-group-head {
-  padding-bottom: 12px;
-}
-
-.app.player-workspace .clubs-section .club-card {
-  gap: 18px;
-  padding: 18px;
-}
-
-.app.player-workspace .clubs-section .club-card-cover {
-  min-height: 128px;
-}
-
-.app.player-workspace .clubs-section :is(.club-card-main, .club-card-footer) {
-  gap: 18px;
-}
-
-.app.player-workspace .clubs-section .club-card-activity {
-  gap: 12px;
-}
-
-.app.player-workspace .clubs-section .club-card-signal {
-  gap: 11px;
-  min-height: 66px;
-  padding: 13px 14px;
 }
 
 .app.player-workspace .profile-account-form {
@@ -773,11 +679,6 @@
   padding: 12px;
 }
 
-.app.player-workspace :is(.login-modal, .player-profile-panel, .club-drawer) {
-  gap: 18px;
-  padding: 24px;
-}
-
 @media (max-width: 960px) {
   .app.player-workspace {
     grid-template-columns: 1fr;
@@ -824,29 +725,9 @@
     padding: 30px 20px !important;
   }
 
-  .app.player-workspace :is(
-    .sessions-section,
-    .leaderboard-section,
-    .tickets-section,
-    .clubs-section,
-    .create-session-section,
-    .profile-account-section-unframed
-  ) {
-    gap: 20px;
-  }
-
   .app.player-workspace .section-head {
     gap: 14px;
     margin-bottom: 16px;
-  }
-
-  .app.player-workspace :is(
-    .profile-account-section-unframed .profile-sub-tabs,
-    .sessions-section .sub-tabs,
-    .clubs-section .form-segmented,
-    .create-session-section .create-session-mode-toggle
-  ) {
-    gap: 22px;
   }
 
   .app.player-workspace .sessions-section .list {
@@ -898,25 +779,6 @@
     padding: 16px;
   }
 
-  .app.player-workspace .leaderboard-row {
-    min-height: 0;
-    padding: 18px 14px;
-  }
-
-  .app.player-workspace .clubs-section .club-list {
-    gap: 36px;
-    margin-top: 28px;
-  }
-
-  .app.player-workspace .clubs-section .club-card {
-    gap: 16px;
-    padding: 16px;
-  }
-
-  .app.player-workspace .clubs-section .club-card-cover {
-    min-height: 108px;
-  }
-
   .app.player-workspace .profile-account-form :is(
     .country-phone-field,
     .email-field,
@@ -933,11 +795,6 @@
 
   .app.player-workspace .create-session-section .form-grid {
     gap: 18px;
-  }
-
-  .app.player-workspace :is(.login-modal, .player-profile-panel, .club-drawer) {
-    gap: 16px;
-    padding: 20px;
   }
 }
 

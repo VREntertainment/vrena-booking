@@ -3,7 +3,7 @@ import { futureDate } from './support/admin'
 import { accountFixture } from './support/accountFixture'
 
 for (const route of ['/sessions', '/hall-of-fame', '/clubs']) {
-  test(`paused social route ${route} leads directly to booking at the selected venue`, async ({ page }) => {
+  test(`retired social route ${route} leads directly to booking at the selected venue`, async ({ page }) => {
     await accountFixture(page, '+84900000991', false)
     await page.goto(`${route}?venue=cafe-des-stagiaires`)
     await expect(page).toHaveURL(/tickets\?venue=cafe-des-stagiaires/)

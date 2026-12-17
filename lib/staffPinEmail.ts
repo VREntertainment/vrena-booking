@@ -24,6 +24,15 @@ export type StaffPinEmailPayload = {
   recipientEmail: string
 }
 
+export function isValidStaffPinEmailAddress(value: string) {
+  const email = value.trim()
+  return email.length > 0 && email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+}
+
+export function isStaffPinEmailConfigured() {
+  return Boolean(process.env.RESEND_API_KEY?.trim())
+}
+
 function escapeHtml(value: string) {
   return value
     .replace(/&/g, '&amp;')
@@ -139,8 +148,11 @@ export function buildStaffPinEmail(payload: StaffPinEmailPayload) {
 }
 
 export async function sendStaffPinEmail(payload: StaffPinEmailPayload) {
-  const apiKey = process.env.RESEND_API_KEY
+  const apiKey = process.env.RESEND_API_KEY?.trim()
   if (!apiKey) throw new Error('Employee PIN email is not configured.')
+  if (!isValidStaffPinEmailAddress(payload.recipientEmail)) {
+    throw new Error('Employee PIN email recipient is invalid.')
+  }
 
   const from = process.env.STAFF_PIN_FROM_EMAIL
     || process.env.RESEND_FROM_EMAIL

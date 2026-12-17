@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import type { StaffAchievementAward } from '../../components/StaffAchievementAwardPanel'
+import type { StaffAchievementAward } from '../../lib/profileAchievements'
 import { defaultCustomerInviteForm } from '../../lib/staff/forms'
 import type {
   CustomerInviteForm,

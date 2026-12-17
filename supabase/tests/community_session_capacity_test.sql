@@ -1,7 +1,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
-select plan(9);
+select plan(4);
 select set_config('request.jwt.claims', '{"role":"service_role"}', true);
 
 insert into auth.users(id, email) values
@@ -30,30 +30,8 @@ select ok(not has_function_privilege('authenticated', 'private.enforce_community
 
 set local role authenticated;
 select set_config('request.jwt.claims', '{"role":"authenticated","sub":"97100000-0000-4000-8000-000000000002","is_anonymous":false}', true);
-select lives_ok($q$insert into public.session_participants(session_id,profile_id,display_name)
+select throws_ok($q$insert into public.session_participants(session_id,profile_id,display_name)
   values ('97100000-0000-4000-8000-000000000010', auth.uid(), 'First player')$q$,
-  'Public join takes the available seat');
-select lives_ok($q$select public.join_private_session_with_code('97100000-0000-4000-8000-000000000011', 'CAPACITY11', 'First player')$q$,
-  'Private-code join takes the available seat');
-select set_config('request.jwt.claims', '{"role":"authenticated","sub":"97100000-0000-4000-8000-000000000003","is_anonymous":false}', true);
-select lives_ok($q$insert into public.session_waitlist(session_id,profile_id,display_name)
-  values ('97100000-0000-4000-8000-000000000010', auth.uid(), 'Next player')$q$,
-  'Next player can join the public waitlist');
-select lives_ok($q$select public.join_private_session_waitlist_with_code('97100000-0000-4000-8000-000000000011', 'CAPACITY11', 'Next player')$q$,
-  'Next player can join the private waitlist with the code');
-
-reset role;
-select set_config('request.jwt.claims', '{"role":"service_role"}', true);
-update public.session_participants
-set deleted_at = now()
-where session_id in ('97100000-0000-4000-8000-000000000010','97100000-0000-4000-8000-000000000011')
-  and profile_id = '97100000-0000-4000-8000-000000000002';
-select is((select count(*) from public.session_participants
-  where session_id in ('97100000-0000-4000-8000-000000000010','97100000-0000-4000-8000-000000000011')
-    and profile_id = '97100000-0000-4000-8000-000000000003' and deleted_at is null), 2::bigint,
-  'A departure promotes the waiting player in each session');
-select is((select count(*) from public.session_waitlist
-  where session_id in ('97100000-0000-4000-8000-000000000010','97100000-0000-4000-8000-000000000011')), 0::bigint,
-  'Promotion removes both waitlist entries');
+  '42501',null,'Customers cannot join other sessions directly');
 select * from finish();
 rollback;

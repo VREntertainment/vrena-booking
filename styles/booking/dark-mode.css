@@ -40,7 +40,6 @@
   .app .ticket-service-card,
   .app .current-rank-card,
   .app .hall-gallery-card,
-  .app .leaderboard-row,
   .app .profile-photo-panel,
   .app .game-card,
   .app .player-profile-panel,
@@ -76,21 +75,8 @@
 
   .app .section-copy,
   .app .notes,
-  .app .field-help,
-  .app .clubs-section .club-empty-state span,
-  .app .clubs-section .club-create-copy span,
-  .app .clubs-section .club-private-note,
-  .app .clubs-section .club-card .player > span,
-  .app .clubs-section .club-card-more-members {
+  .app .field-help {
     color: var(--player-text-muted);
-  }
-
-  .app .clubs-section .club-create-copy strong,
-  .app .clubs-section .club-list-group-head h3,
-  .app .clubs-section .club-empty-state strong,
-  .app .clubs-section .club-card-main h3,
-  .app .clubs-section .club-card-signal strong {
-    color: var(--player-text);
   }
 
   .app .profile-chip,
@@ -177,7 +163,6 @@
   }
 
   .app .compact-session-card-expanded,
-  .app .leaderboard-row.current-user,
   .app .current-rank-card,
   .app .hall-gallery-card,
   .app .score-context-card,

@@ -10,27 +10,16 @@ insert into expected_anonymous_auth_guards (schema_name, table_name)
 values
   ('public', 'audit_logs'),
   ('public', 'blocked_times'),
-  ('public', 'club_members'),
-  ('public', 'club_messages'),
-  ('public', 'clubs'),
   ('public', 'loyalty_point_transactions'),
   ('public', 'marketing_list'),
   ('public', 'pricing_rules'),
   ('public', 'profile_achievement_awards'),
-  ('public', 'profile_achievement_unlock_views'),
   ('public', 'profiles'),
   ('public', 'push_events'),
   ('public', 'push_subscriptions'),
-  ('public', 'session_invites'),
-  ('public', 'session_messages'),
   ('public', 'session_participant_chapter_times'),
   ('public', 'session_participants'),
-  ('public', 'session_waitlist'),
   ('public', 'sessions'),
-  ('public', 'staff_attendance_approvals'),
-  ('public', 'staff_attendance_logs'),
-  ('public', 'staff_attendance_settings'),
-  ('public', 'staff_check_in_locations'),
   ('public', 'staff_discount_rules'),
   ('public', 'staff_employee_profiles'),
   ('public', 'staff_games'),
@@ -38,27 +27,23 @@ values
   ('public', 'staff_hr_documents'),
   ('public', 'staff_hr_settings'),
   ('public', 'staff_hr_setup_options'),
-  ('public', 'staff_leave_requests'),
   ('public', 'staff_loyalty_rules'),
   ('public', 'staff_order_payments'),
   ('public', 'staff_orders'),
   ('public', 'staff_payroll_items'),
   ('public', 'staff_payroll_runs'),
   ('public', 'staff_pricing_rules'),
-  ('public', 'staff_schedule_shifts'),
-  ('public', 'staff_zalo_settings'),
   ('public', 'tournament_editors'),
   ('public', 'tournament_matches'),
   ('public', 'tournament_pool_entries'),
   ('public', 'tournament_pools'),
   ('public', 'tournament_team_members'),
   ('public', 'tournament_teams'),
-  ('public', 'user_follows'),
   ('storage', 'objects');
 
 select '1..8';
 
--- These identities and public club are local transaction-scoped fixtures.
+-- These identities are local transaction-scoped fixtures.
 -- A missing auth.users row can fail a profile trigger before RLS is evaluated.
 insert into auth.users (id,email) values
  ('72222222-2222-4222-8222-222222222222','anonymous-guard-anon@example.invalid'),
@@ -67,11 +52,9 @@ insert into auth.users (id,email) values
 insert into public.profiles (id,email,full_name)
 values ('74444444-4444-4444-8444-444444444444','anonymous-guard-owner@example.invalid','Guard Club Owner')
 on conflict (id) do nothing;
-insert into public.clubs (id,owner_id,name,visibility)
-values ('75555555-5555-4555-8555-555555555555','74444444-4444-4444-8444-444444444444','Guard public club','public');
 
 select case when
-  (select count(*) from expected_anonymous_auth_guards) = 47
+  (select count(*) from expected_anonymous_auth_guards) = 32
   and (
     select count(*)
     from expected_anonymous_auth_guards expected
@@ -79,16 +62,16 @@ select case when
       on policies.schemaname = expected.schema_name
      and policies.tablename = expected.table_name
      and policies.policyname = 'permanent accounts only'
-  ) = 47
+  ) = 32
   and (
     select count(*)
     from pg_policies
     where policyname = 'permanent accounts only'
-  ) = 47
+  ) = 32
 then
-  'ok 1 - the permanent-account guard covers exactly the 47 application and storage tables'
+  'ok 1 - the permanent-account guard covers exactly the 32 application and storage tables'
 else
-  'not ok 1 - the permanent-account guard covers exactly the 47 application and storage tables'
+  'not ok 1 - the permanent-account guard covers exactly the 32 application and storage tables'
 end;
 
 select case when (
@@ -103,7 +86,7 @@ select case when (
     and policies.roles = array['authenticated'::name]
     and position('is_anonymous' in coalesce(policies.qual, '')) > 0
     and position('is_anonymous' in coalesce(policies.with_check, '')) > 0
-) = 47 then
+) = 32 then
   'ok 2 - every guard is restrictive and checks anonymous Auth on old and new rows'
 else
   'not ok 2 - every guard is restrictive and checks anonymous Auth on old and new rows'
@@ -155,7 +138,7 @@ else
 end;
 
 select case when (
-  select count(*) from public.clubs
+  select count(*) from public.profiles
 ) = 0 then
   'ok 5 - an anonymous Auth user cannot read application tables'
 else
@@ -195,20 +178,20 @@ else
   'not ok 6 - a permanent account still passes the own-profile RLS boundary'
 end;
 
-select case when exists (select 1 from public.clubs) then
-  'ok 7 - permanent-account public-read behavior remains intact'
+select case when exists (select 1 from public.profiles where id = auth.uid()) then
+  'ok 7 - permanent-account own-profile behavior remains intact'
 else
-  'not ok 7 - permanent-account public-read behavior remains intact'
+  'not ok 7 - permanent-account own-profile behavior remains intact'
 end;
 
 reset role;
 set local role anon;
 select set_config('request.jwt.claims', '{"role":"anon"}', true);
 
-select case when exists (select 1 from public.clubs_list_page()) then
-  'ok 8 - the public anon-role club listing remains intact'
+select case when to_regprocedure('public.clubs_list_page()') is null then
+  'ok 8 - the public club listing has been removed'
 else
-  'not ok 8 - the public anon-role club listing remains intact'
+  'not ok 8 - the public club listing has been removed'
 end;
 
 rollback;

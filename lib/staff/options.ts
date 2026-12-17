@@ -1,8 +1,6 @@
 import type {
   AccountantExportFormat,
   AccountantExportReportId,
-  StaffAttendanceStatus,
-  StaffAttendanceTab,
   StaffAudience,
   StaffCommerceTab,
   StaffConsoleLanguage,
@@ -15,15 +13,12 @@ import type {
   StaffHrAdjustmentStatus,
   StaffHrAdjustmentType,
   StaffHrSetupOptionType,
-  StaffHrTab,
-  StaffLeaveType,
   StaffOrder,
   StaffOrderPayment,
   StaffPayrollPayCycle,
   StaffPayrollStatus,
   StaffRole,
   StaffRoleSort,
-  StaffShiftStatus,
   StaffTab,
   StaffTabGroupId,
 } from './types.ts'
@@ -31,7 +26,7 @@ import type {
 export const staffTabGroups: Array<{ id: StaffTabGroupId; tabs: StaffTab[] }> = [
   { id: 'operate', tabs: ['new', 'clientProfile', 'today', 'orders', 'tournaments'] },
   { id: 'reports', tabs: ['report'] },
-  { id: 'team', tabs: ['attendance', 'hr', 'roles'] },
+  { id: 'team', tabs: ['hr', 'roles'] },
   { id: 'setup', tabs: ['games', 'prices', 'discounts'] },
   { id: 'admin', tabs: ['restore'] },
 ]
@@ -88,16 +83,6 @@ export const discountTypes = ['percentage', 'fixed_amount', 'free_ticket', 'birt
 export const loyaltyCalculationTypes = ['per_vnd_spent', 'per_booking', 'per_player', 'per_visit'] as const
 
 export const staffCommerceTabs: StaffCommerceTab[] = ['discounts', 'vouchers', 'loyalty']
-
-export const staffAttendanceTabs: StaffAttendanceTab[] = ['schedule', 'clock', 'timesheet', 'leave', 'settings']
-
-export const staffHrTabs: StaffHrTab[] = ['employees', 'schedule', 'timesheet', 'payroll', 'adjustments', 'advances', 'zalo', 'settings']
-
-export const staffShiftStatuses: StaffShiftStatus[] = ['draft', 'published', 'completed', 'cancelled']
-
-export const staffAttendanceStatuses: StaffAttendanceStatus[] = ['present', 'late', 'absent', 'no_show', 'leave', 'holiday']
-
-export const staffLeaveTypes: StaffLeaveType[] = ['annual', 'sick', 'unpaid', 'personal', 'public_holiday']
 
 export const staffEmploymentTypes: StaffEmploymentType[] = ['full_time', 'part_time', 'probation_full_time', 'probation_part_time', 'contractor', 'intern']
 

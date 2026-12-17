@@ -783,17 +783,6 @@
   flex-wrap: wrap;
 }
 
-.app .invite-session {
-  border-color: color-mix(in srgb, var(--vrena-cyan-700) 24%, transparent);
-  background: var(--vrena-purple-50);
-}
-
-.app .invite-popup-actions {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-}
-
 .app .profile-photo-panel {
   grid-column: 1 / -1;
   display: grid;

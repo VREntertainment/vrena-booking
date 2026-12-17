@@ -26,7 +26,6 @@ export async function accountFixture(page: Page, phone: string, signedIn = true,
       expect(url.searchParams.get('or')).toContain(`ticket_customer_id.eq.${userId}`)
       return route.fulfill({ json: bookings })
     }
-    if (url.pathname.endsWith('/sessions_list_page')) return route.fulfill({ json: { sessions: [], has_more_after: false } })
     if (url.pathname.includes('staff_access_locations')) return route.fulfill({ json: [{ venue_key: 'ha-do-centrosa', location_code: 'HaDo' }, { venue_key: 'cafe-des-stagiaires', location_code: 'ThaoDien' }] })
     if (url.pathname.includes('rate_limit')) return route.fulfill({ json: { allowed: true } })
     return route.fulfill({ json: [] })

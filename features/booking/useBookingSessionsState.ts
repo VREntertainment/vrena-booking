@@ -4,20 +4,13 @@ import {
   useState
 } from 'react'
 import {
-  type SessionTimeScope
-} from '../../components/BookingWidgetSurfaces'
-import {
   BlockedTime,
   Session,
-  SessionMessage,
-  SessionMessagePageState
 } from '../../lib/bookingWidgetDomain'
 
 /** Feature-owned state. Mounted unconditionally so navigation preserves drafts and request locks. */
 export function useBookingSessionsState() {
   const [sessions, setSessions] = useState<Session[]>([])
-  const [sessionMessages, setSessionMessages] = useState<SessionMessage[]>([])
-  const [sessionMessagePages, setSessionMessagePages] = useState<Record<string, SessionMessagePageState>>({})
   const [loadedSessionDetailIds, setLoadedSessionDetailIds] = useState<Record<string, boolean>>({})
   const [loadingSessionDetailIds, setLoadingSessionDetailIds] = useState<Record<string, boolean>>({})
   const [blockedTimes, setBlockedTimes] = useState<BlockedTime[]>([])
@@ -30,7 +23,6 @@ export function useBookingSessionsState() {
   const [expandedNotes, setExpandedNotes] = useState<Record<string, boolean>>({})
   const [expandedSessions, setExpandedSessions] = useState<Record<string, boolean>>({})
   const [highlightedSessionId, setHighlightedSessionId] = useState('')
-  const [sessionTimeScope, setSessionTimeScope] = useState<SessionTimeScope>('upcoming')
   const [hasMoreUpcomingSessions, setHasMoreUpcomingSessions] = useState(true)
   const [isLoadingMoreSessions, setIsLoadingMoreSessions] = useState(false)
   const [isLoadingPastSessions, setIsLoadingPastSessions] = useState(false)
@@ -40,10 +32,6 @@ export function useBookingSessionsState() {
   return {
     sessions,
     setSessions,
-    sessionMessages,
-    setSessionMessages,
-    sessionMessagePages,
-    setSessionMessagePages,
     loadedSessionDetailIds,
     setLoadedSessionDetailIds,
     loadingSessionDetailIds,
@@ -68,8 +56,6 @@ export function useBookingSessionsState() {
     setExpandedSessions,
     highlightedSessionId,
     setHighlightedSessionId,
-    sessionTimeScope,
-    setSessionTimeScope,
     hasMoreUpcomingSessions,
     setHasMoreUpcomingSessions,
     isLoadingMoreSessions,
