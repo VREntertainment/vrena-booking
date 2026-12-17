@@ -21,7 +21,7 @@ export type ClientProfileSectionProps = {
   resolvedLanguage: import("../../lib/staff/types").StaffConsoleLanguage
   setCustomerInviteStatus: React.Dispatch<React.SetStateAction<string>>
   canAwardAchievements: boolean
-  achievementAwards: import("../../components/StaffAchievementAwardPanel").StaffAchievementAward[]
+  achievementAwards: import("../../lib/profileAchievements").StaffAchievementAward[]
   setClientProfileDirty: React.Dispatch<React.SetStateAction<boolean>>
   markStaffDataStale: (...keys: import("../../lib/staff/types").StaffDataKey[]) => void
   loadProfiles: (force?: boolean) => Promise<void>

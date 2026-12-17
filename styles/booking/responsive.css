@@ -569,10 +569,6 @@
     max-height: 202px;
   }
 
-  .app .session-message.own-message {
-    margin-left: 18px;
-  }
-
   .app h1 {
     font-size: 26px;
   }
@@ -856,62 +852,6 @@
     padding: 0;
   }
 
-  .app .club-drawer-backdrop {
-    align-items: end;
-    padding: 0 10px 14px;
-  }
-
-  .app .club-drawer {
-    max-height: calc(100vh - 86px);
-    border-radius: 18px 18px 10px 10px;
-    padding: 12px;
-  }
-
-  .app .club-hero,
-  .app .club-hero-content {
-    min-height: 136px;
-  }
-
-  .app .club-hero-content {
-    display: grid;
-    align-content: end;
-    padding: 12px;
-  }
-
-  .app .club-page-tabs {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .app .club-message-channels {
-    grid-template-columns: 1fr;
-  }
-
-  .app .club-message-list {
-    max-height: 150px;
-  }
-
-  .app .club-invite-box {
-    grid-template-columns: 1fr;
-  }
-
-  .app .club-member-row {
-    grid-template-columns: auto minmax(0, 1fr);
-  }
-
-  .app .club-member-row select,
-  .app .club-member-row button {
-    grid-column: 1 / -1;
-    width: 100%;
-  }
-
-  .app .club-banner-upload {
-    min-height: 112px;
-  }
-
-  .app .club-banner-upload img {
-    height: 132px;
-  }
-
   .app .player-profile-panel {
     width: 100%;
     max-height: calc(100vh - 86px);
@@ -1082,32 +1022,6 @@
     padding-inline: 8px;
   }
 
-  .app .leaderboard-head {
-    display: grid;
-  }
-
-  .app .leaderboard-controls {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    width: 100%;
-  }
-
-  .app .leaderboard-controls label {
-    min-width: 0;
-  }
-
-  .app .leaderboard-controls label:only-child {
-    grid-column: 1 / -1;
-  }
-
-  .app .leaderboard-controls select {
-    min-width: 0;
-  }
-
-  .app .leaderboard-search {
-    display: block;
-    width: 100%;
-  }
-
   .app .hall-gallery-card {
     grid-template-columns: 1fr;
     padding: 10px;
@@ -1196,31 +1110,8 @@
     right: calc(10px + env(safe-area-inset-right, 0px));
   }
 
-  .app .leaderboard-club-pin {
-    grid-template-columns: minmax(0, 1fr) minmax(140px, 190px);
-  }
-
-  .app .leaderboard-club-pin button {
-    grid-column: 2;
-  }
-
   .app .current-rank-card {
     grid-template-columns: auto auto minmax(0, 1fr);
-  }
-
-  .app .leaderboard-row {
-    grid-template-columns: 40px calc(var(--avatar-sm) + 8px) minmax(0, 1fr);
-    align-items: start;
-    padding-top: 18px;
-  }
-
-  .app .leaderboard-metric {
-    grid-column: 3;
-    justify-items: start;
-  }
-
-  .app .leaderboard-metric span {
-    text-align: left;
   }
 
   .app .compact-session-card {
@@ -1258,14 +1149,6 @@
 
   .app .expanded-mobile-share {
     display: inline-grid;
-  }
-
-  .app .club-session-card {
-    grid-template-columns: 50px minmax(0, 1fr);
-  }
-
-  .app .club-session-actions {
-    grid-column: 1 / -1;
   }
 
   .app .session-expanded {
@@ -1333,22 +1216,6 @@
 
   .app .form-grid, .app .profile-form, .app .compact-form-grid, .app .session-mode-row, .app .session-timing-row, .app .session-capacity-row, .app .tournament-grid, .app .queue-board, .app .match-list {
     gap: 9px;
-  }
-
-  .app .club-action-row {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
-    width: 100%;
-  }
-
-  .app .club-action-row .create-button, .app .club-action-row button {
-    width: 100%;
-    min-width: 0;
-  }
-
-  .app .club-action-row .create-button:only-child, .app .club-action-row button:only-child {
-    grid-column: 1 / -1;
   }
 
   .app .players:not(:has(.result-player)) {
@@ -1498,8 +1365,7 @@
     --mobile-header-height: 108px;
   }
 
-  .app .rank-mini,
-  .app .leaderboard-share-button {
+  .app .rank-mini {
     grid-column: 1 / -1;
     grid-row: auto;
     justify-self: start;
@@ -1524,14 +1390,6 @@
 
   .app .muted {
     font-size: 12px;
-  }
-
-  .app .club-message-compose {
-    grid-template-columns: 1fr;
-  }
-
-  .app .club-message-compose button {
-    width: 100%;
   }
 
   .app .tabs {
@@ -1615,15 +1473,6 @@
     padding: 6px 7px;
   }
 
-  .app .leaderboard-club-pin {
-    grid-template-columns: 1fr;
-  }
-
-  .app .leaderboard-club-pin button {
-    grid-column: auto;
-    width: 100%;
-  }
-
   .app .challenge-form-grid,
   .app .compact-challenge-card {
     grid-template-columns: 1fr;
@@ -1631,21 +1480,6 @@
 
   .app .challenge-sent-pill {
     justify-self: start;
-  }
-
-  .app .leaderboard-controls {
-    gap: 8px;
-  }
-
-  .app .leaderboard-controls label {
-    gap: 4px;
-    font-size: 11px;
-  }
-
-  .app .leaderboard-controls select {
-    min-height: 42px;
-    padding-inline: 10px 28px;
-    font-size: 14px;
   }
 
   .app .hall-gallery-card {
@@ -1658,20 +1492,6 @@
 
   .app .hall-gallery-copy p {
     font-size: 12px;
-  }
-
-  .app .leaderboard-row {
-    grid-template-columns: 34px calc(var(--avatar-sm) + 6px) minmax(0, 1fr);
-    gap: 8px;
-    padding: 18px 8px 8px;
-  }
-
-  .app .leaderboard-rank {
-    font-size: 15px;
-  }
-
-  .app .leaderboard-metric strong {
-    font-size: 19px;
   }
 
   .app .session h3 {
@@ -1691,55 +1511,11 @@
     padding-inline: 9px;
   }
 
-  .app .club-action-row {
-    grid-template-columns: 1fr;
-  }
-
   .app .game-strip .game-card {
     flex-basis: 142px;
   }
 
   .app .game-card strong {
     font-size: 11px;
-  }
-
-  .app .public-leaderboard .podium-row {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 6px;
-  }
-
-  .app .public-leaderboard .podium-player {
-    min-height: 84px;
-    padding: 6px 4px;
-  }
-
-  .app .public-leaderboard .podium-player.place-1 {
-    min-height: 108px;
-  }
-
-  .app .public-leaderboard .podium-player.place-2 {
-    min-height: 94px;
-  }
-
-  .app .public-leaderboard .podium-player.place-3 {
-    min-height: 82px;
-  }
-
-  .app .public-leaderboard .podium-player .player-avatar {
-    --avatar-size: var(--avatar-sm);
-    --avatar-emoji-size: var(--avatar-sm-emoji);
-    --avatar-text-size: var(--avatar-sm-text);
-    width: var(--avatar-size);
-    height: var(--avatar-size);
-    min-width: var(--avatar-size);
-    min-height: var(--avatar-size);
-  }
-
-  .app .public-leaderboard .podium-player strong {
-    font-size: 11px;
-  }
-
-  .app .public-leaderboard .podium-player small {
-    font-size: 10px;
   }
 }

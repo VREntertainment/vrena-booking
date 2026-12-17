@@ -7,10 +7,6 @@ export const RATE_LIMITS = {
     limit: 3,
     windowSeconds: 10 * 60,
   },
-  join_leave: {
-    limit: 5,
-    windowSeconds: 60,
-  },
   booking_attempt: {
     limit: 3,
     windowSeconds: 60,
@@ -22,14 +18,6 @@ export const RATE_LIMITS = {
   password_reset: {
     limit: 3,
     windowSeconds: 10 * 60,
-  },
-  invite_player: {
-    limit: 10,
-    windowSeconds: 5 * 60,
-  },
-  session_message: {
-    limit: 6,
-    windowSeconds: 60,
   },
   customer_invite: {
     limit: 5,

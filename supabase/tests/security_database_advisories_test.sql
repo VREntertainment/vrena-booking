@@ -21,10 +21,6 @@ insert into public.sessions (id,owner_id,name,date,start_time,max_players,visibi
 values
  ('83000000-0000-4000-8000-000000000011','83000000-0000-4000-8000-000000000001','Private advisory fixture',current_date+70,'10:00',4,'private','community'),
  ('83000000-0000-4000-8000-000000000012','83000000-0000-4000-8000-000000000001','Public advisory fixture',current_date+70,'11:00',4,'public','community');
-insert into public.session_messages (id,session_id,author_id,author_display_name,body,moderation_status)
-values
- ('83000000-0000-4000-8000-000000000021','83000000-0000-4000-8000-000000000011','83000000-0000-4000-8000-000000000001','Owner','Private approved fixture','approved'),
- ('83000000-0000-4000-8000-000000000022','83000000-0000-4000-8000-000000000012','83000000-0000-4000-8000-000000000001','Owner','Public approved fixture','approved');
 insert into public.tournament_editors (session_id,profile_id,display_name)
 values ('83000000-0000-4000-8000-000000000011','83000000-0000-4000-8000-000000000001','Private editor');
 insert into public.tournament_teams (id,session_id,name,created_by)
@@ -33,8 +29,6 @@ insert into public.session_participants (id,session_id,profile_id,display_name)
 values ('83000000-0000-4000-8000-000000000032','83000000-0000-4000-8000-000000000011','83000000-0000-4000-8000-000000000001','Private owner');
 insert into public.tournament_team_members (team_id,participant_id,profile_id)
 values ('83000000-0000-4000-8000-000000000031','83000000-0000-4000-8000-000000000032','83000000-0000-4000-8000-000000000001');
-insert into public.clubs (id,owner_id,name,visibility)
-values ('83000000-0000-4000-8000-000000000041','83000000-0000-4000-8000-000000000001','Advisory public club','public');
 insert into public.staff_employee_profiles (profile_id,legal_name,employment_type,active)
 values ('83000000-0000-4000-8000-000000000005','Advisory operator','part_time',true);
 insert into private.staff_kiosk_pin_credentials (profile_id,pin_hash,access_role)
@@ -72,21 +66,12 @@ select ok(not exists (
 
 set local role authenticated;
 select set_config('request.jwt.claims','{"sub":"83000000-0000-4000-8000-000000000002","role":"authenticated","is_anonymous":false,"aal":"aal1"}',true);
-select is((select count(*) from public.session_messages where id='83000000-0000-4000-8000-000000000021'),0::bigint,'approved messages in private sessions stay private');
-select is((select count(*) from public.session_messages where id='83000000-0000-4000-8000-000000000022'),1::bigint,'signed-in players still read approved public-session messages');
 select is((select count(*) from public.tournament_editors where session_id='83000000-0000-4000-8000-000000000011'),0::bigint,'private tournament editor identities are hidden from unrelated players');
 select is((select count(*) from public.tournament_teams where id='83000000-0000-4000-8000-000000000031'),0::bigint,'private tournament teams are hidden from unrelated players');
 select is((select count(*) from public.tournament_team_members where team_id='83000000-0000-4000-8000-000000000031'),0::bigint,'private team members are hidden from unrelated players');
-select throws_ok($$insert into public.club_members (club_id,profile_id,status,role) values ('83000000-0000-4000-8000-000000000041','83000000-0000-4000-8000-000000000002','approved','admin')$$,'42501',null,'joining a public club cannot grant the new member admin rights');
-select throws_ok($$insert into public.club_members (club_id,profile_id,status,role) values ('83000000-0000-4000-8000-000000000041','83000000-0000-4000-8000-000000000002','approved','owner')$$,'42501',null,'joining a public club cannot forge an owner membership');
-select lives_ok($$insert into public.club_members (club_id,profile_id,status,role) values ('83000000-0000-4000-8000-000000000041','83000000-0000-4000-8000-000000000002','approved','member')$$,'a player can still join a public club as a member');
-select results_eq($$update public.club_members set role='admin' where club_id='83000000-0000-4000-8000-000000000041' and profile_id='83000000-0000-4000-8000-000000000002' returning role$$,$$select null::text where false$$,'a member cannot promote their own club role');
 
 select set_config('request.jwt.claims','{"sub":"83000000-0000-4000-8000-000000000001","role":"authenticated","is_anonymous":false,"aal":"aal1"}',true);
-select is((select count(*) from public.session_messages where id='83000000-0000-4000-8000-000000000021'),1::bigint,'the session owner retains private-message access');
 select is((select count(*) from public.tournament_editors where session_id='83000000-0000-4000-8000-000000000011'),1::bigint,'the session owner retains private tournament access');
-select lives_ok($$update public.club_members set role='admin' where club_id='83000000-0000-4000-8000-000000000041' and profile_id='83000000-0000-4000-8000-000000000002'$$,'the club owner can manage member roles');
-select is((select role from public.club_members where club_id='83000000-0000-4000-8000-000000000041' and profile_id='83000000-0000-4000-8000-000000000002'),'admin','the authorized club-role change is saved');
 
 select set_config('request.jwt.claims','{"sub":"83000000-0000-4000-8000-000000000003","role":"authenticated","is_anonymous":false,"aal":"aal1"}',true);
 select is(public.current_staff_role_rank(),0,'a named admin without MFA has no staff rank');
@@ -115,7 +100,6 @@ select is(public.current_staff_role_rank(),0,'an incorrect kiosk token cannot in
 reset role;
 set local role anon;
 select set_config('request.jwt.claims','{"role":"anon"}',true);
-select lives_ok($$select count(*) from public.get_leaderboard_players()$$,'the invoker leaderboard wrapper remains available to public visitors');
 reset role;
 select * from finish();
 rollback;

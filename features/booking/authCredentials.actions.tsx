@@ -1,6 +1,5 @@
 'use client'
 
-import { CUSTOMER_SOCIAL_FEATURES_ENABLED } from '../../lib/customerExperience'
 
 
 import { ageBandFromBirthday } from '../../lib/agePolicy'
@@ -416,7 +415,7 @@ export function createBookingAuthCredentialsActions(getContext: () => AuthCreden
       const completedTicketAuth = await completePendingTicketAuth(loadedProfile)
       if (!completedTicketAuth) {
         setProfileStatus('')
-        setActiveView(requiresStaffKioskPin(loginEmail) ? 'staff' : CUSTOMER_SOCIAL_FEATURES_ENABLED ? 'leaderboard' : 'profile')
+        setActiveView(requiresStaffKioskPin(loginEmail) ? 'staff' : 'profile')
       }
       setIsSavingProfile(false)
     } catch (error) {

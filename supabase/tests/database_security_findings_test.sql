@@ -3,7 +3,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
 
-select plan(17);
+select plan(13);
 
 select set_config(
   'request.jwt.claims',
@@ -119,24 +119,6 @@ select ok(
   'the compatibility phone-status RPC cannot read account data'
 );
 
-select ok(
-  not has_function_privilege(
-    'anon',
-    'public.join_private_session_with_code(uuid,text,text,text,text,text,text,text,text)',
-    'execute'
-  ),
-  'the private-session join RPC is not exposed to unauthenticated requests'
-);
-
-select ok(
-  not has_function_privilege(
-    'anon',
-    'public.join_private_session_waitlist_with_code(uuid,text,text,text,text,text,text,text,text)',
-    'execute'
-  ),
-  'the private waitlist RPC is not exposed to unauthenticated requests'
-);
-
 reset role;
 set local role authenticated;
 select set_config(
@@ -149,32 +131,6 @@ select is(
   (public.guest_ticket_phone_account_status('+84 901 234 567')->>'has_account')::boolean,
   false,
   'the compatibility RPC returns the same non-sensitive status for every valid phone'
-);
-
-select throws_ok(
-  $$
-    select public.join_private_session_with_code(
-      '4aaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
-      'SECURE-CODE',
-      'Anonymous attacker'
-    )
-  $$,
-  'P0001',
-  'A permanent account is required.',
-  'an anonymous Auth user cannot join a private session'
-);
-
-select throws_ok(
-  $$
-    select public.join_private_session_waitlist_with_code(
-      '4aaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
-      'SECURE-CODE',
-      'Anonymous attacker'
-    )
-  $$,
-  'P0001',
-  'A permanent account is required.',
-  'an anonymous Auth user cannot join a private waitlist'
 );
 
 select throws_ok(

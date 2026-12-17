@@ -15,7 +15,7 @@
     color: var(--player-text);
   }
 
-  .app aside, .app .section, .app .session, .app .club-card, .app .mini-session, .app .profile-chip, .app .profile-photo-panel, .app .login-modal, .app .club-drawer, .app .player-profile-panel, .app .tournament-panel, .app .match-card, .app .tournament-create-box, .app .club-session-preview, .app .public-leaderboard, .app .queue-board, .app .audit-log, .app .ticket-login-panel, .app .ticket-form-panel, .app .ticket-confirmation, .app .ticket-admin-box, .app .club-member-row, .app .club-invite-box, .app .staff-card, .app .staff-tabs button, .app .staff-tab-categories button, .app .staff-commerce-switcher button, .app .staff-mode-panel {
+  .app aside, .app .section, .app .session, .app .mini-session, .app .profile-chip, .app .profile-photo-panel, .app .login-modal, .app .player-profile-panel, .app .tournament-panel, .app .match-card, .app .tournament-create-box, .app .queue-board, .app .audit-log, .app .ticket-login-panel, .app .ticket-form-panel, .app .ticket-confirmation, .app .ticket-admin-box, .app .staff-card, .app .staff-tabs button, .app .staff-tab-categories button, .app .staff-commerce-switcher button, .app .staff-mode-panel {
     background: var(--vrena-neutral-900);
     border-color: color-mix(in srgb, var(--vrena-white) 12%, transparent);
     color: var(--player-text);
@@ -44,33 +44,8 @@
     color: var(--vrena-neutral-400);
   }
 
-  .app .club-hero,
-  .app .club-banner-upload {
-    background:
-      linear-gradient(135deg, var(--club-theme-soft, color-mix(in srgb, var(--vrena-cyan-700) 20%, transparent)), color-mix(in srgb, var(--vrena-neutral-950) 40%, transparent)),
-      var(--vrena-neutral-900);
-    border-color: color-mix(in srgb, var(--vrena-white) 14%, transparent);
-    color: var(--vrena-neutral-300);
-  }
-
-  .app .club-banner-empty strong,
-  .app .club-member-main strong {
-    color: var(--player-text);
-  }
-
-  .app .club-invite-box span,
-  .app .club-banner-empty,
-  .app .club-card-motto {
-    color: var(--vrena-neutral-400);
-  }
-
   .app .profile-session-group + .profile-session-group {
     border-top-color: color-mix(in srgb, var(--vrena-white) 10%, transparent);
-  }
-
-  .app .invite-session {
-    background: var(--vrena-neutral-800);
-    border-color: color-mix(in srgb, var(--vrena-purple-500) 34%, transparent);
   }
 
   .app .tournament-desk {
@@ -188,27 +163,22 @@
     color: var(--vrena-neutral-400);
   }
 
-  .app .leaderboard-controls label,
   .app .current-rank-link > span,
   .app .current-rank-link small,
   .app .hall-gallery-copy p,
-  .app .leaderboard-rank,
   .app .rank-progress-label,
-  .app .rank-progress small,
-  .app .leaderboard-metric span {
+  .app .rank-progress small {
     color: var(--vrena-neutral-400);
   }
 
   .app .current-rank-card,
-  .app .hall-gallery-card,
-  .app .leaderboard-row {
+  .app .hall-gallery-card {
     background: var(--vrena-neutral-900);
     border-color: color-mix(in srgb, var(--vrena-white) 12%, transparent);
     box-shadow: 0 10px 26px color-mix(in srgb, var(--vrena-neutral-950) 22%, transparent);
   }
 
-  .app .current-rank-card,
-  .app .leaderboard-row.current-user {
+  .app .current-rank-card {
     background: linear-gradient(135deg, color-mix(in srgb, var(--vrena-cyan-500) 14%, transparent), color-mix(in srgb, var(--vrena-cyan-700) 14%, transparent)), var(--vrena-neutral-900);
     border-color: color-mix(in srgb, var(--vrena-blue-400) 28%, transparent);
   }
@@ -231,26 +201,6 @@
 
   .app .hall-gallery-strip img {
     border-color: color-mix(in srgb, var(--vrena-white) 12%, transparent);
-  }
-
-  .app .leaderboard-club-pin {
-    background: var(--vrena-neutral-900);
-    border-color: color-mix(in srgb, var(--vrena-blue-400) 28%, transparent);
-  }
-
-  .app .leaderboard-club-pin label,
-  .app .leaderboard-club-pin-copy small {
-    color: var(--vrena-neutral-400);
-  }
-
-  .app .leaderboard-club-pin-error {
-    color: var(--vrena-red-300);
-  }
-
-  .app .leaderboard-tier-badge {
-    background: transparent;
-    box-shadow: none;
-    filter: drop-shadow(0 2px 5px color-mix(in srgb, var(--vrena-neutral-950) 44%, transparent));
   }
 
   .app .rank-mini span,
@@ -279,19 +229,9 @@
     color: var(--vrena-neutral-400);
   }
 
-  .app .standings-table, .app .queue-match, .app .session-score-summary, .app .reminder-strip, .app .waitlist-panel, .app .network-panel, .app .session-comms, .app .reminder-strip > button, .app .invite-chip, .app .session-message, .app .session-message.announcement, .app .club-message-channel {
+  .app .standings-table, .app .queue-match, .app .session-score-summary, .app .reminder-strip, .app .reminder-strip > button {
     background: var(--vrena-neutral-800);
     border-color: color-mix(in srgb, var(--vrena-white) 12%, transparent);
-  }
-
-  .app .session-message.own-message {
-    background: var(--vrena-neutral-800);
-    border-color: color-mix(in srgb, var(--vrena-blue-400) 22%, transparent);
-  }
-
-  .app .session-message.announcement.own-message {
-    background: var(--vrena-neutral-800);
-    border-color: color-mix(in srgb, var(--vrena-purple-300) 28%, transparent);
   }
 
   .app .soft-opening-pill {
@@ -456,11 +396,11 @@
     accent-color: var(--vrena-cyan-300);
   }
 
-  .app .session-score-summary, .app .reminder-strip, .app .waitlist-panel, .app .network-panel, .app .session-comms, .app .reminder-strip > button, .app .invite-chip, .app .session-message {
+  .app .session-score-summary, .app .reminder-strip, .app .reminder-strip > button {
     color: var(--player-text);
   }
 
-  .app .reminder-strip small, .app .session-message p, .app .message-channel-head small, .app .character-count, .app .message-translation-row {
+  .app .reminder-strip small, .app .character-count, .app .message-translation-row {
     color: var(--vrena-neutral-400);
   }
 
@@ -493,7 +433,7 @@
     color: var(--vrena-yellow-200);
   }
 
-  .app .tab, .app .segmented button, .app button.secondary, .app .language-picker > button, .app .language-menu, .app input, .app select, .app textarea, .app .date-input-shell, .app .date-input-native, .app .rich-note-editor, .app .format-toolbar button, .app .country-button, .app .search-close, .app .mobile-search-toggle, .app .day-chip, .app .game-card, .app .editor-results button, .app .emoji-row button, .app .color-row button, .app .custom-color-row input, .app .invite-code button {
+  .app .tab, .app .segmented button, .app button.secondary, .app .language-picker > button, .app .language-menu, .app input, .app select, .app textarea, .app .date-input-shell, .app .date-input-native, .app .rich-note-editor, .app .format-toolbar button, .app .country-button, .app .search-close, .app .mobile-search-toggle, .app .day-chip, .app .game-card, .app .editor-results button, .app .emoji-row button, .app .color-row button, .app .custom-color-row input {
     background: var(--vrena-neutral-800);
     color: var(--player-text);
     border-color: color-mix(in srgb, var(--vrena-white) 14%, transparent);
@@ -625,7 +565,7 @@
     border-bottom-color: color-mix(in srgb, var(--vrena-white) 10%, transparent);
   }
 
-  .app .game-card, .app .confirm-game-panel, .app .profile-photo-panel, .app .club-card, .app .mini-session, .app .tournament-create-box, .app .queue-board, .app .audit-log {
+  .app .game-card, .app .confirm-game-panel, .app .profile-photo-panel, .app .mini-session, .app .tournament-create-box, .app .queue-board, .app .audit-log {
     box-shadow: 0 10px 26px color-mix(in srgb, var(--vrena-neutral-950) 20%, transparent);
   }
 
@@ -658,37 +598,6 @@
     border-color: color-mix(in srgb, var(--vrena-yellow-500) 70%, transparent);
   }
 
-  .app .public-leaderboard {
-    background:
-      radial-gradient(circle at 0% 0%, color-mix(in srgb, var(--vrena-yellow-500) 18%, transparent), transparent 34%),
-      radial-gradient(circle at 100% 100%, color-mix(in srgb, var(--vrena-cyan-700) 18%, transparent), transparent 38%),
-      var(--vrena-neutral-900);
-  }
-
-  .app .public-leaderboard .podium-player {
-    background: color-mix(in srgb, var(--vrena-neutral-800) 92%, transparent);
-    color: var(--player-text);
-    border-color: color-mix(in srgb, var(--vrena-white) 14%, transparent);
-    box-shadow: none;
-  }
-
-  .app .public-leaderboard .podium-player.place-1 {
-    background: linear-gradient(135deg, color-mix(in srgb, var(--vrena-yellow-500) 22%, transparent), color-mix(in srgb, var(--vrena-neutral-800) 94%, transparent));
-    border-color: color-mix(in srgb, var(--vrena-yellow-500) 62%, transparent);
-  }
-
-  .app .public-leaderboard .podium-player.place-2 {
-    border-color: color-mix(in srgb, var(--vrena-neutral-400) 46%, transparent);
-  }
-
-  .app .public-leaderboard .podium-player.place-3 {
-    border-color: color-mix(in srgb, var(--vrena-orange-400) 56%, transparent);
-  }
-
-  .app .public-leaderboard .podium-player small {
-    color: var(--vrena-neutral-400);
-  }
-
   .app .tournament-settings-box {
     background:
       linear-gradient(135deg, color-mix(in srgb, var(--vrena-cyan-500) 12%, transparent), color-mix(in srgb, var(--vrena-cyan-700) 12%, transparent)),
@@ -718,15 +627,11 @@
     outline-color: color-mix(in srgb, var(--vrena-blue-400) 45%, transparent);
   }
 
-  .app .club-drawer-backdrop {
-    background: color-mix(in srgb, var(--vrena-neutral-950) 58%, transparent);
-  }
-
   .app .drawer-handle {
     background: color-mix(in srgb, var(--vrena-white) 24%, transparent);
   }
 
-  .app .invite-code, .app .day-strip, .app .share-button {
+  .app .day-strip, .app .share-button {
     background: var(--vrena-neutral-800);
     border-color: color-mix(in srgb, var(--vrena-blue-500) 25%, transparent);
   }
@@ -752,7 +657,7 @@
     color: var(--vrena-green-400);
   }
 
-  .app .invite-code strong, .app h1, .app h2, .app h3, .app .profile-chip, .app .club-card, .app .game-card, .app .country-list button, .app .profile-photo-panel strong, .app .player-profile-panel h3, .app .modal-close {
+  .app h1, .app h2, .app h3, .app .profile-chip, .app .game-card, .app .country-list button, .app .profile-photo-panel strong, .app .player-profile-panel h3, .app .modal-close {
     color: var(--player-text);
   }
 }

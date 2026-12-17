@@ -9,15 +9,12 @@ const sourceTargets = [
   "components/BookingWidget.tsx",
   "components/StaffConsole.tsx",
   "components/StaffHrHub.tsx",
-  "components/LeaderboardPanel.tsx",
   "components/TicketBookingView.tsx",
   "components/SessionModals.tsx",
-  "components/ClubView.tsx",
   "components/ProfileAuthView.tsx",
   "components/AppSidebar.tsx",
   "app/globals.css",
   "lib/bookingStaticData.ts",
-  "lib/playerStatsShareImage.ts",
   "hooks/useCreateSessionCalendar.ts",
 ];
 

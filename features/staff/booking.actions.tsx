@@ -38,7 +38,7 @@ export type BookingActionContext = {
   bookingText: (typeof staffBookingCopy)['en' | 'vi']
   selectedDiscount: import("../../lib/staff/types").StaffDiscount | null
   setSaving: React.Dispatch<React.SetStateAction<boolean>>
-  consumeStaffRateLimit: (action: "login_attempt" | "otp_request" | "join_leave" | "booking_attempt" | "admin_destructive" | "password_reset" | "invite_player" | "session_message" | "customer_invite" | "voucher_quote" | "staff_config_write", subject: string) => Promise<boolean>
+  consumeStaffRateLimit: (action: "login_attempt" | "otp_request" | "booking_attempt" | "admin_destructive" | "password_reset" | "customer_invite" | "voucher_quote" | "staff_config_write", subject: string) => Promise<boolean>
   quote: { sessionMinutes: number | null; unitPrice: number; subtotal: number; discountTotal: number; discountLabel: string; total: number; ruleName: string; duration: number }
   selectedBookingArena: string
   markStaffDataStale: (...keys: import("../../lib/staff/types").StaffDataKey[]) => void

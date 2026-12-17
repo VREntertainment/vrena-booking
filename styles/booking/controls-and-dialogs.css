@@ -39,58 +39,6 @@
   max-width: 360px;
 }
 
-.app .club-list {
-  display: grid;
-  gap: 12px;
-  margin-top: 16px;
-}
-
-.app .club-login-notice {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
-
-.app .club-login-notice span {
-  min-width: 0;
-}
-
-.app .club-login-notice button {
-  flex: 0 0 auto;
-}
-
-.app .club-card {
-  display: grid;
-  gap: 12px;
-  border: 1px solid color-mix(in srgb, var(--vrena-neutral-950) 12%, transparent);
-  border-left: 4px solid var(--club-theme, var(--vrena-mode-accent));
-  border-radius: 8px;
-  padding: 14px;
-  background: var(--vrena-white);
-}
-
-.app .club-card-banner {
-  position: relative;
-  min-height: 132px;
-  overflow: hidden;
-  border-radius: 10px;
-  background:
-    linear-gradient(135deg, var(--club-theme-soft, color-mix(in srgb, var(--vrena-cyan-700) 14%, transparent)), transparent),
-    var(--vrena-neutral-100);
-}
-
-.app .club-card-banner img {
-  object-fit: cover;
-}
-
-.app .club-card-motto {
-  color: var(--club-theme, var(--vrena-mode-accent));
-  font-size: 13px;
-  font-weight: 900;
-  margin-top: 3px;
-}
-
 .app .pending-list {
   display: grid;
   gap: 8px;

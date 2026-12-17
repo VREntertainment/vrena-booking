@@ -7,24 +7,7 @@ import AvatarNode from '../../components/AvatarNode'
 import { ageBandFromBirthday, isUnder13Birthday } from '../../lib/agePolicy'
 import { getSupabase } from '../../lib/booking/client'
 import { notifyBookingUpdateEmail } from '../../lib/bookingUpdateNotificationClient'
-import {
-  ANONYMOUS_MASK_COLOR,
-  ANONYMOUS_MASK_EMOJI,
-  ANONYMOUS_MASK_TEXT_COLOR,
-  PROFILE_SELECT,
-  Profile,
-  anonymousCallsignForId,
-  cleanHexColor,
-  clubMembers,
-  compactDisplayName,
-  compactInitials,
-  displayName,
-  isHexColor,
-  limitDisplayName,
-  limitMotto,
-  normalizeProfileGender,
-  resolveCountryCode
-} from '../../lib/bookingWidgetDomain'
+import { ANONYMOUS_MASK_COLOR, ANONYMOUS_MASK_EMOJI, ANONYMOUS_MASK_TEXT_COLOR, PROFILE_SELECT, Profile, anonymousCallsignForId, cleanHexColor, compactInitials, displayName, isHexColor, limitDisplayName, limitMotto, normalizeProfileGender, resolveCountryCode } from '../../lib/bookingWidgetDomain'
 import { type TranslationMap } from '../../lib/i18n/loadTranslation'
 import { AVATAR_IMAGE_MAX_BYTES, AVATAR_IMAGE_TYPES } from './shared'
 
@@ -41,10 +24,8 @@ export type ProfilesActionContext = {
   setFailedAvatarUrls: React.Dispatch<React.SetStateAction<Set<string>>>
   failedAvatarUrls: Set<string>
   setSessions: React.Dispatch<React.SetStateAction<import("../../lib/bookingWidgetDomain").Session[]>>
-  setClubs: React.Dispatch<React.SetStateAction<import("../../lib/bookingWidgetDomain").Club[]>>
   setTournamentData: React.Dispatch<React.SetStateAction<import("../../lib/bookingWidgetDomain").TournamentData>>
   setAllProfiles: React.Dispatch<React.SetStateAction<import("../../lib/bookingWidgetDomain").Profile[]>>
-  setLeaderboardPlayers: React.Dispatch<React.SetStateAction<import("../../components/LeaderboardPanel").LeaderboardPlayer[]>>
   text: TranslationMap
   profile: import("../../lib/bookingWidgetDomain").Profile | null
   userId: string
@@ -53,10 +34,6 @@ export type ProfilesActionContext = {
   setAnonymousConfirmOpen: React.Dispatch<React.SetStateAction<boolean>>
   setProfile: React.Dispatch<React.SetStateAction<import("../../lib/bookingWidgetDomain").Profile | null>>
   loadSessions: (options?: { focusDate?: string | undefined }) => Promise<void>
-  loadClubs: () => Promise<void>
-  networkDataLoadedRef: React.RefObject<boolean>
-  loadNetworkData: () => Promise<void>
-  refreshLeaderboardIfLoaded: () => void
   setMarketingConsent: React.Dispatch<React.SetStateAction<boolean>>
   profileCountryCode: string
   profilePhone: string
@@ -197,7 +174,7 @@ export function createBookingProfilesActions(getContext: () => ProfilesActionCon
   }
 
   function syncProfileEverywhere(updatedProfile: Profile) {
-    const { setSessions, setClubs, setTournamentData, setAllProfiles, setLeaderboardPlayers, text } = getContext()
+    const { setSessions, setTournamentData, setAllProfiles } = getContext()
 
     const nextProfileSnapshot = profileAvatarSnapshot(updatedProfile)
 
@@ -206,18 +183,6 @@ export function createBookingProfilesActions(getContext: () => ProfilesActionCon
         ...session,
         session_participants: session.session_participants?.map((participant) =>
           mergeCurrentUserAvatar(participant, nextProfileSnapshot, updatedProfile.id)
-        ),
-        session_waitlist: session.session_waitlist?.map((entry) =>
-          mergeCurrentUserAvatar(entry, nextProfileSnapshot, updatedProfile.id)
-        ),
-      }))
-    )
-
-    setClubs((currentClubs) =>
-      currentClubs.map((club) => ({
-        ...club,
-        club_members: clubMembers(club).map((member) =>
-          mergeCurrentUserAvatar(member, nextProfileSnapshot, updatedProfile.id)
         ),
       }))
     )
@@ -234,24 +199,6 @@ export function createBookingProfilesActions(getContext: () => ProfilesActionCon
       return nextProfiles.some((item) => item.id === updatedProfile.id) ? nextProfiles : [...nextProfiles, updatedProfile]
     })
 
-    setLeaderboardPlayers((currentPlayers) =>
-      currentPlayers.map((player) => player.profileId === updatedProfile.id
-        ? (() => {
-          const nextAvatar = avatarFields(updatedProfile)
-          return {
-            ...player,
-            displayName: compactDisplayName(displayName(updatedProfile), text.player),
-            avatarUrl: nextAvatar.avatar_url,
-            avatarEmoji: nextAvatar.avatar_emoji,
-            avatarInitials: nextAvatar.avatar_initials,
-            avatarColor: nextAvatar.avatar_color,
-            avatarTextColor: nextAvatar.avatar_text_color,
-            profileMotto: updatedProfile.profile_motto || null,
-          }
-        })()
-        : player
-      )
-    )
   }
 
   function marketingConsentValues(consent: boolean, currentProfile: Profile | null, timestamp = new Date().toISOString()) {
@@ -317,10 +264,6 @@ export function createBookingProfilesActions(getContext: () => ProfilesActionCon
       setAnonymousConfirmOpen,
       setProfile,
       loadSessions,
-      loadClubs,
-      networkDataLoadedRef,
-      loadNetworkData,
-      refreshLeaderboardIfLoaded,
       text,
     } = getContext()
 
@@ -373,9 +316,6 @@ export function createBookingProfilesActions(getContext: () => ProfilesActionCon
     setProfile(data)
     syncProfileEverywhere(data)
     await loadSessions()
-    await loadClubs()
-    if (networkDataLoadedRef.current) await loadNetworkData()
-    refreshLeaderboardIfLoaded()
     setProfileStatus(nextMode ? text.anonymousModeActivated : text.anonymousModeDeactivated)
     setAnonymousConfirmOpen(false)
     setIsSavingAnonymousMode(false)
@@ -436,7 +376,6 @@ export function createBookingProfilesActions(getContext: () => ProfilesActionCon
       marketingConsent,
       setProfile,
       loadSessions,
-      loadClubs,
       loadTournamentData,
       setAvatarFile,
       setAvatarPreview,
@@ -568,7 +507,6 @@ export function createBookingProfilesActions(getContext: () => ProfilesActionCon
 
       setProfile(data)
       await loadSessions()
-      await loadClubs()
       await loadTournamentData()
       syncProfileEverywhere(data)
       setAvatarFile(null)

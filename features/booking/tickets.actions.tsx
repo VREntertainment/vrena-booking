@@ -55,7 +55,7 @@ export type TicketsActionContext = {
   guestTicketContact: import("../../lib/guestTicketBooking").GuestTicketContact
   looseText: Record<string, string>
   setIsBookingTickets: React.Dispatch<React.SetStateAction<boolean>>
-  consumeAppRateLimit: (action: "login_attempt" | "otp_request" | "join_leave" | "booking_attempt" | "admin_destructive" | "password_reset" | "invite_player" | "session_message" | "customer_invite" | "voucher_quote" | "staff_config_write", subject: string, setStatus?: (message: string) => void) => Promise<boolean>
+  consumeAppRateLimit: (action: "login_attempt" | "otp_request" | "booking_attempt" | "admin_destructive" | "password_reset" | "customer_invite" | "voucher_quote" | "staff_config_write", subject: string, setStatus?: (message: string) => void) => Promise<boolean>
   activeTicketDuration: number
   isSpecialTicketType: boolean
   currentTicketTotalPrice: number

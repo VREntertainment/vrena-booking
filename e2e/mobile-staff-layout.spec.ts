@@ -1,4 +1,3 @@
-import { CUSTOMER_SOCIAL_FEATURES_ENABLED } from '../lib/customerExperience'
 import { expect, test } from '@playwright/test'
 import { futureDate, loginAsAdmin } from './support/admin'
 
@@ -23,7 +22,7 @@ test('every public booking view uses the same compact mobile venue selector', as
   await page.context().addCookies([{ name: 'vrena-cookie-consent', value: 'essential', url: origin }])
   for (const path of ['/tickets', '/sessions', '/create-session']) {
     await page.goto(path)
-    if (!CUSTOMER_SOCIAL_FEATURES_ENABLED) await expect(page).toHaveURL(/\/tickets/)
+    await expect(page).toHaveURL(/\/tickets/)
     const selector = page.locator('.booking-venue-selector')
     const cards = selector.locator('.booking-venue-picker-row .booking-venue-options')
     const venue = cards.getByRole('radio', { checked: true })
@@ -62,13 +61,4 @@ test('ticket experience selector is compact and excludes price and removed age c
   await expect(picker.getByRole('button', { name: 'SIM Racing', exact: true })).toHaveAttribute('aria-pressed', 'true')
   await picker.getByRole('button', { name: 'VR', exact: true }).click()
   await expect(picker.getByRole('button', { name: 'VR', exact: true })).toHaveAttribute('aria-pressed', 'true')
-})
-
-test('mobile clubs use inline search without a floating overlay', async ({ page }, info) => {
-  test.skip(!CUSTOMER_SOCIAL_FEATURES_ENABLED || info.project.name === 'chromium', 'Customer social features are paused; mobile redirect coverage lives in booking-focused.spec.ts.')
-  await page.goto('/clubs')
-  await expect(page.locator('.clubs-section .search-shell .search')).toBeVisible()
-  await expect(page.locator('.clubs-section .mobile-search-toggle')).toBeHidden()
-  await expect(page.locator('.clubs-section .search-shell')).toHaveCSS('position', 'relative')
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true)
 })

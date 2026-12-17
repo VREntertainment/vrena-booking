@@ -92,14 +92,6 @@
   --session-retention-accent: var(--vrena-yellow-600);
 }
 
-.app .sessions-section .session-retention-card-clubs {
-  --session-retention-accent: var(--vrena-red-500);
-}
-
-.app .sessions-section .session-retention-card-leaderboard {
-  --session-retention-accent: var(--vrena-cyan-700);
-}
-
 .app .sessions-section .session-retention-card-icon {
   display: inline-grid;
   place-items: center;
@@ -454,9 +446,6 @@
 .app .sessions-section .notes-block,
 .app .sessions-section .manage-row,
 .app .sessions-section .confirm-game-panel,
-.app .sessions-section .invite-code,
-.app .sessions-section .network-panel,
-.app .sessions-section .session-comms,
 .app .sessions-section .ticket-session-summary {
   padding: 10px 0 0;
   border: 0 !important;
@@ -469,21 +458,6 @@
 .app .sessions-section .confirm-game-panel {
   grid-template-columns: minmax(180px, 1fr) auto;
   align-items: center;
-}
-
-.app .sessions-section .network-panel .section-head {
-  margin: 0;
-}
-
-.app .sessions-section .network-actions {
-  margin-left: auto;
-}
-
-.app .sessions-section .invite-chip {
-  min-width: 126px;
-  border: 0 !important;
-  background: var(--player-surface-soft) !important;
-  box-shadow: none !important;
 }
 
 .app .sessions-section .players {
@@ -860,20 +834,6 @@
   .app .sessions-section .confirm-game-panel {
     grid-template-columns: 1fr;
     gap: 8px;
-  }
-
-  .app .sessions-section .network-head {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-  }
-
-  .app .sessions-section .network-head .muted {
-    display: none;
-  }
-
-  .app .sessions-section .network-actions {
-    margin-left: 0;
   }
 
   .app .sessions-section .players {

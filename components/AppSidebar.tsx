@@ -1,57 +1,44 @@
-import { ShareLanguageButton, type ShareLanguage } from './ShareLanguageButton'
-import { BriefcaseBusiness, CalendarDays, Images, PanelLeftClose, PanelLeftOpen, ShieldCheck, Share, UserRound, Ticket, Trophy, UsersRound } from 'lucide-react'
+
+import { BriefcaseBusiness, PanelLeftClose, PanelLeftOpen, ShieldCheck, UserRound, Ticket } from 'lucide-react'
 import Link from 'next/link'
 import { useState, type CSSProperties, type ReactNode } from 'react'
-import { CUSTOMER_SOCIAL_FEATURES_ENABLED } from '../lib/customerExperience'
 import { bookingExperienceCopy } from '../lib/bookingExperienceCopy'
 import { publicAppRoutes } from '../lib/appRoutes'
 import { languageOptions, type LanguageCode } from '../lib/i18n/languages'
 import { storeLanguage } from '../lib/i18n/detectLanguage'
 import type { TranslationMap } from '../lib/i18n/loadTranslation'
-import { vrenaGalleryUrl } from '../lib/siteMetadata'
+
 import ContactChannels from './ContactChannels'
 
-export type AppView = 'sessions' | 'tickets' | 'create' | 'leaderboard' | 'clubs' | 'profile' | 'hr' | 'staff'
+export type AppView = 'tickets' | 'create' | 'profile' | 'hr' | 'staff'
 
 type AppSidebarProps = {
   activeView: AppView
   canAccessHrConsole: boolean
   canAccessStaffConsole: boolean
-  isChampion: boolean
   language: LanguageCode
   navigationCollapsed: boolean
   onLanguageChange: (language: LanguageCode) => void
   onNavigationCollapsedChange: (collapsed: boolean) => void
-  onShareApp: (language: ShareLanguage) => void | Promise<void>
   onViewChange: (view: AppView) => void
   profileAvatar: ReactNode
   profileAvatarStyle?: CSSProperties
-  profileSubtitle: string
   profileTitle: string
-  sharedApp: boolean
   text: TranslationMap
-}
-
-function ShareSymbol() {
-  return <Share aria-hidden="true" className="share-symbol-icon" size={26} strokeWidth={2.2} />
 }
 
 export default function AppSidebar({
   activeView,
   canAccessHrConsole,
   canAccessStaffConsole,
-  isChampion,
   language,
   navigationCollapsed,
   onLanguageChange,
   onNavigationCollapsedChange,
-  onShareApp,
   onViewChange,
   profileAvatar,
   profileAvatarStyle,
-  profileSubtitle,
   profileTitle,
-  sharedApp,
   text,
 }: AppSidebarProps) {
   const bookingCopy = bookingExperienceCopy(language)
@@ -66,7 +53,7 @@ export default function AppSidebar({
   }
 
   return (
-    <aside className={['console-sidebar', navigationCollapsed && 'console-sidebar-collapsed', !CUSTOMER_SOCIAL_FEATURES_ENABLED && 'booking-focused-sidebar'].filter(Boolean).join(' ')}>
+    <aside className={['console-sidebar', navigationCollapsed && 'console-sidebar-collapsed', 'booking-focused-sidebar'].filter(Boolean).join(' ')}>
       <button
         aria-expanded={!navigationCollapsed}
         aria-label={navigationCollapsed ? expandLabel : collapseLabel}
@@ -114,15 +101,7 @@ export default function AppSidebar({
               </div>
             )}
           </div>
-          {CUSTOMER_SOCIAL_FEATURES_ENABLED && <ShareLanguageButton
-            language={language}
-            aria-label={sharedApp ? text.shared : text.shareApp}
-            className={sharedApp ? 'share-button app-share copied' : 'share-button app-share'}
-            title={sharedApp ? text.shared : text.shareApp}
-            onShare={onShareApp}
-          >
-            <ShareSymbol />
-          </ShareLanguageButton>}
+
         </div>
         <h1 className="sr-only">VRena Booking</h1>
         <p className="muted">{text.tagline}</p>
@@ -131,37 +110,23 @@ export default function AppSidebar({
       <Link className={activeView === 'profile' ? 'profile-chip active' : 'profile-chip'} data-tour="profile-card" href={publicAppRoutes.profile} title={profileTitle} onClick={() => onViewChange('profile')}>
         <div className="avatar" style={profileAvatarStyle}>
           {profileAvatar}
-          {CUSTOMER_SOCIAL_FEATURES_ENABLED && isChampion && <span className="champion-badge"><Trophy aria-hidden="true" size={16} /></span>}
+
         </div>
         <div>
           <strong>{profileTitle}</strong>
-          <span>{CUSTOMER_SOCIAL_FEATURES_ENABLED ? profileSubtitle : bookingCopy.accountHint}</span>
+          <span>{bookingCopy.accountHint}</span>
         </div>
       </Link>
 
-      <div className={CUSTOMER_SOCIAL_FEATURES_ENABLED ? "tabs" : "tabs booking-focused-tabs"}>
-        {CUSTOMER_SOCIAL_FEATURES_ENABLED && <Link className={activeView === 'sessions' || activeView === 'create' ? 'tab active' : 'tab'} href={publicAppRoutes.sessions} title={text.sessions} onClick={() => onViewChange('sessions')}>
-          <CalendarDays aria-hidden="true" className="sidebar-tab-icon" size={18} strokeWidth={2.3} />
-          <span className="sidebar-tab-label">{text.sessions}</span>
-        </Link>}
+      <div className={"tabs booking-focused-tabs"}>
+
         <Link aria-current={activeView === 'tickets' ? 'page' : undefined} className={activeView === 'tickets' ? 'tab sidebar-book-tab active' : 'tab sidebar-book-tab'} data-tour="tickets-tab" href={publicAppRoutes.tickets} title={text.tickets} onClick={() => onViewChange('tickets')}>
           <Ticket aria-hidden="true" className="sidebar-tab-icon" size={18} strokeWidth={2.3} />
           <span className="sidebar-tab-label">{text.tickets}</span>
-          {!CUSTOMER_SOCIAL_FEATURES_ENABLED && <span className="sidebar-mobile-book-label">{language === 'en' ? 'Book' : bookingCopy.book}</span>}
+          {<span className="sidebar-mobile-book-label">{language === 'en' ? 'Book' : bookingCopy.book}</span>}
         </Link>
-        {CUSTOMER_SOCIAL_FEATURES_ENABLED && <Link className={activeView === 'leaderboard' ? 'tab active' : 'tab'} data-tour="hall-of-fame-tab" href={publicAppRoutes.leaderboard} title={text.hallOfFame} onClick={() => onViewChange('leaderboard')}>
-          <Trophy aria-hidden="true" className="sidebar-tab-icon" size={18} strokeWidth={2.3} />
-          <span className="sidebar-tab-label">{text.hallOfFame}</span>
-        </Link>}
-        {CUSTOMER_SOCIAL_FEATURES_ENABLED && <Link className={activeView === 'clubs' ? 'tab active' : 'tab'} data-tour="clubs-tab" href={publicAppRoutes.clubs} title={text.clubs} onClick={() => onViewChange('clubs')}>
-          <UsersRound aria-hidden="true" className="sidebar-tab-icon" size={18} strokeWidth={2.3} />
-          <span className="sidebar-tab-label">{text.clubs}</span>
-        </Link>}
-        {CUSTOMER_SOCIAL_FEATURES_ENABLED && <a className="tab sidebar-gallery-tab" href={vrenaGalleryUrl} target="_blank" rel="noreferrer" title={text.galleryLink}>
-          <Images aria-hidden="true" className="sidebar-tab-icon" size={18} strokeWidth={2.3} />
-          <span className="sidebar-tab-label">{text.galleryLink}</span>
-        </a>}
-        {!CUSTOMER_SOCIAL_FEATURES_ENABLED && <Link aria-current={activeView === 'profile' ? 'page' : undefined} className={activeView === 'profile' ? 'tab sidebar-account-tab active' : 'tab sidebar-account-tab'} href={publicAppRoutes.profile} onClick={() => onViewChange('profile')}>
+
+        {<Link aria-current={activeView === 'profile' ? 'page' : undefined} className={activeView === 'profile' ? 'tab sidebar-account-tab active' : 'tab sidebar-account-tab'} href={publicAppRoutes.profile} onClick={() => onViewChange('profile')}>
           <UserRound aria-hidden="true" className="sidebar-tab-icon" size={18} /><span className="sidebar-tab-label">{bookingCopy.account}</span>
         </Link>}
         {canAccessStaffConsole && (
