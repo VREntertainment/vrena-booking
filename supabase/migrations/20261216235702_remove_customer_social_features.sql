@@ -349,13 +349,8 @@ end $$;
 -- Historical references are inert. Keep the nullable field used by the
 -- existing ticket/order writers, and forbid any new club association.
 alter table public.sessions drop constraint sessions_club_id_fkey;
-alter table public.sessions add constraint sessions_no_clubs check (club_id is null) not valid;
-do $$
-begin
-  if not exists (select from public.sessions where club_id is not null) then
-    alter table public.sessions validate constraint sessions_no_clubs;
-  end if;
-end $$;
+-- Validation also stops the release if a booking has linked to a club since preflight.
+alter table public.sessions add constraint sessions_no_clubs check (club_id is null);
 drop table public.clubs;
 
 do $$
@@ -383,6 +378,19 @@ begin
   loop
     execute format('drop function %s', item.signature);
   end loop;
+end $$;
+
+-- Verify the migration's own writes in this transaction, without exporting any
+-- records. Concurrent bookings and staff activity in other sessions do not count.
+do $$
+begin
+  if exists (
+    select from pg_catalog.pg_stat_xact_user_tables
+    where schemaname in ('public','private','retired_social_history')
+      and (n_tup_ins > 0 or n_tup_upd > 0 or n_tup_del > 0)
+  ) then
+    raise exception 'Unexpected change to retained booking or history data';
+  end if;
 end $$;
 
 notify pgrst, 'reload schema';
