@@ -17,6 +17,16 @@ begin
 end $verified_guest_fixture$;
 set local search_path=public,extensions;
 select no_plan();
+create function pg_temp.book_admitted_voucher(p_name text,p_args jsonb,p_code text,p_request_id uuid)
+returns jsonb language plpgsql as $fixture$
+begin
+  if not public.admit_payment_voucher_booking(p_name,p_code,p_request_id) then
+    raise exception 'Voucher admission fixture failed.';
+  end if;
+  return public.book_ticket_with_payment_voucher(p_name,p_args,p_code,p_request_id);
+end;
+$fixture$;
+
 select set_config('request.jwt.claims','{"role":"service_role"}',true);
 insert into auth.users(id,email) values ('85000000-0000-4000-8000-000000000001','voucher-admin@example.invalid'),('85000000-0000-4000-8000-000000000002','voucher-customer@example.invalid'),('85000000-0000-4000-8000-000000000003','voucher-other@example.invalid');
 insert into public.profiles(id,full_name,role) values ('85000000-0000-4000-8000-000000000001','Voucher admin','admin'),('85000000-0000-4000-8000-000000000002','Voucher customer','player'),('85000000-0000-4000-8000-000000000003','Other customer','player') on conflict(id) do update set role=excluded.role;
@@ -64,9 +74,9 @@ select set_config('request.jwt.claims','{"role":"anon"}',true);
 select lives_ok($q$select public.payment_voucher_quote(current_setting('test.voucher_code'),'ha-do-centrosa')$q$,'Guest can check a code without private-schema access');
 select is((public.payment_voucher_quote(current_setting('test.voucher_code'),'ha-do-centrosa')->>'balance')::integer,25000,'Guest quote returns current balance');
 select ok(public.payment_voucher_quote(current_setting('test.voucher_code'),'cafe-des-stagiaires') ? 'error','Wrong venue is rejected');
-select throws_ok($q$select public.book_ticket_with_payment_voucher('create_sim_racing_booking',jsonb_build_object('p_date',current_date+30,'p_start_time','03:00','p_guest_email','guest@example.org','p_guest_phone','+84987654099','p_guest_name','Voucher test'),current_setting('test.voucher_code'),'85000000-0000-4000-8000-000000000051')$q$,'P0001',null,'Invalid booking does not spend credit');
+select throws_ok($q$select pg_temp.book_admitted_voucher('create_sim_racing_booking',jsonb_build_object('p_date',current_date+30,'p_start_time','03:00','p_guest_email','guest@example.org','p_guest_phone','+84987654099','p_guest_name','Voucher test'),current_setting('test.voucher_code'),'85000000-0000-4000-8000-000000000051')$q$,'P0001',null,'Invalid booking does not spend credit');
 select is((public.payment_voucher_quote(current_setting('test.voucher_code'),'ha-do-centrosa')->>'balance')::integer,25000,'Failed booking leaves voucher intact');
-select lives_ok($q$select public.book_ticket_with_payment_voucher('create_sim_racing_booking',jsonb_build_object('p_date',current_date+30,'p_start_time','09:00','p_guest_email',pg_temp.verified_booking_email('guest@example.org'),'p_guest_phone','+84987654099','p_guest_name','Voucher test'),current_setting('test.voucher_code'),'85000000-0000-4000-8000-000000000051')$q$,'Guest booking consumes stored credit atomically');
+select lives_ok($q$select pg_temp.book_admitted_voucher('create_sim_racing_booking',jsonb_build_object('p_date',current_date+30,'p_start_time','09:00','p_guest_email',pg_temp.verified_booking_email('guest@example.org'),'p_guest_phone','+84987654099','p_guest_name','Voucher test'),current_setting('test.voucher_code'),'85000000-0000-4000-8000-000000000051')$q$,'Guest booking consumes stored credit atomically');
 select lives_ok($q$select public.book_ticket_with_payment_voucher('create_sim_racing_booking',jsonb_build_object('p_date',current_date+30,'p_start_time','09:00','p_guest_email','guest@example.org','p_guest_phone','+84987654099','p_guest_name','Voucher test'),current_setting('test.voucher_code'),'85000000-0000-4000-8000-000000000051')$q$,'Online lost response retries return the saved booking');
 reset role;
 select is((select balance from public.payment_vouchers where id='85000000-0000-4000-8000-000000000031'),0,'Online use deducts exact available credit');
@@ -80,7 +90,7 @@ select set_config('test.vr_price',public.ticket_tariff_unit_price('ha-do-centros
 select set_config('test.vr_code',(select code from public.payment_vouchers where id='85000000-0000-4000-8000-000000000061'),true);
 select set_config('request.jwt.claims','{"role":"anon"}',true);
 set local role anon;
-select lives_ok($q$select public.book_ticket_with_payment_voucher('create_guest_ticket_booking',jsonb_build_object('p_ticket_type','individual','p_date',current_date+45,'p_start_time','10:00','p_duration_minutes',30,'p_player_count',1,'p_arena_count',1,'p_game_options',jsonb_build_array('city-z'),'p_unit_price',current_setting('test.vr_price')::integer,'p_total_price',current_setting('test.vr_price')::integer,'p_guest_email',pg_temp.verified_booking_email('guest@example.org'),'p_guest_phone','0987654097','p_guest_name','VR guest'),current_setting('test.vr_code'),'85000000-0000-4000-8000-000000000062')$q$,'Ha Do guest VR checkout accepts short voucher');
+select lives_ok($q$select pg_temp.book_admitted_voucher('create_guest_ticket_booking',jsonb_build_object('p_ticket_type','individual','p_date',current_date+45,'p_start_time','10:00','p_duration_minutes',30,'p_player_count',1,'p_arena_count',1,'p_game_options',jsonb_build_array('city-z'),'p_unit_price',current_setting('test.vr_price')::integer,'p_total_price',current_setting('test.vr_price')::integer,'p_guest_email',pg_temp.verified_booking_email('guest@example.org'),'p_guest_phone','0987654097','p_guest_name','VR guest'),current_setting('test.vr_code'),'85000000-0000-4000-8000-000000000062')$q$,'Ha Do guest VR checkout accepts short voucher');
 reset role;
 select set_config('request.jwt.claims','{"role":"service_role"}',true);
 insert into public.staff_orders(id,order_number,booking_date,booking_time,players_count,total,subtotal,arena_id,payment_status,order_status,payment_method) values('85000000-0000-4000-8000-000000000071','VOUCHER-CAFE',current_date,'10:00',1,200000,200000,'cafe:arena-1','paid','completed','cash');
@@ -89,7 +99,7 @@ select public.staff_convert_payment_to_voucher('85000000-0000-4000-8000-00000000
 select set_config('test.cafe_code',(select code from public.payment_vouchers where id='85000000-0000-4000-8000-000000000072'),true);
 select set_config('request.jwt.claims','{"role":"anon"}',true);
 set local role anon;
-select lives_ok($q$select public.book_ticket_with_payment_voucher('create_cafe_ticket_booking_request',jsonb_build_object('p_ticket_type','individual','p_date',current_date+46,'p_start_time','16:00','p_duration_minutes',30,'p_player_count',1,'p_arena_count',1,'p_game_options',jsonb_build_array('city-z'),'p_guest_email',pg_temp.verified_booking_email('guest@example.org'),'p_guest_phone','0987654096','p_guest_name','Cafe guest'),current_setting('test.cafe_code'),'85000000-0000-4000-8000-000000000073')$q$,'Thao Dien guest VR checkout accepts short voucher');
+select lives_ok($q$select pg_temp.book_admitted_voucher('create_cafe_ticket_booking_request',jsonb_build_object('p_ticket_type','individual','p_date',current_date+46,'p_start_time','16:00','p_duration_minutes',30,'p_player_count',1,'p_arena_count',1,'p_game_options',jsonb_build_array('city-z'),'p_guest_email',pg_temp.verified_booking_email('guest@example.org'),'p_guest_phone','0987654096','p_guest_name','Cafe guest'),current_setting('test.cafe_code'),'85000000-0000-4000-8000-000000000073')$q$,'Thao Dien guest VR checkout accepts short voucher');
 reset role;
 
 select set_config('request.jwt.claims','{"role":"service_role"}',true);
@@ -100,7 +110,7 @@ select set_config('test.account_code',(select code from public.payment_vouchers 
 select set_config('test.account_price',public.ticket_tariff_unit_price('ha-do-centrosa','individual',current_date+48,'10:00')::text,true);
 select set_config('request.jwt.claims','{"role":"authenticated","sub":"85000000-0000-4000-8000-000000000002","aal":"aal1"}',true);
 set local role authenticated;
-select lives_ok($q$select public.book_ticket_with_payment_voucher('create_ticket_booking',jsonb_build_object('p_ticket_type','individual','p_date',current_date+48,'p_start_time','10:00','p_duration_minutes',30,'p_player_count',1,'p_arena_count',1,'p_game_options',jsonb_build_array('city-z'),'p_unit_price',current_setting('test.account_price')::integer,'p_total_price',current_setting('test.account_price')::integer),current_setting('test.account_code'),'85000000-0000-4000-8000-000000000082')$q$,'Signed-in customer VR checkout accepts voucher and creates a paid ledger');
+select lives_ok($q$select pg_temp.book_admitted_voucher('create_ticket_booking',jsonb_build_object('p_ticket_type','individual','p_date',current_date+48,'p_start_time','10:00','p_duration_minutes',30,'p_player_count',1,'p_arena_count',1,'p_game_options',jsonb_build_array('city-z'),'p_unit_price',current_setting('test.account_price')::integer,'p_total_price',current_setting('test.account_price')::integer),current_setting('test.account_code'),'85000000-0000-4000-8000-000000000082')$q$,'Signed-in customer VR checkout accepts voucher and creates a paid ledger');
 reset role;
 select set_config('request.jwt.claims','{"role":"service_role"}',true);
 insert into public.staff_orders(id,order_number,booking_date,booking_time,players_count,total,subtotal,arena_id,payment_status,order_status,payment_method) values('85000000-0000-4000-8000-000000000091','VOUCHER-PARTIAL',current_date,'10:00',1,100000,100000,'arena-1','partially_paid','partially_paid','cash');
@@ -123,7 +133,7 @@ update public.payment_vouchers set expires_at=now() where id='85000000-0000-4000
 select ok(public.payment_voucher_quote((select code from public.payment_vouchers where id='85000000-0000-4000-8000-000000000099'),'ha-do-centrosa') ? 'error','Expired voucher cannot be quoted');
 select set_config('request.jwt.claims','{"role":"authenticated","sub":"85000000-0000-4000-8000-000000000001","aal":"aal2"}',true);
 select throws_ok($q$select public.staff_redeem_payment_voucher('85000000-0000-4000-8000-000000000012',(select code from public.payment_vouchers where id='85000000-0000-4000-8000-000000000099'),gen_random_uuid(),1)$q$,'P0001','Voucher has expired.','Staff cannot redeem expired credit');
-select throws_ok($q$select public.book_ticket_with_payment_voucher('create_sim_racing_booking','{}'::jsonb,(select code from public.payment_vouchers where id='85000000-0000-4000-8000-000000000099'),gen_random_uuid())$q$,'P0001','Voucher is unavailable at this venue or has no remaining balance.','Expired code rejected before online booking');
+select throws_ok($q$select pg_temp.book_admitted_voucher('create_sim_racing_booking','{}'::jsonb,(select code from public.payment_vouchers where id='85000000-0000-4000-8000-000000000099'),gen_random_uuid())$q$,'P0001','Voucher is unavailable at this venue or has no remaining balance.','Expired code rejected before online booking');
 reset role;
 select * from finish();
 rollback;
