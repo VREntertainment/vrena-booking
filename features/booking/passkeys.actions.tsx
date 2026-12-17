@@ -1,6 +1,5 @@
 'use client'
 
-import { CUSTOMER_SOCIAL_FEATURES_ENABLED } from '../../lib/customerExperience'
 
 
 import { getSupabase } from '../../lib/booking/client'
@@ -88,7 +87,7 @@ export function createBookingPasskeysActions(getContext: () => PasskeysActionCon
       if (!completedTicketAuth) {
         setProfileStatus('')
         const loginEmail = data.user?.email || data.session?.user.email || ''
-        setActiveView(requiresStaffKioskPin(loginEmail) ? 'staff' : CUSTOMER_SOCIAL_FEATURES_ENABLED ? 'leaderboard' : 'profile')
+        setActiveView(requiresStaffKioskPin(loginEmail) ? 'staff' : 'profile')
       }
       setIsPasskeyLoading(false)
     } catch (error) {

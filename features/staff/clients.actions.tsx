@@ -1,6 +1,6 @@
 'use client'
 
-import type { StaffAchievementAward } from '../../components/StaffAchievementAwardPanel'
+import type { StaffAchievementAward } from '../../lib/profileAchievements'
 import { normalizePhonePasswordIdentifier } from '../../lib/phonePasswordAccount'
 import type { StaffConsoleCopy } from '../../lib/staff/copy'
 import { rpcFunctionMissing } from '../../lib/staff/errors'
@@ -29,7 +29,7 @@ export type ClientsActionContext = {
   setProfiles: React.Dispatch<React.SetStateAction<import("../../lib/staff/types").StaffProfile[]>>
   setPendingRoleChanges: React.Dispatch<React.SetStateAction<Record<string, import("../../lib/staff/types").StaffRole>>>
   canAwardAchievements: boolean
-  setAchievementAwards: React.Dispatch<React.SetStateAction<import("../../components/StaffAchievementAwardPanel").StaffAchievementAward[]>>
+  setAchievementAwards: React.Dispatch<React.SetStateAction<import("../../lib/profileAchievements").StaffAchievementAward[]>>
   canRestoreDeleted: boolean
   setDeletedRecords: React.Dispatch<React.SetStateAction<import("../../lib/staff/types").SoftDeletedRecord[]>>
   canCreateCustomerAccounts: boolean

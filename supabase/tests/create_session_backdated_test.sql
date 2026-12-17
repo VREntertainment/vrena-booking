@@ -56,7 +56,7 @@ select set_config('request.headers','{}',true);
 select set_config('request.jwt.claims','{"role":"authenticated","sub":"95000000-0000-4000-8000-000000000005","aal":"aal1"}',true);
 select throws_ok($q$insert into public.sessions(owner_id,name,date,start_time,max_players,game_options) values(auth.uid(),'Player backdate',current_date-201,'11:00',2,array['laser-tag'])$q$,'42501',null,'Player cannot create a past session directly');
 select throws_ok($q$select public.staff_create_booking('{}'::jsonb,'walk_in')$q$,'P0001','Staff access required.','Player cannot use the Staff Console creation RPC');
-select lives_ok($q$insert into public.sessions(owner_id,name,date,start_time,max_players,game_options) values(auth.uid(),'Player future session',current_date+201,'11:00',2,array['laser-tag'])$q$,'Player can still create a future session');
+select throws_ok($q$insert into public.sessions(owner_id,name,date,start_time,max_players,game_options) values(auth.uid(),'Player future session',current_date+201,'11:00',2,array['laser-tag'])$q$,'42501',null,'Players cannot create a community session');
 reset role;
 select * from finish();
 rollback;

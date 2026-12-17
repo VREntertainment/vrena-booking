@@ -14,28 +14,18 @@ import {
 } from '../lib/bookingWidgetDomain'
 import type { AchievementSession, AchievementVenueResult } from '../lib/profileAchievements'
 import {
-  initialLeaderboardQuery,
-  leaderboardPlayerFromRpcRow,
-  leaderboardRpcArgs,
-  type LeaderboardRpcRow,
-} from '../lib/leaderboard'
+  clientStatsFromRow,
+  type ClientStatsRow,
+} from '../lib/staffPlayerStats'
 import type { LanguageCode } from '../lib/i18n/languages'
 import type { TranslationMap } from '../lib/i18n/loadTranslation'
 import { supabase } from '../lib/supabase/client'
 import type { StaffProfile } from './StaffConsole'
-import ProfileAchievementsPanel, { type ManualProfileAchievementAward } from './ProfileAchievementsPanel'
-import type { StaffAchievementAward } from './StaffAchievementAwardPanel'
+
+import type { StaffAchievementAward } from '../lib/profileAchievements'
 import StaffPlayerStatsEditor, { type StaffPlayerStatsDraft } from './StaffPlayerStatsEditor'
 import StaffSessionPickerModal, { type StaffSessionOption } from './StaffSessionPickerModal'
-import type { LeaderboardPlayer } from './LeaderboardPanel'
-
-type PendingAchievementChange = {
-  action: 'remove' | 'unlock'
-  description: string
-  id: string
-  kind: 'game' | 'retention'
-  title: string
-}
+import type { StaffPlayerStats } from '../lib/staffPlayerStats'
 
 type HistoryPayload = {
   sessions?: AchievementSession[]
@@ -79,7 +69,7 @@ function profileInitials(profile: StaffProfile) {
   return source.split(/\s+/).map((part) => part[0]).join('').slice(0, 2).toUpperCase()
 }
 
-function emptyPlayer(profile: StaffProfile): LeaderboardPlayer {
+function emptyPlayer(profile: StaffProfile): StaffPlayerStats {
   const anonymous = Boolean(profile.anonymous_mode)
   return {
     profileId: profile.id,
@@ -143,7 +133,6 @@ export default function StaffPlayerAchievementProfile({
   onRefreshAwards,
   profiles,
   profilesLoading,
-  text,
 }: StaffPlayerAchievementProfileProps) {
   const [detailsDraft, setDetailsDraft] = useState<ClientDetails | null>(null)
   const [detailsBaseline, setDetailsBaseline] = useState<ClientDetails | null>(null)
@@ -151,14 +140,13 @@ export default function StaffPlayerAchievementProfile({
   const [open, setOpen] = useState(false)
   const [activeIndex, setActiveIndex] = useState(0)
   const [selectedProfileId, setSelectedProfileId] = useState('')
-  const [player, setPlayer] = useState<LeaderboardPlayer | null>(null)
+  const [player, setPlayer] = useState<StaffPlayerStats | null>(null)
   const [sessions, setSessions] = useState<AchievementSession[]>([])
   const [venueResults, setVenueResults] = useState<AchievementVenueResult[]>([])
   const [loadingProfile, setLoadingProfile] = useState(false)
   const [statsLoading, setStatsLoading] = useState(false)
   const [statsDraft, setStatsDraft] = useState<StaffPlayerStatsDraft | null>(null)
   const [statsDirty, setStatsDirty] = useState(false)
-  const [pendingAchievements, setPendingAchievements] = useState<Map<string, PendingAchievementChange>>(() => new Map())
   const [pendingSessions, setPendingSessions] = useState<Map<string, StaffSessionOption>>(() => new Map())
   const [sessionPickerOpen, setSessionPickerOpen] = useState(false)
   const [saving, setSaving] = useState(false)
@@ -190,30 +178,9 @@ export default function StaffPlayerAchievementProfile({
     () => awards.filter((award) => award.profile_id === selectedProfileId),
     [awards, selectedProfileId],
   )
-  const effectiveAwards = useMemo<ManualProfileAchievementAward[]>(() => {
-    const removed = new Set(Array.from(pendingAchievements.entries())
-      .filter(([, change]) => change.action === 'remove')
-      .map(([key]) => key))
-    const current = baselineAwards
-      .filter((award) => !removed.has(`${award.achievement_kind}:${award.achievement_id}`))
-      .map((award) => ({ ...award }))
-    const additions = Array.from(pendingAchievements.entries())
-      .filter(([, change]) => change.action === 'unlock')
-      .map(([key, change]) => ({
-        id: `pending:${key}`,
-        achievement_id: change.id,
-        achievement_kind: change.kind,
-        title: change.title,
-        description: change.description,
-        note: null,
-        awarded_at: new Date().toISOString(),
-      }))
-    return [...additions, ...current]
-  }, [baselineAwards, pendingAchievements])
-  const pendingKeys = useMemo(() => new Set(pendingAchievements.keys()), [pendingAchievements])
   const pendingSessionIds = useMemo(() => new Set(pendingSessions.keys()), [pendingSessions])
   const detailsDirty = JSON.stringify(detailsDraft) !== JSON.stringify(detailsBaseline)
-  const dirty = detailsDirty || statsDirty || pendingAchievements.size > 0 || pendingSessions.size > 0
+  const dirty = detailsDirty || statsDirty || pendingSessions.size > 0
 
   useEffect(() => {
     onDirtyChange(dirty)
@@ -249,27 +216,22 @@ export default function StaffPlayerAchievementProfile({
       setLoadingProfile(true)
       setStatus('')
       try {
-        const [leaderboardResult, historyResult] = await Promise.all([
-          supabase.rpc('get_leaderboard_players_page_v3', leaderboardRpcArgs(
-            initialLeaderboardQuery(),
-            0,
-            1,
-            selectedProfile.id,
-          )),
+        const [clientStatsResult, historyResult] = await Promise.all([
+          supabase.rpc('staff_get_client_play_stats', { p_profile_id: selectedProfile.id }),
           supabase.rpc('staff_get_player_achievement_history', {
             p_profile_id: selectedProfile.id,
           }),
         ])
-        if (leaderboardResult.error) throw leaderboardResult.error
+        if (clientStatsResult.error) throw clientStatsResult.error
         if (historyResult.error) throw historyResult.error
         if (!active) return
 
-        const leaderboardRow = Array.isArray(leaderboardResult.data)
-          ? (leaderboardResult.data as LeaderboardRpcRow[])[0]
+        const clientStatsRow = Array.isArray(clientStatsResult.data)
+          ? (clientStatsResult.data as ClientStatsRow[])[0]
           : null
         const history = (historyResult.data || {}) as HistoryPayload
-        const nextPlayer = leaderboardRow
-          ? leaderboardPlayerFromRpcRow(leaderboardRow, profileName(selectedProfile))
+        const nextPlayer = clientStatsRow
+          ? clientStatsFromRow(clientStatsRow, profileName(selectedProfile))
           : emptyPlayer(selectedProfile)
         nextPlayer.loyaltyPoints = selectedProfile.loyalty_points_total || 0
         setPlayer(nextPlayer)
@@ -295,38 +257,6 @@ export default function StaffPlayerAchievementProfile({
     setStatsLoading(loading)
   }, [])
 
-  const effectivePlayer = useMemo(() => {
-    if (!player || !statsDraft) return player
-    const numberValue = (key: string, fallback: number | null | undefined) => {
-      const value = statsDraft.overall[key]
-      return typeof value === 'number' && Number.isFinite(value) ? value : fallback
-    }
-    return {
-      ...player,
-      averageAccuracy: numberValue('averageAccuracy', player.averageAccuracy),
-      bestEscapeDurationSeconds: numberValue(
-        'bestEscapeDurationSeconds',
-        player.bestEscapeDurationSeconds,
-      ),
-      bestPerformerCount: numberValue('bestPerformerCount', player.bestPerformerCount) ?? 0,
-      gamesJoined: numberValue('gamesJoined', player.gamesJoined) ?? 0,
-      loyaltyPoints: statsDraft.loyaltyPoints,
-      sessionsJoined: numberValue('sessionsJoined', player.sessionsJoined) ?? 0,
-      totalMovementMeters: numberValue('totalMovementMeters', player.totalMovementMeters) ?? 0,
-      totalProjectiles: numberValue('totalProjectiles', player.totalProjectiles) ?? 0,
-      totalScore: numberValue('totalScore', player.totalScore) ?? 0,
-      wins: numberValue('wins', player.wins) ?? 0,
-    }
-  }, [player, statsDraft])
-  const gamePlayCountOverrides = useMemo(() => {
-    if (!statsDraft) return undefined
-    return Object.fromEntries(statsDraft.games.flatMap((game) => (
-      typeof game.scope === 'string' && typeof game.gamesJoined === 'number'
-        ? [[game.scope, game.gamesJoined]]
-        : []
-    )))
-  }, [statsDraft])
-
   const closeSessionPicker = useCallback(() => {
     setSessionPickerOpen(false)
     window.requestAnimationFrame(() => sessionTriggerRef.current?.focus())
@@ -342,7 +272,6 @@ export default function StaffPlayerAchievementProfile({
     setActiveIndex(0)
     setStatsDraft(null)
     setStatsDirty(false)
-    setPendingAchievements(new Map())
     setPendingSessions(new Map())
     setSessionPickerOpen(false)
     setStatus('')
@@ -365,34 +294,6 @@ export default function StaffPlayerAchievementProfile({
     }
   }
 
-  function toggleAchievement(achievement: {
-    description: string
-    id: string
-    kind: 'game' | 'retention'
-    manuallyUnlocked: boolean
-    title: string
-  }) {
-    const key = `${achievement.kind}:${achievement.id}`
-    const baselineManual = baselineAwards.some(
-      (award) => award.achievement_kind === achievement.kind && award.achievement_id === achievement.id,
-    )
-    setPendingAchievements((current) => {
-      const next = new Map(current)
-      if (next.has(key)) {
-        next.delete(key)
-      } else {
-        next.set(key, {
-          action: baselineManual ? 'remove' : 'unlock',
-          description: achievement.description,
-          id: achievement.id,
-          kind: achievement.kind,
-          title: achievement.title,
-        })
-      }
-      return next
-    })
-  }
-
   async function saveChanges() {
     if (!selectedProfile || !statsDraft || saving || !dirty) return
     setSaving(true)
@@ -401,12 +302,12 @@ export default function StaffPlayerAchievementProfile({
     try {
       const { error } = await supabase.rpc('staff_save_client_profile_v4', {
         p_details: detailsDirty && detailsDraft ? Object.fromEntries(Object.entries(detailsDraft).filter(([key, value]) => value !== detailsBaseline?.[key as keyof ClientDetails])) : null,
-        p_save_stats: statsDirty || pendingAchievements.size > 0 || pendingSessions.size > 0,
+        p_save_stats: statsDirty || pendingSessions.size > 0,
         p_profile_id: selectedProfile.id,
         p_loyalty_points: statsDraft.loyaltyPoints,
         p_overall: statsDraft.overall,
         p_games: statsDraft.games,
-        p_achievement_changes: Array.from(pendingAchievements.values()),
+        p_achievement_changes: [],
         p_note: null,
         p_session_ids: Array.from(pendingSessions.keys()),
       })
@@ -414,7 +315,6 @@ export default function StaffPlayerAchievementProfile({
 
       setDetailsBaseline(detailsDraft)
       if (detailsDraft) setQuery(detailsDraft.full_name || detailsDraft.nickname)
-      setPendingAchievements(new Map())
       setPendingSessions(new Map())
       setStatsDirty(false)
       await onRefreshAwards()
@@ -526,12 +426,7 @@ export default function StaffPlayerAchievementProfile({
           <strong>Loading Achievement Profile…</strong>
         </div>
       ) : (
-        <ProfileAchievementsPanel
-          editor={{
-            onToggleAchievement: toggleAchievement,
-            pendingAchievementKeys: pendingKeys,
-          }}
-          editorSessionsAction={(
+        <div className="staff-achievement-profile-body">
             <div className="staff-session-add-actions">
               <button
                 className="secondary small-button"
@@ -559,8 +454,6 @@ export default function StaffPlayerAchievementProfile({
                 </span>
               ))}
             </div>
-          )}
-          editorToolbar={(
             <div className="staff-achievement-editor-toolbar">
               <StaffPlayerStatsEditor
                 deferredSave
@@ -572,20 +465,20 @@ export default function StaffPlayerAchievementProfile({
                 player={player}
               />
             </div>
-          )}
-          language={language}
-          manualAwardsOverride={effectiveAwards}
-          mySessions={sessions}
-          playerGameCountOverrides={gamePlayCountOverrides}
-          playerStats={effectivePlayer || player}
-          profile={{
-            ...selectedProfile,
-            birthday: selectedProfile.birthday,
-          }}
-          text={text}
-          userId={selectedProfile.id}
-          venueResultsOverride={venueResults}
-        />
+          <section aria-label="Visit history">
+            <h3>{language === 'vi' ? 'Lịch sử chơi' : 'Play history'}</h3>
+            <ul>
+              {sessions.map((session) => {
+                const score = session.session_participants?.find((p) => p.profile_id === selectedProfileId)?.score
+                return <li key={session.id}>{[session.date, session.name, session.confirmed_game_id, score].filter((v) => v != null && v !== '').join(' · ')}</li>
+              })}
+              {venueResults.map((result) => (
+                <li key={result.id}>{[result.captured_at.slice(0, 10), result.game_slug, result.score].filter((v) => v != null).join(' · ')}</li>
+              ))}
+              {baselineAwards.map((award) => <li key={award.id}>{award.awarded_at.slice(0, 10)} · {award.title}</li>)}
+            </ul>
+          </section>
+        </div>
       )}
 
       {sessionPickerOpen && selectedProfile && (

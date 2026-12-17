@@ -2,18 +2,14 @@
 
 .app .section:not(.staff-console),
 .app .session,
-.app .club-card,
 .app .mini-session,
 .app .profile-chip,
 .app .profile-photo-panel,
 .app .login-modal,
-.app .club-drawer,
 .app .player-profile-panel,
 .app .tournament-panel,
 .app .match-card,
 .app .tournament-create-box,
-.app .club-session-preview,
-.app .public-leaderboard,
 .app .queue-board,
 .app .audit-log,
 .app .ticket-login-panel,
@@ -58,7 +54,6 @@
 .app .compact-join,
 .app .compact-expand,
 .app .compact-code,
-.app .club-card-actions button,
 .app .join-row button {
   border-radius: var(--player-radius-sm);
 }
@@ -84,9 +79,6 @@
 .app .section:not(.staff-console) .date-input-shell,
 .app .section:not(.staff-console) .date-input-native,
 .app .section:not(.staff-console) .rich-note-editor,
-.app .club-drawer input,
-.app .club-drawer select,
-.app .club-drawer textarea,
 .app .player-profile-panel input,
 .app .player-profile-panel select,
 .app .player-profile-panel textarea,
@@ -210,18 +202,6 @@
   padding: 9px 10px;
 }
 
-.app .leaderboard-section {
-  gap: 12px;
-}
-
-.app .leaderboard-controls label {
-  gap: 4px;
-}
-
-.app .leaderboard-search {
-  min-height: 42px;
-}
-
 .app .current-rank-card {
   border-color: color-mix(in srgb, var(--vrena-cyan-700) 18%, transparent);
   border-radius: var(--player-radius);
@@ -233,52 +213,9 @@
   background: color-mix(in srgb, var(--vrena-neutral-950) 5.5%, transparent);
 }
 
-.app .leaderboard-row {
-  min-height: 122px;
-  padding: 14px 12px 12px;
-  border-color: var(--player-border);
-  border-radius: var(--player-radius);
-  background: var(--player-surface-raised);
-  box-shadow: var(--player-shadow-soft);
-}
-
-.app .leaderboard-row.current-user {
-  border-color: color-mix(in srgb, var(--vrena-cyan-700) 32%, transparent);
-  background: linear-gradient(135deg, color-mix(in srgb, var(--vrena-cyan-500) 7.5%, transparent), color-mix(in srgb, var(--vrena-cyan-700) 11%, transparent)), var(--vrena-white);
-}
-
-.app .leaderboard-rank {
-  color: var(--player-text-muted);
-}
-
-.app .leaderboard-player strong,
-.app .leaderboard-metric strong {
-  letter-spacing: 0;
-}
-
-.app .leaderboard-progress {
-  height: 7px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--vrena-neutral-950) 7%, transparent);
-}
-
-.app .leaderboard-progress span {
-  border-radius: inherit;
-}
-
-.app .club-card {
-  padding: 13px;
-  background: var(--player-surface-raised);
-}
-
-.app .club-card.clickable:hover,
 .app .compact-session-card:hover,
 .app .game-card:hover {
   box-shadow: var(--player-shadow);
-}
-
-.app .club-card-motto {
-  color: var(--player-text-muted);
 }
 
 .app .profile-photo-panel {
@@ -377,12 +314,6 @@
     font-size: 15px;
   }
 
-  .app .leaderboard-row {
-    min-height: 104px;
-    gap: 9px;
-    padding: 14px 10px 10px;
-  }
-
   .app .ticket-price-summary > div {
     min-height: 0;
     padding: 8px 9px;
@@ -415,8 +346,6 @@
   .app .compact-session-card,
   .app .ticket-service-card,
   .app .current-rank-card,
-  .app .leaderboard-row,
-  .app .club-card,
   .app .profile-photo-panel,
   .app .game-card,
   .app .player-profile-panel,
@@ -442,7 +371,6 @@
   }
 
   .app .compact-session-card-expanded,
-  .app .leaderboard-row.current-user,
   .app .current-rank-card,
   .app .score-context-card,
   .app .ticket-service-card.active {
@@ -455,9 +383,6 @@
   .app .section:not(.staff-console) .date-input-shell,
   .app .section:not(.staff-console) .date-input-native,
   .app .section:not(.staff-console) .rich-note-editor,
-  .app .club-drawer input,
-  .app .club-drawer select,
-  .app .club-drawer textarea,
   .app .player-profile-panel input,
   .app .player-profile-panel select,
   .app .player-profile-panel textarea,
@@ -518,12 +443,6 @@
     background: var(--player-control-hover);
   }
 
-  .app .club-action-row .club-leave-button {
-    background: color-mix(in srgb, var(--vrena-red-400) 12%, transparent);
-    color: var(--vrena-red-300);
-    border-color: color-mix(in srgb, var(--vrena-red-400) 28%, transparent);
-  }
-
   .app .row-meta span,
   .app .compact-meta span,
   .app .pill,
@@ -538,8 +457,6 @@
   .app .section-copy,
   .app .notes,
   .app .field-help,
-  .app .club-card-motto,
-  .app .leaderboard-rank,
   .app .ticket-service-card span,
   .app .ticket-service-card small,
   .app .ticket-price-summary span,
@@ -547,10 +464,6 @@
   .app .stats span,
   .app .stat-label {
     color: var(--player-text-muted);
-  }
-
-  .app .leaderboard-progress {
-    background: color-mix(in srgb, var(--vrena-white) 12%, transparent);
   }
 
   .app .profile-account-form .profile-account-hero,

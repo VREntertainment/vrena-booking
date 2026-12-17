@@ -1,10 +1,23 @@
 'use client'
 
-import { centreMallBookingServerSnapshot, centreMallBookingSnapshot, centreMallCapacity, centreMallDays, centreMallDuration, centreMallGames, centreMallPrice, centreMallVenue, firstCentreMallBookingDay, isCentreMallBookingOpen, subscribeCentreMallBooking, type TicketVenue } from '../lib/centreMallEvent'
-import type { ShareLanguage } from './ShareLanguageButton'
-import { CircleCheck, Crown } from 'lucide-react'
+import {
+  centreMallBookingServerSnapshot,
+  centreMallBookingSnapshot,
+  centreMallCapacity,
+  centreMallDays,
+  centreMallDuration,
+  centreMallGames,
+  centreMallPrice,
+  centreMallVenue,
+  firstCentreMallBookingDay,
+  isCentreMallBookingOpen,
+  subscribeCentreMallBooking,
+  type TicketVenue
+} from '../lib/centreMallEvent'
 
-import { CUSTOMER_SOCIAL_FEATURES_ENABLED, customerView } from '../lib/customerExperience'
+import { CircleCheck } from 'lucide-react'
+
+import { customerView } from '../lib/customerExperience'
 import { birthdayPackageDurationMinutes, birthdayPackageSelection, selectedBirthdayPackage, withoutBirthdayPackageNote } from '../lib/birthdayPackages'
 import { customerBookingDurations } from '../lib/customerBookingDurations'
 import { gameGuidePosters } from '../lib/gameGuidePosters'
@@ -15,23 +28,18 @@ import { useStaffLocations } from '../hooks/useStaffLocations'
 import AnvioBadge from './AnvioBadge'
 import { gameCategoryDisplay } from '../lib/gameGuideCatalog'
 
-
 import { staffBookingName } from '../lib/staffBookingName'
 import { bookingCategory, bookingCategoryCopy, selectedBookingGames } from '../lib/bookingMetadata'
 import { brandedGameName } from '../lib/anvio'
 import { calendarRange } from '../lib/calendarRange'
 import dynamic from 'next/dynamic'
-import type { ChallengeTarget } from '../features/booking/ChallengeControls'
-import { clubRankingCriterion, clubTheme } from '../features/booking/clubAccess.actions'
 import { needsBookingEmail } from '../lib/bookingAccountContact'
 import { avatarFields } from '../features/booking/profiles.actions'
-import { downloadSessionCalendar } from '../features/booking/reminders.actions'
+
 import { useBookingLifecycleActions } from '../features/booking/useBookingLifecycleActions'
 
 import { useBookingAuthenticationState } from '../features/booking/useBookingAuthenticationState'
-import { useBookingClubsState } from '../features/booking/useBookingClubsState'
 import { useBookingGameGuideState } from '../features/booking/useBookingGameGuideState'
-import { useBookingLeaderboardState } from '../features/booking/useBookingLeaderboardState'
 import { useBookingProfilesState } from '../features/booking/useBookingProfilesState'
 import { useBookingRemindersState } from '../features/booking/useBookingRemindersState'
 import { useBookingSessionEditorState } from '../features/booking/useBookingSessionEditorState'
@@ -42,26 +50,26 @@ import { useBookingTournamentsState } from '../features/booking/useBookingTourna
 
 import { createBookingAuthCredentialsActions } from '../features/booking/authCredentials.actions'
 import { createBookingAuthSessionActions } from '../features/booking/authSession.actions'
-import { createBookingClubAccessActions } from '../features/booking/clubAccess.actions'
-import { createBookingClubDataActions } from '../features/booking/clubData.actions'
-import { createBookingClubManagementActions } from '../features/booking/clubManagement.actions'
-import { createBookingClubMembershipActions } from '../features/booking/clubMembership.actions'
-import { createBookingClubMessagesActions } from '../features/booking/clubMessages.actions'
-import { createBookingClubPageActions } from '../features/booking/clubPage.actions'
 import { createBookingMfaActions } from '../features/booking/mfa.actions'
 import { createBookingPasskeysActions } from '../features/booking/passkeys.actions'
 import { createBookingProfilesActions } from '../features/booking/profiles.actions'
 import { createBookingRecoveryActions } from '../features/booking/recovery.actions'
 import { createBookingRemindersActions } from '../features/booking/reminders.actions'
 import { createBookingSessionBookingActions } from '../features/booking/sessionBooking.actions'
-import { createBookingSessionEditingActions } from '../features/booking/sessionEditing.actions'
 import { createBookingSessionLoadingActions } from '../features/booking/sessionLoading.actions'
-import { createBookingSessionMessagesActions } from '../features/booking/sessionMessages.actions'
-import { ActionToast, BOOKING_ACTIVE_VIEW_STORAGE_KEY, BookingWidgetProps, CONSENT_WAIVER_URL, NAVIGATION_COLLAPSE_STORAGE_KEY, PRIVACY_POLICY_URL, REALTIME_REFRESH_DEBOUNCE_MS, TERMS_CONDITIONS_URL, TICKET_NEXT_AVAILABLE_SCAN_DAYS, isBookingAppView } from '../features/booking/shared'
+import {
+  ActionToast,
+  BOOKING_ACTIVE_VIEW_STORAGE_KEY,
+  BookingWidgetProps,
+  CONSENT_WAIVER_URL,
+  NAVIGATION_COLLAPSE_STORAGE_KEY,
+  PRIVACY_POLICY_URL,
+  REALTIME_REFRESH_DEBOUNCE_MS,
+  TERMS_CONDITIONS_URL,
+  TICKET_NEXT_AVAILABLE_SCAN_DAYS,
+  isBookingAppView
+} from '../features/booking/shared'
 import { createBookingTicketsActions } from '../features/booking/tickets.actions'
-
-
-import { bindBookingTournamentActions } from '../features/booking/tournament.actions'
 
 import { CAFE_SOFT_OPENING_DATE, availableSessionTimes, cafeTicketTimes } from '../lib/booking/availability'
 import { clearPendingTicketAccountBooking, readPendingTicketAccountBooking } from '../lib/booking/pendingAccountBooking'
@@ -73,16 +81,7 @@ import { useTicketCheckout } from '../hooks/useTicketCheckout'
 import { getSupabase } from '../lib/booking/client'
 const SimRacingBooking = dynamic(() => import('./SimRacingBooking'), { ssr: false, loading: () => <AppLoadingState className="section tickets-section" /> })
 
-
-import {
-  Bold,
-  ChevronLeft,
-  ChevronRight,
-  Italic,
-  Strikethrough,
-  Underline,
-  X
-} from 'lucide-react'
+import { Bold, ChevronLeft, ChevronRight, Italic, Strikethrough, Underline } from 'lucide-react'
 import NextImage from 'next/image'
 import {
   useCallback,
@@ -96,37 +95,15 @@ import {
 import { useForegroundRefresh } from '../hooks/useForegroundRefresh'
 import { useCreateSessionCalendar } from '../hooks/useCreateSessionCalendar'
 import { ageBandFromBirthday, isMinorBirthday } from '../lib/agePolicy'
-import {
-  canUseWebPush,
-  registerReminderServiceWorker,
-  shareBookingLink
-} from '../lib/bookingBrowserActions'
+import { canUseWebPush, registerReminderServiceWorker } from '../lib/bookingBrowserActions'
 import { calendarLanes, type CalendarNavigation } from '../lib/bookingCalendar'
-import {
-  OPTIONAL_SESSION_METADATA_COLUMNS,
-  SESSION_CARD_PARTICIPANT_SELECT,
-  SESSION_CARD_SELECT,
-  games,
-  isEscapeSession,
-  selectedTicketService,
-  ticketMaxCustomerDurationMinutes,
-  ticketServices,
-  type GameId,
-  type TicketType
-} from '../lib/bookingStaticData'
+import { OPTIONAL_SESSION_METADATA_COLUMNS, games, selectedTicketService, ticketMaxCustomerDurationMinutes, ticketServices, type GameId, type TicketType } from '../lib/bookingStaticData'
 import { CAFE_OPEN_MINUTES, CAFE_CLOSE_MINUTES, CAFE_TIME_STEP_MINUTES } from '../lib/booking/availability'
 import {
   splitPhoneNumber,
-  ANONYMOUS_MASK_EMOJI,
   BlockedTime,
   CLOSE_MINUTES,
-  ChallengeStatus,
-  DEFAULT_APP_URL,
-  FriendConnection,
-  LEADERBOARD_PAGE_SIZE,
-  MessageTranslationResponse,
   OPEN_MINUTES,
-  Participant,
   ParticipantPaymentSplit,
   ParticipantPaymentSplitDraft,
   Profile,
@@ -134,7 +111,6 @@ import {
   RealtimeRefreshTask,
   SESSION_LOAD_BATCH_DAYS,
   Session,
-  SessionInvite,
   SessionListPageResult,
   TIME_STEP_MINUTES,
   TournamentAuditLog,
@@ -143,47 +119,29 @@ import {
   TournamentMatch,
   TournamentPool,
   TournamentPoolEntry,
-  addDays,
   addDaysToDateValue,
   authDebug,
-  bestOfLabel,
-  calculatePoolStandings,
-  clubMemberCount,
-  clubMembers,
   compactDisplayName,
   displayName,
-  finiteNumber,
   formatDayButton,
   formatShortDate,
-  formatSpeedrunDuration,
   formatTicketFormulaPrice,
   formatVnd,
-  isBestSessionPerformer,
-  isBirthdayToday,
-  isPastSession,
   isTicketSession,
   isUpcomingSession,
-  leaderboardPlayerFromStaffProfile,
   localDateString,
   minutesToTime,
   newParticipantPaymentSplit,
   normalizeParticipantPaymentSplits,
-  normalizeSearchValue,
   participantPaymentSplitTotal,
-  participantScore,
   paymentSplitsFromParticipant,
-  percentValue,
   rangesOverlap,
-  scheduleDeferredWork,
   schedulePostEffectStateUpdate,
-  sessionBestPerformer,
-  sessionCoverGame,
   sessionStartDate,
   sortSessionsByStart,
   startOfWeekDateValue,
   ticketArenaCountForPlayers,
   ticketDurationForPlayers,
-  ticketPricingSummary,
   ticketTypeDescription,
   ticketTypeLabel,
   ticketUnitFormulaText,
@@ -195,43 +153,24 @@ import { guestEmailIsValid } from '../lib/reservationContact'
 import { validateGuestTicketContact } from '../lib/guestTicketBooking'
 import { HCAPTCHA_SITE_KEY, ensureHCaptcha, removeHCaptchaWidget } from '../lib/hcaptcha'
 import { getInitialLanguage, storeLanguage } from '../lib/i18n/detectLanguage'
-import { isLanguageCode, type LanguageCode } from '../lib/i18n/languages'
+import { type LanguageCode } from '../lib/i18n/languages'
 import { getFallbackTranslation, loadTranslation, type TranslationMap } from '../lib/i18n/loadTranslation'
-import {
-  currentUserLeaderboardPlayer,
-  initialLeaderboardQuery,
-  isLeaderboardCriterion,
-  isMissingPagedLeaderboardFunction,
-  leaderboardPlayerFromRpcRow,
-  leaderboardRpcArgs,
-  type LeaderboardQuery,
-  type LeaderboardRpcRow,
-} from '../lib/leaderboard'
-import { cleanMessageText, equivalentMessageText } from '../lib/messageText'
-import { buildPlayerStatsShareSummary, hasShareablePlayerStats } from '../lib/playerStatsShare'
+
 import type { RateLimitAction } from '../lib/security/rateLimit'
 import type { BookingForm } from '../lib/staff/types'
 import { canAccessStaffEmployeeDirectory, canEnterStaffConsole, canStaffKioskOperatorAccessStaff, requiresStaffKioskPin, staffKioskCalendarLanding } from '../lib/staffKioskScope'
-import { isStaffAdminEmail as isAdminEmail, isStaffAdminRole as isAdminRole, staffRoleRank as staffConsoleRank } from '../lib/staffRoles'
+import { staffRoleRank as staffConsoleRank } from '../lib/staffRoles'
 import { setStaffKioskOperatorToken } from '../lib/supabase/client'
 import { ticketPriceBlockMinutesForDate } from '../lib/ticketTariffs'
 import AppLoadingState from './AppLoadingState'
 import AppSidebar, { type AppView } from './AppSidebar'
 import BookingVenueSelector, { type BookingVenueId } from './BookingVenueSelector'
 import {
-  BirthdayPopupModal,
   BookingProfileView,
-  BookingSessionsPanel,
-  ChampionLoginModal,
   CheckInModal,
-  ClubsView,
   CreateSessionView,
-  FirstLoginTour,
   GameGuideModal,
-  InvitePopupModal,
-  LeaderboardPanel,
   LoginPromptModal,
-  PlayerProfileModal,
   RichNotesEditor,
   ShortDateInput,
   StaffCalendarBookingDialog,
@@ -240,15 +179,10 @@ import {
   TariffPaymentModal,
   TicketBookingView
 } from './BookingWidgetSurfaces'
-import { LocalErrorBoundary } from './BookingWidgetUi'
-import DocumentLanguage from './DocumentLanguage'
-import type { LeaderboardCriterion, LeaderboardPlayer } from './LeaderboardPanel'
-import { type MessageTranslationState } from './MessageBodyText'
-import type { StaffProfile } from './StaffConsole'
-import StaffKioskGate, { type StaffKioskOperator } from './StaffKioskGate'
 
-const ChallengeControls = dynamic(() => import('../features/booking/ChallengeControls'), { ssr: false })
-const ClubDetail = dynamic(() => import('../features/booking/ClubDetail'), { ssr: false })
+import DocumentLanguage from './DocumentLanguage'
+
+import StaffKioskGate, { type StaffKioskOperator } from './StaffKioskGate'
 
 // A new operator gets a fresh component tree, including all calendar/customer
 // caches. Requests belonging to the unmounted employee cannot populate it.
@@ -269,8 +203,6 @@ function BookingWorkspace({
   embedded = false,
   externalLanguage,
   initialText,
-  initialSelectedPlayerId = '',
-  initialSelectedPlayerSessionId = '',
   initialView = 'tickets',
   initialCalendarNavigation,
   initialBookingVenue,
@@ -356,170 +288,15 @@ function BookingWorkspace({
   const {
     sessions,
     setSessions,
-    sessionMessages,
-    setSessionMessages,
-    sessionMessagePages,
-    setSessionMessagePages,
-    loadedSessionDetailIds,
-    setLoadedSessionDetailIds,
-    loadingSessionDetailIds,
-    setLoadingSessionDetailIds,
-    blockedTimes,
     setBlockedTimes,
-    search,
-    setSearch,
-    isSearchOpen,
-    setIsSearchOpen,
-    selectedSessionDate,
-    setSelectedSessionDate,
-    joinCodes,
-    setJoinCodes,
-    busySessionId,
-    setBusySessionId,
-    busyVoteKey,
-    setBusyVoteKey,
-    expandedNotes,
-    setExpandedNotes,
-    expandedSessions,
-    setExpandedSessions,
-    highlightedSessionId,
-    setHighlightedSessionId,
-    sessionTimeScope,
-    setSessionTimeScope,
     hasMoreUpcomingSessions,
     setHasMoreUpcomingSessions,
     isLoadingMoreSessions,
     setIsLoadingMoreSessions,
-    isLoadingPastSessions,
     setIsLoadingPastSessions,
-    confirmedGameDrafts,
-    setConfirmedGameDrafts,
-    announcementDrafts,
-    setAnnouncementDrafts,
-    commentDrafts,
-    setCommentDrafts,
   } = useBookingSessionsState()
+  const [, setAllProfiles] = useState<Profile[]>([])
   const {
-    clubs,
-    setClubs,
-    clubMessages,
-    setClubMessages,
-    isLoadingClubMessages,
-    setIsLoadingClubMessages,
-    clubMessageStatus,
-    setClubMessageStatus,
-    clubSearch,
-    setClubSearch,
-    isClubSearchOpen,
-    setIsClubSearchOpen,
-    clubVisibility,
-    setClubVisibility,
-    clubVisibilityFilter,
-    setClubVisibilityFilter,
-    clubName,
-    setClubName,
-    clubDescription,
-    setClubDescription,
-    clubStatus,
-    setClubStatus,
-    isCreatingClub,
-    setIsCreatingClub,
-    busyClubId,
-    setBusyClubId,
-    selectedClubId,
-    setSelectedClubId,
-    selectedClubDate,
-    setSelectedClubDate,
-    selectedClubTab,
-    setSelectedClubTab,
-    selectedClubSessionScope,
-    setSelectedClubSessionScope,
-    clubUnlockTargetId,
-    setClubUnlockTargetId,
-    clubUnlockCode,
-    setClubUnlockCode,
-    clubUnlockStatus,
-    setClubUnlockStatus,
-    unlockedClubIds,
-    setUnlockedClubIds,
-    clubEditName,
-    setClubEditName,
-    clubEditMotto,
-    setClubEditMotto,
-    clubEditDescription,
-    setClubEditDescription,
-    clubEditVisibility,
-    setClubEditVisibility,
-    clubEditThemeColor,
-    setClubEditThemeColor,
-    clubEditThemeColorDraft,
-    setClubEditThemeColorDraft,
-    clubEditDefaultLanguage,
-    setClubEditDefaultLanguage,
-    clubEditRankingCriterion,
-    setClubEditRankingCriterion,
-    clubBannerFile,
-    setClubBannerFile,
-    clubBannerPreview,
-    setClubBannerPreview,
-    isSavingClub,
-    setIsSavingClub,
-    clubPublicMessageDrafts,
-    setClubPublicMessageDrafts,
-    clubAdminMessageDrafts,
-    setClubAdminMessageDrafts,
-    clubSearchShellRef,
-    clubsLoadedRef,
-    clubsLoadedForUserIdRef,
-    clubsLoadingRef,
-    loadedClubMessagesRef,
-  } = useBookingClubsState()
-  const [allProfiles, setAllProfiles] = useState<Profile[]>([])
-  const {
-    leaderboardPlayers,
-    setLeaderboardPlayers,
-    currentUserRankPlayer,
-    setCurrentUserRankPlayer,
-    currentUserShareStats,
-    setCurrentUserShareStats,
-    hasMoreLeaderboardPlayers,
-    setHasMoreLeaderboardPlayers,
-    isLeaderboardLoading,
-    setIsLeaderboardLoading,
-    isLoadingMoreLeaderboardPlayers,
-    setIsLoadingMoreLeaderboardPlayers,
-    leaderboardStatus,
-    setLeaderboardStatus,
-    selectedPlayerId,
-    setSelectedPlayerId,
-    selectedPlayerSessionId,
-    setSelectedPlayerSessionId,
-    selectedPlayerStatsOverride,
-    setSelectedPlayerStatsOverride,
-    selectedPlayerGameStats,
-    setSelectedPlayerGameStats,
-    selectedPlayerGameStatsLoading,
-    setSelectedPlayerGameStatsLoading,
-    selectedPlayerStatsFetchedRef,
-    selectedPlayerStatsLoadingRef,
-    selectedPlayerGameStatsFetchedRef,
-    selectedPlayerGameStatsLoadingRef,
-    currentUserShareStatsLoadingRef,
-    leaderboardLoadedRef,
-    leaderboardLoadingRef,
-    leaderboardLoadedCountRef,
-    leaderboardQueryRef,
-    leaderboardSearchReloadTimeoutRef,
-    leaderboardView,
-    setLeaderboardLoaded,
-    setLeaderboardQuery,
-  } = useBookingLeaderboardState({ initialSelectedPlayerId, initialSelectedPlayerSessionId })
-  const [friendConnections, setFriendConnections] = useState<FriendConnection[]>([])
-  const [sessionInvites, setSessionInvites] = useState<SessionInvite[]>([])
-  const [messageTranslations, setMessageTranslations] = useState<Record<string, MessageTranslationState>>({})
-  const [networkTablesReady, setNetworkTablesReady] = useState(false)
-  const {
-    tournamentData,
     setTournamentData,
     tournamentFormat,
     setTournamentFormat,
@@ -541,34 +318,6 @@ function BookingWorkspace({
     setTournamentSecondPrize,
     tournamentThirdPrize,
     setTournamentThirdPrize,
-    editTournamentFormat,
-    setEditTournamentFormat,
-    editTournamentBestOf,
-    setEditTournamentBestOf,
-    editTournamentRoundsPerMatch,
-    setEditTournamentRoundsPerMatch,
-    editTournamentRequirePayment,
-    setEditTournamentRequirePayment,
-    editTournamentQualificationRule,
-    setEditTournamentQualificationRule,
-    editTournamentCustomQualifiers,
-    setEditTournamentCustomQualifiers,
-    editTournamentThirdPlace,
-    setEditTournamentThirdPlace,
-    editTournamentFirstPrize,
-    setEditTournamentFirstPrize,
-    editTournamentSecondPrize,
-    setEditTournamentSecondPrize,
-    editTournamentThirdPrize,
-    setEditTournamentThirdPrize,
-    tournamentPoolSize,
-    setTournamentPoolSize,
-    tournamentEditorEmail,
-    setTournamentEditorEmail,
-    tournamentEditorResults,
-    setTournamentEditorResults,
-    busyTournamentId,
-    setBusyTournamentId,
     tournamentDataLoadedRef,
     tournamentDataLoadingRef,
   } = useBookingTournamentsState()
@@ -678,11 +427,9 @@ function BookingWorkspace({
     setAvatarInitials,
     avatarColor,
     setAvatarColor,
-    avatarColorDraft,
     setAvatarColorDraft,
     avatarTextColor,
     setAvatarTextColor,
-    avatarTextColorDraft,
     setAvatarTextColorDraft,
     profileStatus,
     setProfileStatus,
@@ -691,30 +438,18 @@ function BookingWorkspace({
     setIsSavingProfile,
     isProfileSaveSuccessful,
     setIsProfileSaveSuccessful,
-    profileUpcomingExpanded,
-    setProfileUpcomingExpanded,
-    profilePastExpanded,
-    setProfilePastExpanded,
-    profileInvitesExpanded,
-    setProfileInvitesExpanded,
-    anonymousConfirmOpen,
     setAnonymousConfirmOpen,
-    isSavingAnonymousMode,
     setIsSavingAnonymousMode,
-    profileScoreAdjustments,
-    setProfileScoreAdjustments,
   } = useBookingProfilesState()
   const [actionToast, setActionToast] = useState<ActionToast | null>(null)
   const actionToastTimerRef = useRef<number | null>(null)
   const [loginPromptOpen, setLoginPromptOpen] = useState(false)
-  const [tourReplayNonce, setTourReplayNonce] = useState(0)
+
   const {
     calendarEditSession,
     setCalendarEditSession,
     calendarBookingDraft,
     setCalendarBookingDraft,
-    sessionVisibility,
-    setSessionVisibility,
     sessionType,
     setSessionType,
     sessionName,
@@ -731,46 +466,12 @@ function BookingWorkspace({
     setSessionArenaCount,
     sessionNotes,
     setSessionNotes,
-    sessionClubId,
-    setSessionClubId,
     selectedGames,
     setSelectedGames,
     createStatus,
     setCreateStatus,
     isCreating,
     setIsCreating,
-    editingSessionId,
-    setEditingSessionId,
-    editSessionName,
-    setEditSessionName,
-    editSessionDate,
-    setEditSessionDate,
-    editSessionTime,
-    setEditSessionTime,
-    editSessionDuration,
-    setEditSessionDuration,
-    editSessionMaxPlayers,
-    setEditSessionMaxPlayers,
-    editSessionArenaCount,
-    setEditSessionArenaCount,
-    editSessionVisibility,
-    setEditSessionVisibility,
-    editSessionNotes,
-    setEditSessionNotes,
-    editSelectedGames,
-    setEditSelectedGames,
-    editBookingType,
-    setEditBookingType,
-    editTicketCustomerId,
-    setEditTicketCustomerId,
-    editTicketType,
-    setEditTicketType,
-    editTicketTotalPrice,
-    setEditTicketTotalPrice,
-    editTicketStatus,
-    setEditTicketStatus,
-    isUpdatingSession,
-    setIsUpdatingSession,
   } = useBookingSessionEditorState({ incomingCalendar, initialView: entryView })
   const [bookingVenue, setBookingVenue] = useState<BookingVenueId>(incomingCalendar?.venue || initialBookingVenue || 'ha-do-centrosa')
   const isHaDoBookingVenue = bookingVenue === 'ha-do-centrosa'
@@ -794,7 +495,7 @@ function BookingWorkspace({
     window.addEventListener('hashchange', selectProduct)
     return () => window.removeEventListener('hashchange', selectProduct)
   }, [])
-  const { pushReminderStatus, setPushReminderStatus, isPushSubscribed, setIsPushSubscribed, isEnablingPush, setIsEnablingPush } = useBookingRemindersState()
+  const { setPushReminderStatus, setIsPushSubscribed, setIsEnablingPush } = useBookingRemindersState()
   const {
     gameGuideCatalog,
     gameGuideLoading,
@@ -808,49 +509,23 @@ function BookingWorkspace({
     setTariffPaymentOpen,
     ensureStaffGameGuidesLoaded,
   } = useBookingGameGuideState()
-  const [challengeTargetId, setChallengeTargetId] = useState('')
-  const [challengeGameId, setChallengeGameId] = useState<GameId>('laser-tag')
-  const [challengeDate, setChallengeDate] = useState(localDateString())
-  const [challengeTime, setChallengeTime] = useState('')
-  const [challengeDuration, setChallengeDuration] = useState(20)
-  const [challengeStatus, setChallengeStatus] = useState('')
-  const [isCreatingChallenge, setIsCreatingChallenge] = useState(false)
-  const [copiedInviteId, setCopiedInviteId] = useState('')
-  const [sharedKey, setSharedKey] = useState('')
-  const [drawerTouchStart, setDrawerTouchStart] = useState<number | null>(null)
+
   const [checkInTarget, setCheckInTarget] = useState<{ sessionId: string; participantId: string } | null>(null)
   const [checkInPaymentSplits, setCheckInPaymentSplits] = useState<ParticipantPaymentSplitDraft[]>(() => [newParticipantPaymentSplit('cash')])
-  const [invitePopupInviteId, setInvitePopupInviteId] = useState('')
-  const [inviteModalSessionId, setInviteModalSessionId] = useState('')
-  const [inviteSearch, setInviteSearch] = useState('')
-  const [birthdayPopupOpen, setBirthdayPopupOpen] = useState(false)
-  const [busyInviteKey, setBusyInviteKey] = useState('')
-  const [busyFriendId, setBusyFriendId] = useState('')
-  const [busyMessageKey, setBusyMessageKey] = useState('')
-  const [championLoginOpen, setChampionLoginOpen] = useState(false)
+
   const [language, setLanguage] = useState<LanguageCode>(() => externalLanguage ?? getInitialLanguage())
   const [text, setText] = useState<TranslationMap>(() => initialText ?? getFallbackTranslation())
-  const searchShellRef = useRef<HTMLDivElement | null>(null)
-  const dayStripRef = useRef<HTMLDivElement | null>(null)
+
   const passkeyButtonRef = useRef<HTMLButtonElement | null>(null)
   const warmedSupabaseClientRef = useRef<Awaited<ReturnType<typeof getSupabase>> | null>(null)
   const notifiedReminderKeys = useRef<Set<string>>(new Set())
-  const networkDataLoadedRef = useRef(false)
-  const networkDataLoadingRef = useRef(false)
-  const allProfilesLoadedRef = useRef(false)
-  const allProfilesLoadingRef = useRef(false)
-  const selectedPlayerIdRef = useRef(initialSelectedPlayerId)
-  const sessionDetailsLoadedRef = useRef<Set<string>>(new Set())
-  const sessionDetailsLoadingRef = useRef<Set<string>>(new Set())
-  const sessionMessagesLoadedRef = useRef<Set<string>>(new Set())
-  const sessionMessagesLoadingRef = useRef<Set<string>>(new Set())
-  const expandedSessionIdsRef = useRef<Set<string>>(new Set())
+
   const realtimeRefreshQueueRef = useRef<Set<RealtimeRefreshTask>>(new Set())
   const realtimeRefreshTimerRef = useRef<number | null>(null)
   const queueRealtimeRefreshRef = useRef((tasks: RealtimeRefreshTask[]) => {
     void tasks
   })
-  const highlightedSessionTimeoutRef = useRef<number | null>(null)
+
   const sessionsLoadedRef = useRef(false)
   const upcomingSessionsThroughRef = useRef('')
   const loadingSessionRangeRef = useRef(false)
@@ -858,23 +533,7 @@ function BookingWorkspace({
   const pastSessionsLoadingRef = useRef(false)
   const resetPasswordReadyTextRef = useRef(text.resetPasswordReady)
   const looseText = text as Record<string, string>
-  const leaveClubText = looseText.leaveClub || 'Leave Club'
-  const leaveClubConfirmText = looseText.leaveClubConfirm || 'Leave this club?'
-  const leftClubText = looseText.leftClub || text.memberRemoved
-  const bestPerformerText = looseText.bestPerformer || 'Best Performer'
-  const bestPerformerCountText = looseText.bestPerformerCount || 'Best Performer count'
-  const sessionScoreText = looseText.sessionScore || 'Session score'
-  const averageAccuracyText = looseText.averageAccuracy || 'Average'
-  const totalShotsText = looseText.totalShots || 'Total Shots'
-  const escapeBestTimeText = looseText.escapeBestTime || 'Best escape time'
-  const escapeSessionTimeText = looseText.escapeSessionTime || 'Escape time'
-  const pendingInvitationsText = looseText.pendingInvitations || 'Pending invitations'
-  const pendingInvitationsHintText = looseText.pendingInvitationsHint || 'Invites waiting for your answer.'
-  const invitationReceivedText = looseText.invitationReceived || 'Session invitation'
-  const invitationPopupTitleText = looseText.invitationPopupTitle || 'New session invitation'
-  const invitationPopupBodyText = looseText.invitationPopupBody || 'You have been invited to join this session.'
-  const openInvitationText = looseText.openInvitation || 'Open invite'
-  const addToCalendarText = looseText.addToCalendar || 'Add calendar'
+
   // The calendar owns its complete week; rolling list loads must never erase it.
   const calendarScope = `${userId}|${mfaAssuranceLevel}|${kioskOperator?.profileId || ''}`
   const [calendarData, setCalendarData] = useState<{ scope: string; sessions: Session[]; blockedTimes: BlockedTime[] }>({ scope: '', sessions: [], blockedTimes: [] })
@@ -928,7 +587,7 @@ function BookingWorkspace({
     },
     startOfWeekDateValue,
   })
-  const isAdmin = Boolean(isAdminRole(profile?.role) || isAdminEmail(profile?.email) || isAdminEmail(authEmail))
+
   const { loadProfile, logout, logoutStaffKiosk } = createBookingAuthSessionActions(() => ({
     isProfileAuthLoading,
     profileAuthLoadSeqRef,
@@ -1080,18 +739,11 @@ function BookingWorkspace({
     loadProfile,
   }))
   const {
-    updateAvatarColor,
-    updateAvatarColorDraft,
-    updateAvatarTextColor,
-    updateAvatarTextColorDraft,
-    chooseAvatarMode,
     rememberFailedAvatarUrl,
     avatarNode,
     avatarStyle,
-    profileAvatarSnapshot,
     syncProfileEverywhere,
     notifyMinorBookingCreated,
-    updateAnonymousMode,
     updateMarketingConsent,
     saveProfile,
     handleAvatarChange,
@@ -1109,10 +761,8 @@ function BookingWorkspace({
     setFailedAvatarUrls,
     failedAvatarUrls,
     setSessions,
-    setClubs,
     setTournamentData,
     setAllProfiles,
-    setLeaderboardPlayers,
     text,
     profile,
     userId,
@@ -1121,10 +771,6 @@ function BookingWorkspace({
     setAnonymousConfirmOpen,
     setProfile,
     loadSessions,
-    loadClubs,
-    networkDataLoadedRef,
-    loadNetworkData,
-    refreshLeaderboardIfLoaded,
     setMarketingConsent,
     profileCountryCode,
     profilePhone,
@@ -1154,153 +800,14 @@ function BookingWorkspace({
     setAuthEmail,
     setNewPassword,
   }))
-  const { loadClubs, loadClubMessages } = createBookingClubDataActions(() => ({
-    clubsLoadingRef,
-    userId,
-    setClubStatus,
-    clubsLoadedRef,
-    clubsLoadedForUserIdRef,
-    setClubs,
-    canUseClubMessages,
-    loadedClubMessagesRef,
-    setIsLoadingClubMessages,
-    setClubMessageStatus,
-    sortClubMessages,
-    setClubMessages,
-  }))
-  const {
-    clubRoleFor,
-    clubRoleLabel,
-    canManageClub,
-    canModerateClubMembers,
-    canManageClubMember,
-    manageableRoleOptions,
-    clubThemeStyle,
-    isDuplicateClubMembershipError,
-    approvedClubMember,
-    canSeeClubPrivateData,
-    canOpenClubPage,
-    canCreateClubSession,
-    sessionClubFor,
-    clubMembershipFor,
-    canAccessClubSession,
-  } = useMemo(() => createBookingClubAccessActions({ userId, text, isAdmin, unlockedClubIds, clubs }), [userId, text, isAdmin, unlockedClubIds, clubs])
-  const {
-    saveClubSettings,
-    regenerateClubInviteCode,
-    shareClubInvite,
-    updateClubMemberRole,
-    transferClubOwnership,
-    notifyClubMembersOfSession,
-    createClub,
-  } = createBookingClubManagementActions(() => ({
-    clubBannerFile,
-    setClubStatus,
-    canManageClub,
-    clubEditName,
-    text,
-    setIsSavingClub,
-    setBusyClubId,
-    clubEditVisibility,
-    clubEditMotto,
-    clubEditDescription,
-    clubEditThemeColor,
-    clubEditDefaultLanguage,
-    clubEditRankingCriterion,
-    loadClubs,
-    setClubBannerFile,
-    setClubBannerPreview,
-    manageableRoleOptions,
-    userId,
-    isAdmin,
-    socialAvatarFields,
-    networkDataLoadedRef,
-    loadNetworkData,
-    requireProfile,
-    profile,
-    clubName,
-    setIsCreatingClub,
-    clubVisibility,
-    clubDescription,
-    avatarFields,
-    setClubName,
-    setClubDescription,
-    setClubVisibility,
-  }))
-  const { joinClub, approveClubMember, removeClubMember, leaveClub } = createBookingClubMembershipActions(() => ({
-    requireProfile,
-    profile,
-    userId,
-    setClubStatus,
-    text,
-    showActionToast,
-    setBusyClubId,
-    loadClubs,
-    avatarFields,
-    isDuplicateClubMembershipError,
-    clubs,
-    canModerateClubMembers,
-    canManageClubMember,
-    softDeleteRecord,
-    leaveClubConfirmText,
-    leftClubText,
-  }))
-  const { postClubMessage, sortClubMessages, canUseClubMessages, messagesForClub } = createBookingClubMessagesActions(() => ({
-    requireProfile,
-    profile,
-    setClubMessageStatus,
-    text,
-    clubPublicMessageDrafts,
-    clubAdminMessageDrafts,
-    setBusyMessageKey,
-    profileAvatarSnapshot,
-    userId,
-    setClubPublicMessageDrafts,
-    setClubAdminMessageDrafts,
-    loadedClubMessagesRef,
-    setClubMessages,
-    canManageClub,
-    approvedClubMember,
-    clubMessages,
-  }))
-  const { updateSessionMessagePage, messagesForSession, loadSessionMessages, postSessionMessage, reviewSessionMessage, deleteSessionMessage } = createBookingSessionMessagesActions(() => ({
-    userId,
-    isAdmin,
-    setSessionMessages,
-    sessionMessagesLoadedRef,
-    sessionMessagesLoadingRef,
-    setSessionMessagePages,
-    sessionMessages,
-    setCreateStatus,
-    requireProfile,
-    profile,
-    text,
-    announcementDrafts,
-    commentDrafts,
-    setBusyMessageKey,
-    setAnnouncementDrafts,
-    setCommentDrafts,
-    softDeleteRecord,
-  }))
-  const { loadSessionDetail, loadSessionRange, loadSessions, loadMoreUpcomingSessions } = createBookingSessionLoadingActions(() => ({
-    sessionDetailsLoadedRef,
-    sessions,
-    sessionDetailsLoadingRef,
-    setLoadingSessionDetailIds,
-    sessionDetailFromRpcPayload,
+  const { loadSessionRange, loadSessions, loadMoreUpcomingSessions } = createBookingSessionLoadingActions(() => ({
     setSessions,
-    setSessionInvites,
-    setProfileScoreAdjustments,
-    setLoadedSessionDetailIds,
     optionalSessionMetadataMissing,
     setCreateStatus,
-    text,
     normalizeSessionRow,
-    userId,
     sessionPageFromRpcPayload,
     loadingSessionRangeRef,
     sessionsLoadedRef,
-    loadExpandedSessionDetails,
     setBlockedTimes,
     setHasMoreUpcomingSessions,
     upcomingSessionsThroughRef,
@@ -1308,7 +815,7 @@ function BookingWorkspace({
     hasMoreUpcomingSessions,
     setIsLoadingMoreSessions,
   }))
-  const { createSession, joinSession, joinWaitlist, leaveSession, voteForGame, confirmPlayedGame } = createBookingSessionBookingActions(() => ({
+  const { createSession } = createBookingSessionBookingActions(() => ({
     isHaDoBookingVenue,
     setCreateStatus,
     text,
@@ -1318,11 +825,7 @@ function BookingWorkspace({
     sessionName,
     sessionDate,
     sessionTime,
-    sessionClubId,
-    clubs,
-    canCreateClubSession,
     consumeAppRateLimit,
-    sessionVisibility,
     userId,
     sessionType,
     sessionDuration,
@@ -1341,7 +844,6 @@ function BookingWorkspace({
     tournamentSecondPrize,
     tournamentThirdPrize,
     avatarFields,
-    notifyClubMembersOfSession,
     notifyMinorBookingCreated,
     showActionToast,
     setSessionName,
@@ -1350,7 +852,6 @@ function BookingWorkspace({
     setSessionDuration,
     setSessionMaxPlayers,
     setSessionArenaCount,
-    setSessionClubId,
     setSessionType,
     setTournamentFormat,
     setTournamentBestOf,
@@ -1363,114 +864,18 @@ function BookingWorkspace({
     setTournamentSecondPrize,
     setTournamentThirdPrize,
     setSelectedGames,
-    setSessionVisibility,
     loadSessions,
     setActiveView,
-    hasSessionInvite,
-    sessionClubFor,
-    canAccessClubSession,
-    joinCodes,
-    setBusySessionId,
-    fetchCurrentUserSessionParticipant,
-    mergeJoinedParticipantIntoSession,
-    loadSessionDetail,
-    loadNetworkData,
-    prepareJoinedSessionReminders,
-    waitlistPosition,
-    softDeleteRecord,
-    canManageSession,
-    setBusyVoteKey,
-    confirmedGameDrafts,
-    setSessions,
-    setConfirmedGameDrafts,
   }))
-  const { toggleEditGame, startEditingSession, stopEditingSession, updateSession, cancelSession, removeParticipant } = createBookingSessionEditingActions(() => ({
-    setEditSelectedGames,
-    isAdmin,
-    ensureAllProfilesLoaded,
-    sessionDetailsLoadedRef,
-    loadSessionDetail,
-    setEditingSessionId,
-    setEditSessionName,
-    setEditSessionDate,
-    setEditSessionTime,
-    setEditSessionDuration,
-    setEditSessionMaxPlayers,
-    setEditSessionArenaCount,
-    setEditSessionVisibility,
-    setEditSessionNotes,
-    setEditBookingType,
-    setEditTicketCustomerId,
-    setEditTicketType,
-    setEditTicketTotalPrice,
-    setEditTicketStatus,
-    setEditTournamentFormat,
-    setEditTournamentBestOf,
-    setEditTournamentRoundsPerMatch,
-    setEditTournamentRequirePayment,
-    setEditTournamentQualificationRule,
-    setEditTournamentCustomQualifiers,
-    setEditTournamentThirdPlace,
-    setEditTournamentFirstPrize,
-    setEditTournamentSecondPrize,
-    setEditTournamentThirdPrize,
-    setCreateStatus,
-    setIsUpdatingSession,
-    canManageSession,
-    text,
-    editSessionName,
-    editSessionDate,
-    editSessionTime,
-    editSessionMaxPlayers,
-    editBookingType,
-    editSessionVisibility,
-    tournamentForSession,
-    editSessionDuration,
-    editSessionArenaCount,
-    editTicketType,
-    editTicketTotalPrice,
-    editTicketCustomerId,
-    editSelectedGames,
-    editSessionNotes,
-    editTicketStatus,
-    editTournamentFormat,
-    editTournamentBestOf,
-    editTournamentRoundsPerMatch,
-    editTournamentRequirePayment,
-    editTournamentQualificationRule,
-    editTournamentCustomQualifiers,
-    editTournamentThirdPlace,
-    editTournamentFirstPrize,
-    editTournamentSecondPrize,
-    editTournamentThirdPrize,
-    loadSessions,
-    consumeAppRateLimit,
-    setBusySessionId,
-    softDeleteRecord,
-  }))
-  const { notifySession, notifyInvite, enablePushReminders, scheduleReturnReminder, prepareJoinedSessionReminders } = createBookingRemindersActions(() => ({ language, invitationReceivedText, requireProfile, setPushReminderStatus, text, setIsEnablingPush, userId, setIsPushSubscribed }))
-  const ensureClubsLoadedRef = useRef(ensureClubsLoaded)
-  const ensureLeaderboardLoadedRef = useRef(ensureLeaderboardLoaded)
-  const ensureNetworkDataLoadedRef = useRef(ensureNetworkDataLoaded)
+  const { notifySession } = createBookingRemindersActions(() => ({ language, requireProfile, setPushReminderStatus, text, setIsEnablingPush, userId, setIsPushSubscribed }))
   const ensurePastSessionsLoadedRef = useRef(ensurePastSessionsLoaded)
   const ensureSessionsLoadedRef = useRef(ensureSessionsLoaded)
   const ensureTournamentDataLoadedRef = useRef(ensureTournamentDataLoaded)
   const ensureUpcomingSessionsThroughDateRef = useRef(ensureUpcomingSessionsThroughDate)
-  const loadExpandedSessionDetailsRef = useRef(loadExpandedSessionDetails)
-  const loadExpandedSessionMessagesRef = useRef(loadExpandedSessionMessages)
-  const hydrateCurrentUserShareStatsRef = useRef(hydrateCurrentUserShareStats)
-  const loadLeaderboardPlayersRef = useRef(loadLeaderboardPlayers)
-  const loadNetworkDataRef = useRef(loadNetworkData)
   const loadTournamentDataRef = useRef(loadTournamentData)
-  const refreshLeaderboardIfLoadedRef = useRef(refreshLeaderboardIfLoaded)
   const refreshSessionsIfLoadedRef = useRef(refreshSessionsIfLoaded)
-  const loadClubMessagesRef = useRef(loadClubMessages)
-  const loadClubsRef = useRef(loadClubs)
   const loadMoreUpcomingSessionsRef = useRef(loadMoreUpcomingSessions)
   const loadProfileRef = useRef(loadProfile)
-  const loadSessionDetailRef = useRef(loadSessionDetail)
-  const loadSessionMessagesRef = useRef(loadSessionMessages)
-  const notifyInviteRef = useRef(notifyInvite)
   const notifySessionRef = useRef(notifySession)
   const preparePasswordRecoveryFromUrlRef = useRef(preparePasswordRecoveryFromUrl)
   const syncProfileEverywhereRef = useRef(syncProfileEverywhere)
@@ -1482,17 +887,6 @@ function BookingWorkspace({
       ? mfaEnrollment.qrCode
       : `data:image/svg+xml;utf8,${encodeURIComponent(mfaEnrollment.qrCode)}`
   }, [mfaEnrollment])
-  const clubRankingCriteria: Array<{ value: LeaderboardCriterion; label: string }> = [
-    { value: 'totalScore', label: text.totalScoreCriterion },
-    { value: 'wins', label: text.winsCriterion },
-    { value: 'winRate', label: text.winRateCriterion },
-    { value: 'accuracy', label: text.accuracyCriterion },
-    { value: 'reliability', label: text.reliabilityCriterion },
-    { value: 'hits', label: text.projectilesCriterion },
-    { value: 'movement', label: text.movementCriterion },
-    { value: 'gamesPlayed', label: text.gamesPlayedCriterion },
-    { value: 'escapeTime', label: text.escapeSpeedrunCriterion },
-  ]
   const showProfileFields = Boolean(profile)
   const isMinorBirthdayLocked = Boolean(profile?.birthday && isMinorBirthday(profile.birthday))
   const effectiveProfileBirthday = isMinorBirthdayLocked ? profile?.birthday || '' : profileBirthday
@@ -1500,125 +894,14 @@ function BookingWorkspace({
   const isUnder13Profile = activeAgeBand === 'under13'
   const isTeenMinorProfile = activeAgeBand === 'minor'
   const isAdultProfile = activeAgeBand === 'adult'
-  const sessionIdsKey = useMemo(() => sessions.map((session) => session.id).join('|'), [sessions])
-  const { updateCaptchaToken, warmSupabaseClient, resetSessionMessageState, clearTicketStatus } = useBookingLifecycleActions({
+
+  const { updateCaptchaToken, warmSupabaseClient, clearTicketStatus } = useBookingLifecycleActions({
     captchaTokenRef,
     setCaptchaToken,
     warmedSupabaseClientRef,
-    sessionMessagesLoadedRef,
-    sessionMessagesLoadingRef,
-    setSessionMessages,
-    setSessionMessagePages,
     setTicketStatus,
     setTicketStatusVariant,
   })
-
-
-  function challengeStatusLabel(status?: ChallengeStatus | null) {
-    if (status === 'accepted') return text.challengeAccepted
-    if (status === 'declined') return text.challengeDeclined
-    if (status === 'completed') return text.challengeCompleted
-    if (status === 'cancelled') return text.challengeCancelled
-    return text.challengePending
-  }
-
-  const loadSelectedPlayerStats = useCallback(async (profileId: string, force = false) => {
-    if (!profileId) return
-    if (!force && selectedPlayerStatsFetchedRef.current.has(profileId)) return
-    if (selectedPlayerStatsLoadingRef.current.has(profileId)) return
-
-    selectedPlayerStatsLoadingRef.current.add(profileId)
-
-    try {
-      const { data, error } = await (await getSupabase()).rpc(
-        'get_leaderboard_players_page_v3',
-        leaderboardRpcArgs(leaderboardQueryRef.current, 0, 1, profileId)
-      )
-
-      if (error) throw error
-
-      const player = ((data ?? []) as LeaderboardRpcRow[])
-        .map((row) => leaderboardPlayerFromRpcRow(row, text.player))[0]
-
-      selectedPlayerStatsFetchedRef.current.add(profileId)
-      if (player && selectedPlayerIdRef.current === profileId) {
-        setSelectedPlayerStatsOverride(player)
-        setProfileScoreAdjustments((current) => ({
-          ...current,
-          [player.profileId]: player.scoreAdjustment,
-        }))
-      }
-    } catch {
-      selectedPlayerStatsFetchedRef.current.add(profileId)
-    } finally {
-      selectedPlayerStatsLoadingRef.current.delete(profileId)
-    }
-  }, [leaderboardQueryRef, selectedPlayerStatsFetchedRef, selectedPlayerStatsLoadingRef, setProfileScoreAdjustments, setSelectedPlayerStatsOverride, text.player])
-
-  const loadSelectedPlayerGameStats = useCallback(async (profileId: string, force = false) => {
-    if (!profileId) return
-    if (!force && selectedPlayerGameStatsFetchedRef.current.has(profileId)) return
-    if (selectedPlayerGameStatsLoadingRef.current.has(profileId)) return
-
-    selectedPlayerGameStatsLoadingRef.current.add(profileId)
-    if (selectedPlayerIdRef.current === profileId) setSelectedPlayerGameStatsLoading(true)
-
-    try {
-      const supabase = await getSupabase()
-      const rows = await Promise.all(games.map(async (game) => {
-        const { data, error } = await supabase.rpc(
-          'get_leaderboard_players_page_v3',
-          leaderboardRpcArgs(
-            { ...initialLeaderboardQuery(), gameId: game.id },
-            0,
-            1,
-            profileId
-          )
-        )
-
-        if (error) return null
-        const player = ((data ?? []) as LeaderboardRpcRow[])
-          .map((row) => leaderboardPlayerFromRpcRow(row, text.player))[0]
-        return player ? [game.id, player] as const : null
-      }))
-
-      selectedPlayerGameStatsFetchedRef.current.add(profileId)
-      if (selectedPlayerIdRef.current === profileId) {
-        setSelectedPlayerGameStats(Object.fromEntries(rows.filter((row) => row !== null)))
-      }
-    } catch {
-      if (selectedPlayerIdRef.current === profileId) setSelectedPlayerGameStats({})
-    } finally {
-      selectedPlayerGameStatsLoadingRef.current.delete(profileId)
-      if (selectedPlayerIdRef.current === profileId) setSelectedPlayerGameStatsLoading(false)
-    }
-  }, [selectedPlayerGameStatsFetchedRef, selectedPlayerGameStatsLoadingRef, setSelectedPlayerGameStats, setSelectedPlayerGameStatsLoading, text.player])
-
-  function openPlayerProfile(profileId: string, sessionId = '', seedStats?: LeaderboardPlayer) {
-    selectedPlayerIdRef.current = profileId
-    setSelectedPlayerId(profileId)
-    setSelectedPlayerSessionId(sessionId)
-    setSelectedPlayerStatsOverride((current) => seedStats ?? (current?.profileId === profileId ? current : null))
-    setSelectedPlayerGameStats({})
-    if (sessionId) void loadSessionDetail(sessionId)
-    else void loadSelectedPlayerStats(profileId, true)
-    void loadSelectedPlayerGameStats(profileId, true)
-  }
-
-  function openStaffPlayerProfile(staffProfile: StaffProfile) {
-    openPlayerProfile(staffProfile.id, '', leaderboardPlayerFromStaffProfile(staffProfile, text.player))
-  }
-
-  function closePlayerProfile() {
-    selectedPlayerIdRef.current = ''
-    setSelectedPlayerId('')
-    setSelectedPlayerSessionId('')
-    setSelectedPlayerStatsOverride(null)
-    setSelectedPlayerGameStats({})
-    setSelectedPlayerGameStatsLoading(false)
-    setChallengeTargetId('')
-    setChallengeStatus('')
-  }
 
   const showActionToast = useCallback((message: string) => {
     const cleanMessage = message.trim()
@@ -1645,15 +928,6 @@ function BookingWorkspace({
     }
   }, [profileSaveSuccessTimerRef])
 
-  async function copyInviteCode(sessionId: string, inviteCode: string | null) {
-    if (!inviteCode) return
-
-    await navigator.clipboard?.writeText(inviteCode)
-    setCopiedInviteId(sessionId)
-    showActionToast(text.copied)
-    window.setTimeout(() => setCopiedInviteId((current) => (current === sessionId ? '' : current)), 1400)
-  }
-
   function goToLogin() {
     setAuthMode('login')
     setAuthStep('email')
@@ -1674,99 +948,14 @@ function BookingWorkspace({
     return false
   }
 
-  function ensureClubsLoaded() {
-    if (!CUSTOMER_SOCIAL_FEATURES_ENABLED) return
-    const clubsLoadedForCurrentUser = clubsLoadedRef.current && clubsLoadedForUserIdRef.current === (userId || '')
-    if (clubsLoadedForCurrentUser || clubsLoadingRef.current) return
-    void loadClubs()
-  }
-
   function ensureTournamentDataLoaded() {
     if (tournamentDataLoadedRef.current || tournamentDataLoadingRef.current) return
     void loadTournamentData()
   }
 
-  function ensureNetworkDataLoaded() {
-    if (!CUSTOMER_SOCIAL_FEATURES_ENABLED) return
-    if (networkDataLoadedRef.current || networkDataLoadingRef.current) return
-    void loadNetworkData()
-  }
-
-  function ensureAllProfilesLoaded() {
-    if (allProfilesLoadedRef.current || allProfilesLoadingRef.current) return
-    void loadAllProfiles()
-  }
-
-  function ensureLeaderboardLoaded() {
-    if (!CUSTOMER_SOCIAL_FEATURES_ENABLED) return
-    if (leaderboardLoadedRef.current || leaderboardLoadingRef.current) return
-    void loadLeaderboardPlayers()
-  }
-
   function ensureSessionsLoaded() {
     if (sessionsLoadedRef.current || loadingSessionRangeRef.current) return
     void loadSessions()
-  }
-
-  function refreshLeaderboardIfLoaded() {
-    if (!leaderboardLoadedRef.current) return
-    leaderboardLoadedCountRef.current = 0
-    void loadLeaderboardPlayers(leaderboardQueryRef.current, 0, 'replace', userId)
-  }
-
-  function reloadLeaderboard(nextQuery: LeaderboardQuery) {
-    setLeaderboardQuery(nextQuery)
-    leaderboardLoadedCountRef.current = 0
-    void loadLeaderboardPlayers(nextQuery, 0, 'replace', userId)
-  }
-
-  function handleLeaderboardCriterionChange(criterion: LeaderboardCriterion) {
-    reloadLeaderboard({
-      ...leaderboardQueryRef.current,
-      criterion,
-    })
-  }
-
-  function handleLeaderboardGameChange(gameId: string) {
-    reloadLeaderboard({
-      ...leaderboardQueryRef.current,
-      gameId,
-    })
-  }
-
-  function handleLeaderboardSearchChange(searchValue: string) {
-    const nextQuery = {
-      ...leaderboardQueryRef.current,
-      search: searchValue,
-    }
-    setLeaderboardQuery(nextQuery)
-
-    if (leaderboardSearchReloadTimeoutRef.current) window.clearTimeout(leaderboardSearchReloadTimeoutRef.current)
-    leaderboardSearchReloadTimeoutRef.current = window.setTimeout(() => {
-      leaderboardLoadedCountRef.current = 0
-      void loadLeaderboardPlayers(nextQuery, 0, 'replace', userId)
-    }, 260)
-  }
-
-  function handleLeaderboardClubChange(clubId: string) {
-    reloadLeaderboard({
-      ...leaderboardQueryRef.current,
-      clubId,
-      clubPin: clubId === leaderboardQueryRef.current.clubId ? leaderboardQueryRef.current.clubPin : '',
-    })
-  }
-
-  function handleLeaderboardClubPinUnlock(clubId: string, pinCode: string) {
-    reloadLeaderboard({
-      ...leaderboardQueryRef.current,
-      clubId,
-      clubPin: pinCode,
-    })
-  }
-
-  function loadMoreLeaderboardPlayers() {
-    if (!hasMoreLeaderboardPlayers || isLoadingMoreLeaderboardPlayers) return
-    void loadLeaderboardPlayers(leaderboardQueryRef.current, leaderboardLoadedCountRef.current, 'append', userId)
   }
 
   function refreshSessionsIfLoaded() {
@@ -1778,19 +967,6 @@ function BookingWorkspace({
     void loadSessions()
   }
 
-  function loadExpandedSessionDetails() {
-    expandedSessionIdsRef.current.forEach((sessionId) => {
-      void loadSessionDetail(sessionId, { force: true })
-    })
-  }
-
-  function loadExpandedSessionMessages(options: { force?: boolean } = {}) {
-    expandedSessionIdsRef.current.forEach((sessionId) => {
-      if (!options.force && !sessionMessagesLoadedRef.current.has(sessionId)) return
-      void loadSessionMessages(sessionId, { force: true })
-    })
-  }
-
   function flushRealtimeRefreshes() {
     const tasks = realtimeRefreshQueueRef.current
     if (tasks.size === 0) return
@@ -1800,57 +976,13 @@ function BookingWorkspace({
 
     if (tasks.has('profile')) loadProfileRef.current()
     if (tasks.has('sessions')) refreshSessionsIfLoadedRef.current()
-    if (tasks.has('leaderboard')) refreshLeaderboardIfLoadedRef.current()
-    if (tasks.has('clubs') && clubsLoadedRef.current) loadClubsRef.current()
     if (tasks.has('tournament') && tournamentDataLoadedRef.current) loadTournamentDataRef.current()
-    if (tasks.has('network') && networkDataLoadedRef.current) loadNetworkDataRef.current()
-    if (tasks.has('expandedDetails')) loadExpandedSessionDetailsRef.current()
-    if (tasks.has('expandedMessages')) loadExpandedSessionMessagesRef.current()
   }
 
   function queueRealtimeRefresh(tasks: RealtimeRefreshTask[]) {
     tasks.forEach((task) => realtimeRefreshQueueRef.current.add(task))
     if (realtimeRefreshTimerRef.current) window.clearTimeout(realtimeRefreshTimerRef.current)
     realtimeRefreshTimerRef.current = window.setTimeout(flushRealtimeRefreshes, REALTIME_REFRESH_DEBOUNCE_MS)
-  }
-
-  function setSessionExpanded(session: Session, expanded: boolean) {
-    setExpandedSessions((current) => ({ ...current, [session.id]: expanded }))
-    if (!expanded) return
-
-    void loadSessionDetail(session.id)
-    void loadSessionMessages(session.id)
-    ensureNetworkDataLoaded()
-    if (session.session_type === 'tournament') void loadTournamentData(session.id)
-  }
-
-  function highlightSessionCard(sessionId: string) {
-    setHighlightedSessionId(sessionId)
-    if (highlightedSessionTimeoutRef.current) window.clearTimeout(highlightedSessionTimeoutRef.current)
-    highlightedSessionTimeoutRef.current = window.setTimeout(() => {
-      setHighlightedSessionId('')
-      highlightedSessionTimeoutRef.current = null
-    }, 5000)
-  }
-
-  function openSessionFromProfile(sessionId: string) {
-    const targetSession = sessions.find((session) => session.id === sessionId)
-
-    setSearch('')
-    setSelectedSessionDate('')
-    setIsSearchOpen(false)
-    setActiveView('sessions')
-    highlightSessionCard(sessionId)
-    setExpandedSessions((current) => ({ ...current, [sessionId]: true }))
-    void loadSessionDetail(sessionId)
-    void loadSessionMessages(sessionId)
-    if (targetSession) {
-      setSessionTimeScope(isUpcomingSession(targetSession) ? 'upcoming' : 'past')
-      if (targetSession.session_type === 'tournament') void loadTournamentData(targetSession.id)
-    }
-    window.setTimeout(() => {
-      document.getElementById(`session-${sessionId}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' })
-    }, 80)
   }
 
   function openSessionFromCalendar(session: Session) {
@@ -1863,7 +995,8 @@ function BookingWorkspace({
       setActiveView('tickets')
       return
     }
-    openSessionFromProfile(session.id)
+    setTicketDate(session.date)
+    setActiveView('tickets')
   }
 
   function openStaffCalendar(date: string, venue?: BookingForm['venueKey']) {
@@ -1884,203 +1017,6 @@ function BookingWorkspace({
       setCalendarTicketDraft(true)
       setActiveView('tickets')
     }
-  }
-
-  async function shareLink(key: string, title: string, path: string, shareLanguage: ShareLanguage) {
-    await shareBookingLink({
-      key,
-      linkCopiedText: text.linkCopied,
-      onCreateStatus: setCreateStatus,
-      onSharedKey: setSharedKey,
-      path,
-      language: shareLanguage,
-      title,
-    })
-  }
-
-  function waitlistForSession(session: Session) {
-    return [...(session.session_waitlist ?? [])].sort((a, b) => {
-      const left = a.created_at ? new Date(a.created_at).getTime() : 0
-      const right = b.created_at ? new Date(b.created_at).getTime() : 0
-      return left - right || a.id.localeCompare(b.id)
-    })
-  }
-
-  function waitlistPosition(session: Session, profileId: string) {
-    const waitlist = waitlistForSession(session)
-    const index = waitlist.findIndex((entry) => entry.profile_id === profileId)
-    return index >= 0 ? index + 1 : null
-  }
-
-  function socialAvatarFields(source: {
-    display_name?: string | null
-    avatar_url?: string | null
-    avatar_emoji?: string | null
-    avatar_initials?: string | null
-    avatar_color?: string | null
-    avatar_text_color?: string | null
-    profile_motto?: string | null
-  }) {
-    return {
-      display_name: source.display_name || text.player,
-      avatar_url: source.avatar_url || null,
-      avatar_emoji: source.avatar_emoji || null,
-      avatar_initials: source.avatar_initials || null,
-      avatar_color: source.avatar_color || null,
-      avatar_text_color: source.avatar_text_color || null,
-      profile_motto: source.profile_motto || null,
-    }
-  }
-
-  function friendList() {
-    return friendConnections
-      .filter((connection) => connection.follower_id === userId)
-      .sort((a, b) => compactDisplayName(a.display_name, '').localeCompare(compactDisplayName(b.display_name, '')))
-  }
-
-  function isFollowing(profileId: string) {
-    return friendConnections.some((connection) => connection.follower_id === userId && connection.following_id === profileId)
-  }
-
-  function invitesForSession(sessionId: string) {
-    return sessionInvites.filter((invite) => invite.session_id === sessionId)
-  }
-
-  const sessionForInvite = useCallback((invite: SessionInvite) => {
-    return sessions.find((session) => session.id === invite.session_id)
-  }, [sessions])
-
-  function hasSessionInvite(sessionId: string, profileId: string) {
-    return sessionInvites.some((invite) => invite.session_id === sessionId && invite.recipient_id === profileId)
-  }
-
-  function messageTranslationKey(messageKind: 'club' | 'session', messageId: string, targetLanguage: LanguageCode) {
-    return `${messageKind}:${messageId}:${targetLanguage}`
-  }
-
-  const requestMessageTranslation = useCallback(async (
-    messageKind: 'club' | 'session',
-    messageId: string,
-    body: string,
-    targetLanguage: LanguageCode
-  ) => {
-    const key = messageTranslationKey(messageKind, messageId, targetLanguage)
-
-    setMessageTranslations((current) => {
-      const existing = current[key]
-      if (existing?.loading || (existing?.attempted && !existing.error)) return current
-      return {
-        ...current,
-        [key]: {
-          ...(existing ?? {}),
-          error: undefined,
-          loading: true,
-        },
-      }
-    })
-
-    try {
-      const client = await getSupabase()
-      const { data: sessionData } = await client.auth.getSession()
-      const accessToken = sessionData.session?.access_token
-
-      if (!accessToken) {
-        setMessageTranslations((current) => ({
-          ...current,
-          [key]: {
-            ...(current[key] ?? {}),
-            attempted: true,
-            error: 'login_required',
-            loading: false,
-          },
-        }))
-        return
-      }
-
-      const response = await fetch('/api/messages/translate', {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${accessToken}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          messageId,
-          messageKind,
-          targetLanguage,
-        }),
-      })
-
-      if (!response.ok) {
-        setMessageTranslations((current) => ({
-          ...current,
-          [key]: {
-            ...(current[key] ?? {}),
-            attempted: true,
-            error: 'translation_failed',
-            loading: false,
-          },
-        }))
-        return
-      }
-
-      const data = await response.json() as MessageTranslationResponse
-      const translatedText = cleanMessageText(data.translatedText) || body
-      setMessageTranslations((current) => ({
-        ...current,
-        [key]: {
-          attempted: true,
-          changed: Boolean(translatedText && !equivalentMessageText(translatedText, body)),
-          error: undefined,
-          loading: false,
-          sourceLanguage: data.sourceLanguage || null,
-          showOriginal: false,
-          translatedText,
-        },
-      }))
-    } catch {
-      setMessageTranslations((current) => ({
-        ...current,
-        [key]: {
-          ...(current[key] ?? {}),
-          attempted: true,
-          error: 'translation_failed',
-          loading: false,
-        },
-      }))
-    }
-  }, [])
-
-  function toggleMessageOriginal(messageKind: 'club' | 'session', messageId: string, targetLanguage: LanguageCode) {
-    const key = messageTranslationKey(messageKind, messageId, targetLanguage)
-    setMessageTranslations((current) => ({
-      ...current,
-      [key]: {
-        ...(current[key] ?? {}),
-        showOriginal: !current[key]?.showOriginal,
-      },
-    }))
-  }
-
-  function previousPlayersForSession(session: Session) {
-    const currentIds = new Set((session.session_participants ?? []).map((participant) => participant.profile_id))
-    const people = new Map<string, ReturnType<typeof socialAvatarFields> & { profile_id: string }>()
-
-    sessions.forEach((pastSession) => {
-      if (!isPastSession(pastSession)) return
-      const playedWithMe = (pastSession.session_participants ?? []).some((participant) => participant.profile_id === userId)
-      if (!playedWithMe) return
-
-        ; (pastSession.session_participants ?? []).forEach((participant) => {
-          if (participant.profile_id === userId || currentIds.has(participant.profile_id)) return
-          if (people.has(participant.profile_id)) return
-          people.set(participant.profile_id, {
-            profile_id: participant.profile_id,
-            ...socialAvatarFields(participant),
-          })
-        })
-    })
-
-    return Array.from(people.values()).slice(0, 8)
   }
 
   async function consumeAppRateLimit(
@@ -2122,173 +1058,6 @@ function BookingWorkspace({
     })
   }
 
-  async function softDeleteTournamentRecords(sessionId: string, includePools: boolean, reason: string) {
-    return (await getSupabase()).rpc('soft_delete_tournament_records', {
-      p_session_id: sessionId,
-      p_include_pools: includePools,
-      p_delete_reason: reason,
-    })
-  }
-
-  async function fetchLeaderboardRows(query: LeaderboardQuery, offset: number, limit: number, profileId = '') {
-    const { data, error } = await (await getSupabase()).rpc(
-      'get_leaderboard_players_page_v3',
-      leaderboardRpcArgs(query, offset, limit, profileId)
-    )
-
-    if (error) throw error
-    return ((data ?? []) as LeaderboardRpcRow[]).map((row) => leaderboardPlayerFromRpcRow(row, text.player))
-  }
-
-  async function hydrateCurrentUserShareStats(profileId = userId, force = false) {
-    if (!profileId) return null
-    if (!force && currentUserShareStats?.profileId === profileId && hasShareablePlayerStats(currentUserShareStats)) {
-      return currentUserShareStats
-    }
-    if (currentUserShareStatsLoadingRef.current) {
-      return currentUserShareStats?.profileId === profileId ? currentUserShareStats : null
-    }
-
-    currentUserShareStatsLoadingRef.current = true
-
-    try {
-      const currentUserRows = await fetchLeaderboardRows(leaderboardQueryRef.current, 0, 1, profileId)
-      const currentUserPlayer = currentUserRows[0] ?? null
-      setCurrentUserShareStats(currentUserPlayer)
-      setCurrentUserRankPlayer(currentUserPlayer)
-      if (currentUserPlayer) {
-        setProfileScoreAdjustments((current) => ({
-          ...current,
-          [currentUserPlayer.profileId]: currentUserPlayer.scoreAdjustment,
-        }))
-      }
-      return currentUserPlayer
-    } catch {
-      return null
-    } finally {
-      currentUserShareStatsLoadingRef.current = false
-    }
-  }
-
-  async function loadLeaderboardPlayers(
-    query = leaderboardQueryRef.current,
-    offset = 0,
-    mode: 'append' | 'replace' = 'replace',
-    targetUserId = userId
-  ) {
-    if (leaderboardLoadingRef.current) return false
-
-    leaderboardLoadingRef.current = true
-    setLeaderboardStatus('')
-    if (mode === 'append') {
-      setIsLoadingMoreLeaderboardPlayers(true)
-    } else {
-      setIsLeaderboardLoading(true)
-      setHasMoreLeaderboardPlayers(false)
-      setCurrentUserRankPlayer(null)
-      if (targetUserId && currentUserShareStats?.profileId !== targetUserId) {
-        setCurrentUserShareStats(null)
-      }
-    }
-
-    try {
-      const players = await fetchLeaderboardRows(query, offset, LEADERBOARD_PAGE_SIZE)
-      const totalCount = players[0]?.leaderboardTotalCount ?? offset + players.length
-      const nextLoadedCount = mode === 'append'
-        ? leaderboardLoadedCountRef.current + players.length
-        : players.length
-      const scoreAdjustments = Object.fromEntries(players.map((player) => [player.profileId, player.scoreAdjustment]))
-
-      setLeaderboardLoaded(true)
-      leaderboardLoadedCountRef.current = nextLoadedCount
-      setHasMoreLeaderboardPlayers(nextLoadedCount < totalCount)
-      setProfileScoreAdjustments((current) => ({
-        ...current,
-        ...scoreAdjustments,
-      }))
-
-      if (mode === 'append') {
-        setLeaderboardPlayers((currentPlayers) => {
-          const existingIds = new Set(currentPlayers.map((player) => player.profileId))
-          return [...currentPlayers, ...players.filter((player) => !existingIds.has(player.profileId))]
-        })
-      } else {
-        setLeaderboardPlayers(players)
-      }
-
-      if (targetUserId && mode === 'replace') {
-        const currentUserRow = players.find((player) => player.profileId === targetUserId)
-        if (currentUserRow) {
-          setCurrentUserRankPlayer(currentUserRow)
-          setCurrentUserShareStats(currentUserRow)
-        } else {
-          const currentUserRows = await fetchLeaderboardRows(query, 0, 1, targetUserId)
-          const currentUserPlayer = currentUserRows[0] ?? null
-          setCurrentUserRankPlayer(currentUserPlayer)
-          setCurrentUserShareStats(currentUserPlayer)
-          if (currentUserPlayer) {
-            setProfileScoreAdjustments((current) => ({
-              ...current,
-              [currentUserPlayer.profileId]: currentUserPlayer.scoreAdjustment,
-            }))
-          }
-        }
-      }
-
-      return true
-    } catch (error) {
-      const leaderboardError = error && typeof error === 'object'
-        ? error as { message?: string; code?: string }
-        : null
-      setLeaderboardStatus(isMissingPagedLeaderboardFunction(leaderboardError) ? '' : error instanceof Error ? error.message : String(error))
-      if (mode === 'replace') {
-        setLeaderboardLoaded(false)
-        leaderboardLoadedCountRef.current = 0
-        setLeaderboardPlayers([])
-        await loadSessions()
-      }
-      setHasMoreLeaderboardPlayers(false)
-      return false
-    } finally {
-      leaderboardLoadingRef.current = false
-      setIsLeaderboardLoading(false)
-      setIsLoadingMoreLeaderboardPlayers(false)
-    }
-  }
-
-  async function loadAllProfiles() {
-    if (allProfilesLoadingRef.current) return false
-
-    allProfilesLoadingRef.current = true
-    const { data, error } = await (await getSupabase()).rpc('profile_search', {
-      p_search: null,
-      p_limit: 500,
-      p_offset: 0,
-      p_role: 'all',
-      p_include_demo: false,
-      p_sort: 'name_asc',
-    })
-
-    allProfilesLoadingRef.current = false
-
-    if (error) {
-      setCreateStatus(error.message)
-      return false
-    }
-
-    const profileRows = (data ?? []) as Profile[]
-    allProfilesLoadedRef.current = true
-    setAllProfiles(profileRows)
-    setProfileScoreAdjustments((current) => ({
-      ...current,
-      ...Object.fromEntries(profileRows.map((row) => {
-        const adjustment = Number(row.score_adjustment ?? 0)
-        return [row.id, Number.isFinite(adjustment) ? adjustment : 0]
-      })),
-    }))
-    return true
-  }
-
   function optionalSessionMetadataMissing(error: { message?: string } | null | undefined) {
     const message = error?.message?.toLowerCase() || ''
     return OPTIONAL_SESSION_METADATA_COLUMNS.some((column) => message.includes(column))
@@ -2316,59 +1085,13 @@ function BookingWorkspace({
     }
   }
 
-  function sessionDetailFromRpcPayload(value: unknown) {
-    const payload = (value && typeof value === 'object' ? value : {}) as Record<string, unknown>
-    const session = payload.session && typeof payload.session === 'object'
-      ? normalizeSessionRow(payload.session as Session)
-      : null
-    const invites = Array.isArray(payload.invites) ? payload.invites as SessionInvite[] : []
-    const scoreAdjustments = scoreAdjustmentMapFromPayload(payload.scoreAdjustments)
-
-    return { session, invites, scoreAdjustments }
-  }
-
   function normalizeSessionRow(session: Session): Session {
     return {
       ...session,
       game_options: Array.isArray(session.game_options) ? session.game_options : [],
       game_votes: session.game_votes || {},
       session_participants: session.session_participants ?? [],
-      session_waitlist: session.session_waitlist ?? [],
     }
-  }
-
-  function mergeJoinedParticipantIntoSession(sessionId: string, participant: Participant | null) {
-    if (!participant) return
-
-    setSessions((currentSessions) => currentSessions.map((session) => {
-      if (session.id !== sessionId) return session
-
-      const participants = session.session_participants ?? []
-      const alreadyJoined = participants.some((item) => item.profile_id === participant.profile_id)
-
-      return {
-        ...session,
-        session_participants: alreadyJoined
-          ? participants.map((item) => item.profile_id === participant.profile_id ? { ...item, ...participant } : item)
-          : [...participants, participant],
-        session_waitlist: session.session_waitlist?.filter((entry) => entry.profile_id !== participant.profile_id),
-      }
-    }))
-  }
-
-  async function fetchCurrentUserSessionParticipant(sessionId: string) {
-    if (!userId) return null
-
-    const { data, error } = await (await getSupabase())
-      .from('session_participants')
-      .select(SESSION_CARD_PARTICIPANT_SELECT)
-      .eq('session_id', sessionId)
-      .eq('profile_id', userId)
-      .is('deleted_at', null)
-      .maybeSingle()
-
-    if (error || !data) return null
-    return data as Participant
   }
 
   async function ensureUpcomingSessionsThroughDate(dateValue: string) {
@@ -2401,10 +1124,7 @@ function BookingWorkspace({
   async function loadTournamentData(focusSessionId?: string) {
     tournamentDataLoadingRef.current = true
     const client = await getSupabase()
-    const auditSessionIds = Array.from(new Set([
-      ...expandedSessionIdsRef.current,
-      ...(focusSessionId ? [focusSessionId] : []),
-    ]))
+    const auditSessionIds = focusSessionId ? [focusSessionId] : []
     const auditRequest = auditSessionIds.length > 0
       ? client
         .from('tournament_audit_log')
@@ -2445,89 +1165,17 @@ function BookingWorkspace({
     })
   }
 
-  async function loadNetworkData() {
-    if (!userId) {
-      networkDataLoadedRef.current = false
-      networkDataLoadingRef.current = false
-      setNetworkTablesReady(false)
-      setFriendConnections([])
-      setSessionInvites([])
-      resetSessionMessageState()
-      return
-    }
-
-    networkDataLoadingRef.current = true
-    const sessionIds = sessions.map((session) => session.id)
-    const client = await getSupabase()
-    const [friendsResult, invitesResult] = await Promise.all([
-      client
-        .from('user_follows')
-        .select('id, follower_id, following_id, display_name, avatar_url, avatar_emoji, avatar_initials, avatar_color, avatar_text_color, profile_motto, created_at')
-        .eq('follower_id', userId),
-      client
-        .from('session_invites')
-        .select('id, session_id, inviter_id, recipient_id, recipient_display_name, recipient_avatar_url, recipient_avatar_emoji, recipient_avatar_initials, recipient_avatar_color, recipient_avatar_text_color, recipient_profile_motto, status, created_at')
-        .or(`recipient_id.eq.${userId},inviter_id.eq.${userId}`)
-        .order('created_at', { ascending: false }),
-    ])
-
-    const networkReady = !friendsResult.error && !invitesResult.error
-    networkDataLoadedRef.current = networkReady
-    networkDataLoadingRef.current = false
-    setNetworkTablesReady(networkReady)
-    setFriendConnections(friendsResult.error ? [] : (friendsResult.data ?? []) as FriendConnection[])
-    const inviteRows = invitesResult.error ? [] : (invitesResult.data ?? []) as SessionInvite[]
-    setSessionInvites(inviteRows)
-
-    const loadedSessionIds = new Set(sessionIds)
-    const missingInviteSessionIds = Array.from(new Set(inviteRows.map((invite) => invite.session_id)))
-      .filter((sessionId) => !loadedSessionIds.has(sessionId))
-      .slice(0, 20)
-
-    if (missingInviteSessionIds.length > 0) {
-      const invitedSessionsResult = await client
-        .from('sessions')
-        .select(SESSION_CARD_SELECT)
-        .in('id', missingInviteSessionIds)
-        .is('deleted_at', null)
-        .is('session_participants.deleted_at', null)
-        .neq('status', 'cancelled')
-
-      if (!invitedSessionsResult.error && invitedSessionsResult.data) {
-        setSessions((currentSessions) => {
-          const sessionsById = new Map(currentSessions.map((session) => [session.id, session]))
-            ; ((invitedSessionsResult.data ?? []) as Session[]).map(normalizeSessionRow).forEach((session) => sessionsById.set(session.id, session))
-          return sortSessionsByStart(Array.from(sessionsById.values()))
-        })
-      }
-    }
-  }
-
   useEffect(() => {
-    ensureClubsLoadedRef.current = ensureClubsLoaded
-    ensureLeaderboardLoadedRef.current = ensureLeaderboardLoaded
-    ensureNetworkDataLoadedRef.current = ensureNetworkDataLoaded
     ensurePastSessionsLoadedRef.current = ensurePastSessionsLoaded
     ensureSessionsLoadedRef.current = ensureSessionsLoaded
     ensureTournamentDataLoadedRef.current = ensureTournamentDataLoaded
     ensureUpcomingSessionsThroughDateRef.current = ensureUpcomingSessionsThroughDate
-    loadClubMessagesRef.current = loadClubMessages
-    loadClubsRef.current = loadClubs
-    loadExpandedSessionDetailsRef.current = loadExpandedSessionDetails
-    loadExpandedSessionMessagesRef.current = loadExpandedSessionMessages
-    hydrateCurrentUserShareStatsRef.current = hydrateCurrentUserShareStats
-    loadLeaderboardPlayersRef.current = loadLeaderboardPlayers
     loadMoreUpcomingSessionsRef.current = loadMoreUpcomingSessions
-    loadNetworkDataRef.current = loadNetworkData
     loadProfileRef.current = loadProfile
-    loadSessionDetailRef.current = loadSessionDetail
-    loadSessionMessagesRef.current = loadSessionMessages
     loadTournamentDataRef.current = loadTournamentData
-    notifyInviteRef.current = notifyInvite
     notifySessionRef.current = notifySession
     preparePasswordRecoveryFromUrlRef.current = preparePasswordRecoveryFromUrl
     queueRealtimeRefreshRef.current = queueRealtimeRefresh
-    refreshLeaderboardIfLoadedRef.current = refreshLeaderboardIfLoaded
     refreshSessionsIfLoadedRef.current = refreshSessionsIfLoaded
     syncProfileEverywhereRef.current = syncProfileEverywhere
     resetPasswordReadyTextRef.current = text.resetPasswordReady
@@ -2605,60 +1253,30 @@ function BookingWorkspace({
   }, [profile, onProfileChange])
 
   useEffect(() => {
-    if (!CUSTOMER_SOCIAL_FEATURES_ENABLED || !profile || !userId) return
-    if (currentUserShareStats?.profileId === userId) return
-
-    return scheduleDeferredWork(() => {
-      void hydrateCurrentUserShareStatsRef.current(userId)
-    })
-  }, [profile, userId, currentUserShareStats])
-
-  useEffect(() => {
     let active = true
-    const deferredCleanup = scheduleDeferredWork(() => {
-      ensureClubsLoadedRef.current()
-    })
 
     void (async () => {
       const recoverySessionReady = await preparePasswordRecoveryFromUrlRef.current()
       if (!active) return
       if (recoverySessionReady === false) {
         setIsProfileAuthLoading(false)
-        if (CUSTOMER_SOCIAL_FEATURES_ENABLED) loadLeaderboardPlayersRef.current()
         return
       }
       await loadProfileRef.current()
       if (!active) return
-      if (CUSTOMER_SOCIAL_FEATURES_ENABLED) loadLeaderboardPlayersRef.current()
     })()
 
     return () => {
       active = false
-      deferredCleanup()
     }
   }, [setIsProfileAuthLoading])
 
   useEffect(() => {
-    if (activeView === 'clubs' || activeView === 'create' || activeView === 'leaderboard') {
-      ensureClubsLoadedRef.current()
-    }
-
-    if (activeView === 'leaderboard') {
-      const nextQuery = initialLeaderboardQuery()
-      setLeaderboardQuery(nextQuery)
-      leaderboardLoadedCountRef.current = 0
-      void loadLeaderboardPlayersRef.current(nextQuery, 0, 'replace', userId)
-    }
-
-    if (activeView === 'sessions' || activeView === 'tickets' || activeView === 'create' || activeView === 'profile') {
+    if (activeView === 'tickets' || activeView === 'create' || activeView === 'profile') {
       ensureSessionsLoadedRef.current()
     }
 
-    if (activeView === 'profile') {
-      ensureNetworkDataLoadedRef.current()
-      ensureLeaderboardLoadedRef.current()
-    }
-  }, [setLeaderboardQuery, activeView, leaderboardLoadedCountRef, leaderboardQueryRef, userId])
+  }, [activeView, userId])
 
   useEffect(() => {
     if (activeView !== 'profile' || pendingTicketAuthAction) return undefined
@@ -2686,17 +1304,6 @@ function BookingWorkspace({
   }, [activeView, bookingVenue, pendingTicketAuthAction, setTicketArenaCount, setAuthMode, setAuthStep, setPendingTicketAuthAction, setProfilePassword, setProfileStatus, setTicketDate, setTicketDuration, setTicketPlayers, setTicketSpecialNote, setTicketTime, setTicketType])
 
   useEffect(() => {
-    if (sessionTimeScope === 'past') {
-      void ensurePastSessionsLoadedRef.current()
-    }
-  }, [sessionTimeScope])
-
-  useEffect(() => () => {
-    if (leaderboardSearchReloadTimeoutRef.current) window.clearTimeout(leaderboardSearchReloadTimeoutRef.current)
-    if (highlightedSessionTimeoutRef.current) window.clearTimeout(highlightedSessionTimeoutRef.current)
-  }, [leaderboardSearchReloadTimeoutRef])
-
-  useEffect(() => {
     if (activeView === 'tickets') {
       void ensureUpcomingSessionsThroughDateRef.current(ticketDate)
     }
@@ -2705,81 +1312,7 @@ function BookingWorkspace({
       void ensureUpcomingSessionsThroughDateRef.current(sessionDate)
     }
 
-    if (editingSessionId) {
-      void ensureUpcomingSessionsThroughDateRef.current(editSessionDate)
-    }
-
-    if (activeView === 'sessions' && sessionTimeScope === 'upcoming' && selectedSessionDate) {
-      void ensureUpcomingSessionsThroughDateRef.current(selectedSessionDate)
-    }
-  }, [activeView, ticketDate, sessionDate, editingSessionId, editSessionDate, sessionTimeScope, selectedSessionDate])
-
-  useEffect(() => {
-    if (!challengeTargetId) return
-    void ensureUpcomingSessionsThroughDateRef.current(challengeDate)
-  }, [challengeDate, challengeTargetId])
-
-  useEffect(() => {
-    if (typeof window === 'undefined') return
-    if (sessionTimeScope !== 'upcoming' || !hasMoreUpcomingSessions || isLoadingMoreSessions) return
-
-    function loadWhenNearPageEnd() {
-      const documentElement = document.documentElement
-      const distanceFromEnd = documentElement.scrollHeight - window.scrollY - window.innerHeight
-      if (distanceFromEnd < 640) {
-        void loadMoreUpcomingSessionsRef.current()
-      }
-    }
-
-    loadWhenNearPageEnd()
-    window.addEventListener('scroll', loadWhenNearPageEnd, { passive: true })
-    return () => window.removeEventListener('scroll', loadWhenNearPageEnd)
-  }, [sessionTimeScope, hasMoreUpcomingSessions, isLoadingMoreSessions, sessions.length])
-
-  useEffect(() => {
-    networkDataLoadedRef.current = false
-    networkDataLoadingRef.current = false
-
-    if (!userId) {
-      return schedulePostEffectStateUpdate(() => {
-        setNetworkTablesReady(false)
-        setFriendConnections([])
-        setSessionInvites([])
-        resetSessionMessageState()
-      })
-    }
-
-    return scheduleDeferredWork(() => ensureNetworkDataLoadedRef.current())
-  }, [resetSessionMessageState, userId])
-
-  useEffect(() => {
-    if (selectedPlayerId) {
-      ensureNetworkDataLoadedRef.current()
-    }
-  }, [selectedPlayerId])
-
-  useEffect(() => {
-    if (!userId || !networkDataLoadedRef.current) return
-
-    void loadNetworkDataRef.current()
-  }, [sessionIdsKey, userId])
-
-  useEffect(() => {
-    const expandedIds = Object.entries(expandedSessions)
-      .filter(([, expanded]) => expanded)
-      .map(([sessionId]) => sessionId)
-    expandedSessionIdsRef.current = new Set(expandedIds)
-    if (expandedIds.length === 0) return
-
-    ensureNetworkDataLoadedRef.current()
-    expandedIds.forEach((sessionId) => {
-      void loadSessionDetailRef.current(sessionId)
-      void loadSessionMessagesRef.current(sessionId)
-    })
-    if (sessions.some((session) => expandedIds.includes(session.id) && session.session_type === 'tournament')) {
-      ensureTournamentDataLoadedRef.current()
-    }
-  }, [expandedSessions, sessions])
+  }, [activeView, ticketDate, sessionDate])
 
   useEffect(() => {
     let active = true
@@ -2859,19 +1392,10 @@ function BookingWorkspace({
       const channel = client
         .channel('vrena-live-refresh')
         .on('postgres_changes', { event: '*', schema: 'public', table: 'sessions' }, () => {
-          queueRealtimeRefreshRef.current(['sessions', 'leaderboard'])
+          queueRealtimeRefreshRef.current(['sessions'])
         })
         .on('postgres_changes', { event: '*', schema: 'public', table: 'session_participants' }, () => {
-          queueRealtimeRefreshRef.current(['sessions', 'leaderboard'])
-        })
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'session_waitlist' }, () => {
-          queueRealtimeRefreshRef.current(['sessions', 'expandedDetails'])
-        })
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'clubs' }, () => {
-          queueRealtimeRefreshRef.current(['clubs'])
-        })
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'club_members' }, () => {
-          queueRealtimeRefreshRef.current(['clubs'])
+          queueRealtimeRefreshRef.current(['sessions'])
         })
         .on('postgres_changes', { event: '*', schema: 'public', table: 'tournament_editors' }, () => {
           queueRealtimeRefreshRef.current(['tournament'])
@@ -2887,15 +1411,6 @@ function BookingWorkspace({
         })
         .on('postgres_changes', { event: '*', schema: 'public', table: 'tournament_audit_log' }, () => {
           queueRealtimeRefreshRef.current(['tournament'])
-        })
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'user_follows' }, () => {
-          queueRealtimeRefreshRef.current(['network'])
-        })
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'session_invites' }, () => {
-          queueRealtimeRefreshRef.current(['network', 'expandedDetails'])
-        })
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'session_messages' }, () => {
-          queueRealtimeRefreshRef.current(['expandedMessages'])
         })
         .subscribe()
 
@@ -2930,7 +1445,7 @@ function BookingWorkspace({
           'postgres_changes',
           { event: 'UPDATE', schema: 'public', table: 'profiles', filter: `id=eq.${userId}` },
           () => {
-            queueRealtimeRefreshRef.current(['profile', 'sessions', 'leaderboard', 'clubs', 'tournament'])
+            queueRealtimeRefreshRef.current(['profile', 'sessions', 'tournament'])
           }
         )
         .subscribe()
@@ -2985,47 +1500,12 @@ function BookingWorkspace({
   }, [activeView, authMode, isRecoveryMode, profile, warmSupabaseClient])
 
   useEffect(() => {
-    if (typeof document === 'undefined') return
-    if (!isSearchOpen && !search && !selectedSessionDate && !isClubSearchOpen && !clubSearch) return
-
-    function closeSearchOnOutsideClick(event: PointerEvent) {
-      const target = event.target as Node
-      const clickedSearch = searchShellRef.current?.contains(target)
-      const clickedCalendar = dayStripRef.current?.contains(target)
-      const clickedClubSearch = clubSearchShellRef.current?.contains(target)
-
-      if (clickedSearch || clickedCalendar || clickedClubSearch) return
-
-      if (isSearchOpen || search || selectedSessionDate) {
-        setSearch('')
-        setSelectedSessionDate('')
-        setIsSearchOpen(false)
-      }
-
-      if (isClubSearchOpen || clubSearch) {
-        setClubSearch('')
-        setIsClubSearchOpen(false)
-      }
-    }
-
-    document.addEventListener('pointerdown', closeSearchOnOutsideClick)
-
-    return () => {
-      document.removeEventListener('pointerdown', closeSearchOnOutsideClick)
-    }
-  }, [clubSearch, clubSearchShellRef, isClubSearchOpen, isSearchOpen, search, selectedSessionDate, setClubSearch, setIsClubSearchOpen, setIsSearchOpen, setSearch, setSelectedSessionDate])
-
-  useEffect(() => {
     if (activeView === 'create') void ensureStaffGameGuidesLoaded()
   }, [activeView, ensureStaffGameGuidesLoaded])
 
   const createSessionGames = gameGuideCatalog.filter((game) =>
     game.id !== 'sim-racing' && game.venues.includes(bookingVenue)
   )
-
-  const getAvailableTimeOptions = useCallback((date: string, duration: number, arenaCount: number, excludeSessionId = '', allowPast = Boolean(excludeSessionId)) => (
-    availableSessionTimes({ date, duration, arenaCount, excludeSessionId, allowPast, sessions, blockedTimes, text: { arenaAvailable: text.arenaAvailable, arenasAvailable: text.arenasAvailable } })
-  ), [blockedTimes, sessions, text.arenaAvailable, text.arenasAvailable])
 
   const arenaOccupancy = useArenaOccupancy(ticketDate, sessions)
   const getCafeSoftOpeningTimeOptions = cafeTicketTimes
@@ -3054,10 +1534,6 @@ function BookingWorkspace({
     if (!sessionArenaOccupancy || !sessionTime || timeOptions.some((option) => option.value === sessionTime)) return
     return schedulePostEffectStateUpdate(() => setSessionTime(''))
   }, [sessionArenaOccupancy, sessionTime, timeOptions, setSessionTime])
-
-  const editTimeOptions = useMemo(() => {
-    return getAvailableTimeOptions(editSessionDate, editSessionDuration, editSessionArenaCount, editingSessionId)
-  }, [editSessionArenaCount, editSessionDate, editSessionDuration, editingSessionId, getAvailableTimeOptions])
 
   const activeTicketService = selectedTicketService(ticketType)
   const activeTicketPriceBlockMinutes = isCentreMallTicket ? centreMallDuration : ticketPriceBlockMinutesForDate(ticketDate)
@@ -3137,9 +1613,6 @@ function BookingWorkspace({
       clearTicketStatus()
     })
   }, [activeView, clearTicketStatus, nextTicketDateWithAvailability, setTicketAvailabilitySearchTick, setTicketConfirmation, setTicketDate, setTicketTime, ticketAvailabilitySearchLoadingRef, ticketAvailabilitySearchTick, ticketConfirmation, ticketDate, ticketNextAvailableSearchEndDate, ticketTimeOptions.length])
-  const challengeTimeOptions = useMemo(() => {
-    return getAvailableTimeOptions(challengeDate, challengeDuration, 1)
-  }, [challengeDate, challengeDuration, getAvailableTimeOptions])
   const [paymentVoucherCode, setPaymentVoucherCode] = useState('')
   const ticketVoucherRequestRef = useRef<{ signature: string; id: string } | null>(null)
   const {
@@ -3203,8 +1676,7 @@ function BookingWorkspace({
     if (!focusedGame) return gameGuideCatalog
     return [focusedGame, ...gameGuideCatalog.filter((game) => game.id !== gameGuideGameId)]
   }, [gameGuideGameId, gameGuideCatalog])
-  const effectiveEditTicketDuration = editSessionDuration
-  const editTicketPricing = ticketPricingSummary(editTicketType, editSessionDate, editSessionTime, editSessionMaxPlayers, effectiveEditTicketDuration, editSessionArenaCount)
+
   const minimumTicketDuration = ticketDurationForPlayers(ticketType, ticketPlayers, activeTicketArenaCount, ticketDate, bookingVenue)
   const ticketDurationOptions = useMemo(() => {
     if (isCentreMallTicket) return [centreMallDuration]
@@ -3247,7 +1719,6 @@ function BookingWorkspace({
   }, [activeTicketDuration, arenaOccupancy, isCentreMallTicket, setTicketConfirmation, setTicketDuration, setTicketTime, ticketConfirmation, ticketDurationOptions, ticketTime])
 
   const sessionDurationRecommendation = durationRecommendation(sessionMaxPlayers, sessionDuration)
-  const editSessionDurationRecommendation = durationRecommendation(editSessionMaxPlayers, editSessionDuration)
 
   function handleSessionDateChange(value: string) {
     setSessionDate(value)
@@ -3309,7 +1780,7 @@ function BookingWorkspace({
       ? CAFE_SOFT_OPENING_DATE
       : ticketDate
     setBookingVenue(value)
-    if (value === 'cafe-des-stagiaires' && (activeView === 'sessions' || (activeView === 'create' && createSessionMode !== 'calendar'))) {
+    if (value === 'cafe-des-stagiaires' && ((activeView === 'create' && createSessionMode !== 'calendar'))) {
       setActiveView('tickets')
     }
     const birthdayPreset = birthdayPackageSelection(activeBirthdayPackage?.id, value)
@@ -3598,11 +2069,6 @@ function BookingWorkspace({
     setTicketConfirmation(null)
   }
 
-  function replayOnboardingTour() {
-    setActiveView('profile')
-    setTourReplayNonce((value) => value + 1)
-  }
-
   function handleMaxPlayersChange(value: number) {
     setSessionMaxPlayers(value)
 
@@ -3619,54 +2085,10 @@ function BookingWorkspace({
     setSessionArenaCount(value)
   }
 
-  function handleEditMaxPlayersChange(value: number) {
-    setEditSessionMaxPlayers(value)
-
-    if (editBookingType === 'ticket') {
-      const nextArenaCount = value <= 4 ? 1 : editSessionArenaCount
-      const nextDuration = ticketDurationForPlayers(editTicketType, value, nextArenaCount, editSessionDate)
-      setEditSessionArenaCount(nextArenaCount)
-      setEditSessionDuration(nextDuration)
-      setEditTicketTotalPrice(String(ticketPricingSummary(editTicketType, editSessionDate, editSessionTime, value, nextDuration, nextArenaCount).totalPrice))
-      return
-    }
-
-    if (value < 8) {
-      setEditSessionArenaCount(1)
-    }
-  }
-
-  function handleEditArenaCountChange(value: number) {
-    if (editBookingType === 'ticket') {
-      const nextArenaCount = editSessionMaxPlayers <= 4 ? 1 : ticketArenaCountForPlayers(value)
-      const nextDuration = Math.max(ticketDurationForPlayers(editTicketType, editSessionMaxPlayers, nextArenaCount, editSessionDate), editSessionDuration)
-      setEditSessionArenaCount(nextArenaCount)
-      setEditSessionDuration(nextDuration)
-      setEditTicketTotalPrice(String(ticketPricingSummary(editTicketType, editSessionDate, editSessionTime, editSessionMaxPlayers, nextDuration, nextArenaCount).totalPrice))
-      return
-    }
-
-    if (value === 2 && editSessionMaxPlayers < 8) {
-      setEditSessionMaxPlayers(8)
-    }
-
-    setEditSessionArenaCount(value)
-  }
-
   function durationRecommendation(maxPlayers: number, duration: number) {
     if (maxPlayers > 8 && duration < 60) return text.durationRecommend60
     if (maxPlayers > 4 && duration < 40) return text.durationRecommend40
     return ''
-  }
-
-  function handleSessionClubChange(value: string) {
-    setSessionClubId(value)
-    if (value) {
-      setSessionVisibility('public')
-      setCreateStatus(text.clubOnlyCreateHint)
-    } else if (createStatus === text.clubOnlyCreateHint) {
-      setCreateStatus('')
-    }
   }
 
   const calendarWeekDays = useMemo(() => {
@@ -3682,120 +2104,6 @@ function BookingWorkspace({
   }, [bookingVenue, calendarWeekEnd, calendarWeekStart, calendarData, calendarScope])
   const calendarSessionLanes = useMemo(() => calendarLanes(calendarSessions), [calendarSessions])
 
-
-  const filteredSessions = useMemo(() => {
-    const query = normalizeSearchValue(search)
-
-    const matchingSessions = sessions.filter((session) => {
-      if (sessionTimeScope === 'upcoming' && !isUpcomingSession(session)) return false
-      if (sessionTimeScope === 'past' && !isPastSession(session)) return false
-      if (selectedSessionDate && session.date !== selectedSessionDate) return false
-      if (!query) return true
-
-      const selectedGameNames = session.game_options
-        .map((gameId) => games.find((game) => game.id === gameId)?.title || gameId)
-        .join(' ')
-      const profileNames = (session.session_participants ?? [])
-        .map((participant) => participant.display_name || '')
-        .join(' ')
-      const haystack = normalizeSearchValue([
-        session.name,
-        profileNames,
-        selectedGameNames,
-        session.invite_code || '',
-      ].join(' '))
-
-      return haystack.includes(query)
-    })
-
-    const sortedSessions = sortSessionsByStart(matchingSessions)
-    return sessionTimeScope === 'past' ? sortedSessions.reverse() : sortedSessions
-  }, [search, selectedSessionDate, sessionTimeScope, sessions])
-
-  const filteredClubs = useMemo(() => {
-    const query = normalizeSearchValue(clubSearch)
-    const visibleClubs = clubVisibilityFilter === 'all'
-      ? clubs
-      : clubs.filter((club) => club.visibility === clubVisibilityFilter)
-    if (!query) return visibleClubs
-
-    return visibleClubs.filter((club) => {
-      const memberNames = clubMembers(club)
-        .map((member) => member.display_name || '')
-        .join(' ')
-      const haystack = normalizeSearchValue([
-        club.name,
-        club.description || '',
-        club.visibility,
-        memberNames,
-      ].join(' '))
-
-      return haystack.includes(query)
-    })
-  }, [clubSearch, clubVisibilityFilter, clubs])
-
-  const sessionDayOptions = useMemo(() => {
-    const today = new Date()
-    const upcomingDays = Array.from({ length: 14 }, (_, index) => {
-      const value = localDateString(addDays(today, index))
-      return { value, ...formatDayButton(value, language) }
-    })
-    const scopedSessions = sessions.filter((session) =>
-      sessionTimeScope === 'past' ? isPastSession(session) : isUpcomingSession(session)
-    )
-    const sessionDays = scopedSessions.map((session) => session.date)
-    const uniqueDays = Array.from(new Set([
-      ...(sessionTimeScope === 'upcoming' ? upcomingDays.map((day) => day.value) : []),
-      ...sessionDays,
-    ])).sort()
-
-    return uniqueDays.map((value) => {
-      const existing = upcomingDays.find((day) => day.value === value)
-      return existing || { value, ...formatDayButton(value, language) }
-    })
-  }, [language, sessionTimeScope, sessions])
-
-  const mySessions = useMemo(() => {
-    if (!userId) return []
-
-    return sessions.filter((session) => {
-      const isOwner = session.owner_id === userId
-      const isParticipant = (session.session_participants ?? []).some((participant) => participant.profile_id === userId)
-      return isOwner || isParticipant
-    })
-  }, [sessions, userId])
-
-  const profileUpcomingSessions = useMemo(() => {
-    return mySessions
-      .filter((session) => isUpcomingSession(session))
-      .sort((a, b) => sessionStartDate(a).getTime() - sessionStartDate(b).getTime())
-  }, [mySessions])
-
-  const profilePastSessions = useMemo(() => {
-    return mySessions
-      .filter((session) => isPastSession(session))
-      .sort((a, b) => sessionStartDate(b).getTime() - sessionStartDate(a).getTime())
-  }, [mySessions])
-
-  const pendingSessionInvites = useMemo(() => {
-    if (!userId) return []
-
-    return sessionInvites
-      .filter((invite) => invite.recipient_id === userId && invite.status === 'pending' && sessionForInvite(invite))
-      .sort((a, b) => {
-        const left = a.created_at ? new Date(a.created_at).getTime() : 0
-        const right = b.created_at ? new Date(b.created_at).getTime() : 0
-        return right - left || a.id.localeCompare(b.id)
-      })
-  }, [sessionForInvite, sessionInvites, userId])
-
-  const invitePopupInvite = useMemo(() => {
-    if (!invitePopupInviteId) return undefined
-    return pendingSessionInvites.find((invite) => invite.id === invitePopupInviteId)
-  }, [invitePopupInviteId, pendingSessionInvites])
-
-  const invitePopupSession = invitePopupInvite ? sessionForInvite(invitePopupInvite) : undefined
-
   const joinedUpcomingSessions = useMemo(() => {
     if (!userId) return []
 
@@ -3806,92 +2114,6 @@ function BookingWorkspace({
       )
       .sort((a, b) => sessionStartDate(a).getTime() - sessionStartDate(b).getTime())
   }, [sessions, userId])
-
-  const sessionReminders = useMemo(() => {
-    const now = new Date()
-
-    return joinedUpcomingSessions.map((session) => {
-      const start = sessionStartDate(session)
-      const diff = start.getTime() - now.getTime()
-      const hours = diff / (60 * 60 * 1000)
-
-      if (hours <= 2) return { session, label: text.reminderSoon }
-      if (hours <= 24) return { session, label: text.reminderTomorrow }
-      return { session, label: text.reminderJoined }
-    })
-  }, [joinedUpcomingSessions, text.reminderJoined, text.reminderSoon, text.reminderTomorrow])
-
-  const sessionClubOptions = useMemo(() => {
-    if (!userId) return []
-
-    return clubs.filter((club) => club.owner_id === userId || clubMembers(club).some((member) => member.profile_id === userId && member.status === 'approved'))
-  }, [clubs, userId])
-
-  const selectedClub = useMemo(() => {
-    return clubs.find((club) => club.id === selectedClubId)
-  }, [clubs, selectedClubId])
-
-  const clubUnlockTarget = useMemo(() => {
-    return clubs.find((club) => club.id === clubUnlockTargetId)
-  }, [clubUnlockTargetId, clubs])
-
-  const selectedClubMembership = useMemo(() => {
-    if (!selectedClub) return undefined
-    return clubMembers(selectedClub).find((member) => member.profile_id === userId)
-  }, [selectedClub, userId])
-
-  const canSeeSelectedClubPrivateData = canSeeClubPrivateData(selectedClub)
-
-  const selectedClubSessions = useMemo(() => {
-    if (!selectedClub || !canSeeSelectedClubPrivateData) return []
-    return sessions.filter((session) => {
-      if (session.club_id !== selectedClub.id) return false
-      return selectedClubSessionScope === 'past' ? isPastSession(session) : isUpcomingSession(session)
-    })
-  }, [canSeeSelectedClubPrivateData, selectedClub, selectedClubSessionScope, sessions])
-
-  const selectedClubDayOptions = useMemo(() => {
-    const uniqueDays = Array.from(new Set(selectedClubSessions.map((session) => session.date))).sort()
-    return uniqueDays.map((value) => ({ value, ...formatDayButton(value, language) }))
-  }, [language, selectedClubSessions])
-
-  const filteredSelectedClubSessions = useMemo(() => {
-    if (!selectedClubDate) return selectedClubSessions
-    return selectedClubSessions.filter((session) => session.date === selectedClubDate)
-  }, [selectedClubDate, selectedClubSessions])
-
-  const selectedClubApprovedMembers = useMemo(() => {
-    return clubMembers(selectedClub).filter((member) => member.status === 'approved')
-  }, [selectedClub])
-
-  const selectedClubPendingMembers = useMemo(() => {
-    return clubMembers(selectedClub).filter((member) => member.status === 'pending')
-  }, [selectedClub])
-
-  useEffect(() => {
-    if (!selectedClub) return
-
-    return schedulePostEffectStateUpdate(() => {
-      const themeColor = clubTheme(selectedClub)
-      setClubEditName(selectedClub.name)
-      setClubEditMotto(selectedClub.motto || '')
-      setClubEditDescription(selectedClub.description || '')
-      setClubEditVisibility(selectedClub.visibility)
-      setClubEditThemeColor(themeColor)
-      setClubEditThemeColorDraft(themeColor)
-      setClubEditDefaultLanguage(isLanguageCode(selectedClub.default_language || '') ? selectedClub.default_language as LanguageCode : language)
-      setClubEditRankingCriterion(clubRankingCriterion(selectedClub))
-      setClubBannerFile(null)
-      setClubBannerPreview('')
-    })
-  }, [language, selectedClub, setClubBannerFile, setClubBannerPreview, setClubEditDefaultLanguage, setClubEditDescription, setClubEditMotto, setClubEditName, setClubEditRankingCriterion, setClubEditThemeColor, setClubEditThemeColorDraft, setClubEditVisibility])
-
-  useEffect(() => {
-    if (!selectedClub || selectedClubTab !== 'messages') return
-    return schedulePostEffectStateUpdate(() => {
-      void loadClubMessagesRef.current(selectedClub)
-    })
-  }, [selectedClub, selectedClubTab])
 
   const checkInSession = useMemo(() => {
     if (!checkInTarget) return undefined
@@ -3905,196 +2127,7 @@ function BookingWorkspace({
   const normalizedCheckInPaymentSplits = useMemo(() => normalizeParticipantPaymentSplits(checkInPaymentSplits), [checkInPaymentSplits])
   const checkInPaymentTotal = useMemo(() => participantPaymentSplitTotal(normalizedCheckInPaymentSplits), [normalizedCheckInPaymentSplits])
 
-  const allPlayerStats = useMemo(() => {
-    const stats = new Map<string, {
-      profileId: string
-      displayName: string
-      avatarUrl: string | null
-      avatarEmoji: string | null
-      avatarInitials: string | null
-      avatarColor: string | null
-      avatarTextColor: string | null
-      profileMotto: string | null
-      sessionsJoined: number
-      gamesJoined: number
-      wins: number
-      bestPerformerCount: number
-      baseTotalScore: number
-      totalScore: number
-      scoreAdjustment: number
-      loyaltyPoints?: number
-      totalAccuracy: number
-      accuracyCount: number
-      totalProjectiles: number
-      totalProjectilesOverride: number | null
-      bestEscapeDurationSeconds: number | null
-      averageAccuracyOverride: number | null
-      bestEscapeDurationSecondsOverride: number | null
-      bestByGame: Map<string, number>
-    }>()
-
-    allProfiles.forEach((playerProfile) => {
-      const playerAvatar = avatarFields(playerProfile)
-      const averageAccuracyOverride = Number(playerProfile.average_accuracy_override)
-      const bestEscapeDurationSecondsOverride = Number(playerProfile.best_escape_duration_seconds_override)
-      const totalProjectilesOverride = Number(playerProfile.total_projectiles_override)
-      stats.set(playerProfile.id, {
-        profileId: playerProfile.id,
-        displayName: compactDisplayName(displayName(playerProfile), text.player),
-        avatarUrl: playerAvatar.avatar_url,
-        avatarEmoji: playerAvatar.avatar_emoji,
-        avatarInitials: playerAvatar.avatar_initials,
-        avatarColor: playerAvatar.avatar_color,
-        avatarTextColor: playerAvatar.avatar_text_color,
-        profileMotto: playerProfile.profile_motto || null,
-        sessionsJoined: 0,
-        gamesJoined: 0,
-        wins: 0,
-        bestPerformerCount: 0,
-        baseTotalScore: 0,
-        totalScore: 0,
-        scoreAdjustment: 0,
-        loyaltyPoints: Math.max(0, Math.floor(Number(playerProfile.loyalty_points_total ?? 0) || 0)),
-        totalAccuracy: 0,
-        accuracyCount: 0,
-        totalProjectiles: 0,
-        totalProjectilesOverride: Number.isFinite(totalProjectilesOverride) && totalProjectilesOverride >= 0 ? totalProjectilesOverride : null,
-        bestEscapeDurationSeconds: null,
-        averageAccuracyOverride: Number.isFinite(averageAccuracyOverride) ? averageAccuracyOverride : null,
-        bestEscapeDurationSecondsOverride: Number.isFinite(bestEscapeDurationSecondsOverride) && bestEscapeDurationSecondsOverride > 0 ? bestEscapeDurationSecondsOverride : null,
-        bestByGame: new Map<string, number>(),
-      })
-    })
-
-    sessions.forEach((session) => {
-      const bestPerformer = sessionBestPerformer(session)
-
-        ; (session.session_participants ?? []).forEach((participant) => {
-          const current = stats.get(participant.profile_id) ?? {
-            profileId: participant.profile_id,
-            displayName: compactDisplayName(participant.display_name, text.player),
-            avatarUrl: participant.avatar_url,
-            avatarEmoji: participant.avatar_emoji || null,
-            avatarInitials: participant.avatar_initials || null,
-            avatarColor: participant.avatar_color || null,
-            avatarTextColor: participant.avatar_text_color || null,
-            profileMotto: participant.profile_motto || null,
-            sessionsJoined: 0,
-            gamesJoined: 0,
-            wins: 0,
-            bestPerformerCount: 0,
-            baseTotalScore: 0,
-            totalScore: 0,
-            scoreAdjustment: 0,
-            loyaltyPoints: 0,
-            totalAccuracy: 0,
-            accuracyCount: 0,
-            totalProjectiles: 0,
-            totalProjectilesOverride: null,
-            bestEscapeDurationSeconds: null,
-            averageAccuracyOverride: null,
-            bestEscapeDurationSecondsOverride: null,
-            bestByGame: new Map<string, number>(),
-          }
-
-          current.displayName = compactDisplayName(participant.display_name, current.displayName)
-          current.avatarUrl = participant.avatar_url || current.avatarUrl
-          current.avatarEmoji = participant.avatar_emoji || current.avatarEmoji
-          current.avatarInitials = participant.avatar_initials || current.avatarInitials
-          current.avatarColor = participant.avatar_color || current.avatarColor
-          current.avatarTextColor = participant.avatar_text_color || current.avatarTextColor
-          current.profileMotto = participant.profile_motto || current.profileMotto
-          current.sessionsJoined += 1
-          if (participant.checked_in) current.gamesJoined += 1
-          if (participant.placement === 1) current.wins += 1
-
-          const numericScore = participantScore(participant)
-          if (numericScore !== null) {
-            current.baseTotalScore += numericScore
-            if (bestPerformer?.participant.id === participant.id) current.bestPerformerCount += 1
-
-            session.game_options.forEach((gameId) => {
-              const game = games.find((item) => item.id === gameId)
-              const previous = current.bestByGame.get(gameId)
-              const isEscape = game?.category === 'Escape'
-
-              if (previous === undefined || (isEscape ? numericScore < previous : numericScore > previous)) {
-                current.bestByGame.set(gameId, numericScore)
-              }
-            })
-          }
-
-          const accuracy = Number(participant.accuracy_percent)
-          if (Number.isFinite(accuracy)) {
-            current.totalAccuracy += accuracy
-            current.accuracyCount += 1
-          }
-
-          const projectiles = Number(participant.projectiles_fired)
-          if (Number.isFinite(projectiles)) {
-            current.totalProjectiles += projectiles
-          }
-
-          const escapeDuration = Number(participant.escape_duration_seconds)
-          if (isEscapeSession(session) && Number.isFinite(escapeDuration) && escapeDuration > 0) {
-            current.bestEscapeDurationSeconds = current.bestEscapeDurationSeconds === null
-              ? escapeDuration
-              : Math.min(current.bestEscapeDurationSeconds, escapeDuration)
-          }
-
-          stats.set(participant.profile_id, current)
-        })
-    })
-
-    return Array.from(stats.values())
-      .map((item) => ({
-        ...item,
-        scoreAdjustment: profileScoreAdjustments[item.profileId] ?? 0,
-        totalScore: item.baseTotalScore + (profileScoreAdjustments[item.profileId] ?? 0),
-        averageAccuracy: item.averageAccuracyOverride ?? (item.accuracyCount > 0 ? item.totalAccuracy / item.accuracyCount : null),
-        reliabilityScore: percentValue(item.gamesJoined, item.sessionsJoined),
-        totalProjectiles: item.totalProjectilesOverride ?? item.totalProjectiles,
-        bestEscapeDurationSeconds: item.bestEscapeDurationSecondsOverride ?? item.bestEscapeDurationSeconds,
-        bestByGame: Array.from(item.bestByGame.entries()).map(([gameId, score]) => ({
-          game: games.find((game) => game.id === gameId)?.title || gameId,
-          score,
-        })),
-      }))
-      .sort((a, b) => b.totalScore - a.totalScore)
-  }, [allProfiles, profileScoreAdjustments, sessions, text.player])
-
-  const leaderboardPlayerStats = leaderboardView.loaded ? leaderboardPlayers : allPlayerStats
   const currentProfileAvatar = profile ? avatarFields(profile) : null
-
-  const hydratedCurrentUserShareStats = currentUserShareStats?.profileId === userId ? currentUserShareStats : null
-  const currentLeaderboardPlayer = currentUserLeaderboardPlayer(leaderboardPlayerStats, currentUserRankPlayer, userId)
-  const playerStats = hydratedCurrentUserShareStats ?? currentLeaderboardPlayer ?? {
-    profileId: userId,
-    displayName: displayName(profile),
-    avatarUrl: currentProfileAvatar?.avatar_url || null,
-    avatarEmoji: currentProfileAvatar?.avatar_emoji || null,
-    avatarInitials: currentProfileAvatar?.avatar_initials || null,
-    avatarColor: currentProfileAvatar?.avatar_color || null,
-    avatarTextColor: currentProfileAvatar?.avatar_text_color || null,
-    profileMotto: profile?.profile_motto || null,
-    sessionsJoined: 0,
-    gamesJoined: 0,
-    wins: 0,
-    bestPerformerCount: 0,
-    baseTotalScore: 0,
-    totalScore: profileScoreAdjustments[userId] ?? 0,
-    scoreAdjustment: profileScoreAdjustments[userId] ?? 0,
-    loyaltyPoints: Math.max(0, Math.floor(Number(profile?.loyalty_points_total ?? 0) || 0)),
-    totalAccuracy: 0,
-    accuracyCount: 0,
-    totalProjectiles: 0,
-    averageAccuracy: null,
-    reliabilityScore: 0,
-    bestEscapeDurationSeconds: null,
-    bestByGame: [],
-  }
-  const canShareCurrentUserStats = Boolean(profile && userId)
-  const currentUserStatsShared = sharedKey === 'stats'
 
   const staffAccessRank = profile
     ? Math.max(staffConsoleRank(profile.role, profile.email), staffConsoleRank(profile.role, authEmail))
@@ -4158,8 +2191,6 @@ function BookingWorkspace({
     })
   }, [calendarOpenMinutes, calendarCloseMinutes, calendarStepMinutes])
 
-
-
   const staffCalendarClock = canManageCalendarBookings ? vietnamClock() : null
   const calendarAvailableSlotKeys = useMemo(() => {
     const availableKeys = new Set<string>()
@@ -4187,471 +2218,11 @@ function BookingWorkspace({
   useForegroundRefresh(activeView === 'create' && createSessionMode === 'calendar' && !isProfileAuthLoading, () => {
     void loadCalendarWeek(undefined, { background: true })
   })
-  const canStaffExpandTicketSessions = false
-  const selectedClubHallId = selectedClub?.id ?? ''
-  const selectedClubHallRankingCriterion = selectedClub?.ranking_criterion ?? null
 
   useEffect(() => {
     if (!staffMfaEnrollmentRequired || activeView === 'profile') return
     return schedulePostEffectStateUpdate(() => setActiveView('profile'))
   }, [activeView, staffMfaEnrollmentRequired, setActiveView])
-
-  useEffect(() => {
-    if (!selectedClubHallId || selectedClubTab !== 'hall') return
-
-    const nextQuery = {
-      ...initialLeaderboardQuery(),
-      clubId: selectedClubHallId,
-      criterion: selectedClubHallRankingCriterion === 'projectiles'
-        ? 'hits'
-        : isLeaderboardCriterion(selectedClubHallRankingCriterion)
-          ? selectedClubHallRankingCriterion
-          : 'totalScore',
-    }
-    setLeaderboardQuery(nextQuery)
-    leaderboardLoadedCountRef.current = 0
-    void loadLeaderboardPlayersRef.current(nextQuery, 0, 'replace', userId)
-  }, [setLeaderboardQuery, leaderboardLoadedCountRef, leaderboardQueryRef, selectedClubHallId, selectedClubHallRankingCriterion, selectedClubTab, userId])
-
-  const topPlayer = leaderboardPlayerStats[0]
-  const crownedTopPlayer = topPlayer && topPlayer.totalScore > 0 ? topPlayer : undefined
-  const crownedTopPlayerId = crownedTopPlayer?.profileId ?? ''
-  const crownedTopPlayerScore = crownedTopPlayer?.totalScore ?? 0
-  const selectedPlayerStatsFromLoadedData = leaderboardPlayerStats.find((item) => item.profileId === selectedPlayerId)
-    ?? (currentUserRankPlayer?.profileId === selectedPlayerId ? currentUserRankPlayer : undefined)
-  const selectedPlayerStats = selectedPlayerStatsFromLoadedData
-    ?? (selectedPlayerStatsOverride?.profileId === selectedPlayerId ? selectedPlayerStatsOverride : undefined)
-  useEffect(() => {
-    if (!selectedPlayerId || selectedPlayerStatsFromLoadedData || selectedPlayerStatsFetchedRef.current.has(selectedPlayerId)) return
-    void loadSelectedPlayerStats(selectedPlayerId)
-  }, [loadSelectedPlayerStats, selectedPlayerId, selectedPlayerStatsFetchedRef, selectedPlayerStatsFromLoadedData])
-
-  useEffect(() => {
-    if (!selectedPlayerId || selectedPlayerGameStatsFetchedRef.current.has(selectedPlayerId)) return
-    void loadSelectedPlayerGameStats(selectedPlayerId)
-  }, [loadSelectedPlayerGameStats, selectedPlayerGameStatsFetchedRef, selectedPlayerId])
-
-  const selectedPlayerSessionContext = useMemo(() => {
-    if (!selectedPlayerId || !selectedPlayerSessionId) return null
-
-    const session = sessions.find((item) => item.id === selectedPlayerSessionId)
-    const participant = session?.session_participants?.find((item) => item.profile_id === selectedPlayerId)
-    if (!session || !participant) return null
-
-    return {
-      session,
-      participant,
-      score: participantScore(participant),
-      isBestPerformer: isBestSessionPerformer(session, participant),
-    }
-  }, [selectedPlayerId, selectedPlayerSessionId, sessions])
-
-  const selectedPlayerProfileRecord = useMemo(() => {
-    if (!selectedPlayerId) return null
-    if (profile?.id === selectedPlayerId) return profile
-    return allProfiles.find((item) => item.id === selectedPlayerId) ?? null
-  }, [allProfiles, profile, selectedPlayerId])
-  const selectedPlayerAverageAccuracyOverride = selectedPlayerProfileRecord?.average_accuracy_override === null || selectedPlayerProfileRecord?.average_accuracy_override === undefined
-    ? null
-    : finiteNumber(selectedPlayerProfileRecord.average_accuracy_override, Number.NaN)
-  const selectedPlayerBestEscapeOverride = selectedPlayerProfileRecord?.best_escape_duration_seconds_override === null || selectedPlayerProfileRecord?.best_escape_duration_seconds_override === undefined
-    ? null
-    : finiteNumber(selectedPlayerProfileRecord.best_escape_duration_seconds_override, Number.NaN)
-  const selectedPlayerTotalProjectilesOverride = selectedPlayerProfileRecord?.total_projectiles_override === null || selectedPlayerProfileRecord?.total_projectiles_override === undefined
-    ? null
-    : finiteNumber(selectedPlayerProfileRecord.total_projectiles_override, Number.NaN)
-  const selectedPlayerAverageAccuracyValue = selectedPlayerAverageAccuracyOverride !== null && Number.isFinite(selectedPlayerAverageAccuracyOverride)
-    ? selectedPlayerAverageAccuracyOverride
-    : null
-  const selectedPlayerBestEscapeValue = selectedPlayerBestEscapeOverride !== null && Number.isFinite(selectedPlayerBestEscapeOverride) && selectedPlayerBestEscapeOverride > 0
-    ? selectedPlayerBestEscapeOverride
-    : null
-  const selectedPlayerTotalProjectilesValue = selectedPlayerTotalProjectilesOverride !== null && Number.isFinite(selectedPlayerTotalProjectilesOverride) && selectedPlayerTotalProjectilesOverride >= 0
-    ? selectedPlayerTotalProjectilesOverride
-    : null
-  const selectedPlayerProfile = useMemo(() => {
-    if (!selectedPlayerId) return undefined
-
-    let visibleAvatar: string | null = null
-    let visibleEmoji: string | null = null
-    let visibleInitials: string | null = null
-    let visibleColor: string | null = null
-    let visibleTextColor: string | null = null
-    let visibleMotto: string | null = null
-    let visibleName = ''
-
-    if (selectedPlayerProfileRecord) {
-      const profileAvatar = avatarFields(selectedPlayerProfileRecord)
-      visibleAvatar = profileAvatar.avatar_url || visibleAvatar
-      visibleEmoji = profileAvatar.avatar_emoji || visibleEmoji
-      visibleInitials = profileAvatar.avatar_initials || visibleInitials
-      visibleColor = profileAvatar.avatar_color || visibleColor
-      visibleTextColor = profileAvatar.avatar_text_color || visibleTextColor
-      visibleMotto = selectedPlayerProfileRecord.profile_motto || visibleMotto
-      visibleName = displayName(selectedPlayerProfileRecord) || visibleName
-    }
-
-    if (selectedPlayerId === userId && profile) {
-      const profileAvatar = avatarFields(profile)
-      visibleAvatar = profileAvatar.avatar_url || visibleAvatar
-      visibleEmoji = profileAvatar.avatar_emoji || visibleEmoji
-      visibleInitials = profileAvatar.avatar_initials || visibleInitials
-      visibleColor = profileAvatar.avatar_color || visibleColor
-      visibleTextColor = profileAvatar.avatar_text_color || visibleTextColor
-      visibleMotto = profile.profile_motto || visibleMotto
-      visibleName = displayName(profile) || visibleName
-    }
-
-    for (const session of sessions) {
-      const participant = (session.session_participants ?? []).find((item) => item.profile_id === selectedPlayerId)
-      if (participant) {
-        visibleAvatar = participant.avatar_url || visibleAvatar
-        visibleEmoji = participant.avatar_emoji || visibleEmoji
-        visibleInitials = participant.avatar_initials || visibleInitials
-        visibleColor = participant.avatar_color || visibleColor
-        visibleTextColor = participant.avatar_text_color || visibleTextColor
-        visibleMotto = participant.profile_motto || visibleMotto
-        visibleName = compactDisplayName(participant.display_name, visibleName || text.player)
-      }
-    }
-
-    for (const club of clubs) {
-      const member = clubMembers(club).find((item) => item.profile_id === selectedPlayerId)
-      if (member) {
-        visibleAvatar = member.avatar_url || visibleAvatar
-        visibleEmoji = member.avatar_emoji || visibleEmoji
-        visibleInitials = member.avatar_initials || visibleInitials
-        visibleColor = member.avatar_color || visibleColor
-        visibleTextColor = member.avatar_text_color || visibleTextColor
-        visibleMotto = member.profile_motto || visibleMotto
-        visibleName = compactDisplayName(member.display_name, visibleName || text.player)
-      }
-    }
-
-    if (selectedPlayerStats) {
-      if (selectedPlayerId === userId && profile) {
-        const profileAvatar = avatarFields(profile)
-        return {
-          ...selectedPlayerStats,
-          displayName: compactDisplayName(displayName(profile) || selectedPlayerStats.displayName || visibleName, text.player),
-          avatarUrl: profileAvatar.avatar_url,
-          avatarEmoji: profileAvatar.avatar_emoji,
-          avatarInitials: profileAvatar.avatar_initials,
-          avatarColor: profileAvatar.avatar_color,
-          avatarTextColor: profileAvatar.avatar_text_color,
-          profileMotto: profile.profile_motto || null,
-          loyaltyPoints: Math.max(0, Math.floor(Number(profile.loyalty_points_total ?? 0) || 0)),
-          averageAccuracy: selectedPlayerAverageAccuracyValue ?? selectedPlayerStats.averageAccuracy,
-          bestEscapeDurationSeconds: selectedPlayerBestEscapeValue ?? selectedPlayerStats.bestEscapeDurationSeconds,
-          totalProjectiles: selectedPlayerTotalProjectilesValue ?? selectedPlayerStats.totalProjectiles,
-        }
-      }
-
-      return {
-        ...selectedPlayerStats,
-        displayName: compactDisplayName(selectedPlayerStats.displayName || visibleName, text.player),
-        avatarUrl: selectedPlayerStats.avatarUrl || visibleAvatar,
-        avatarEmoji: selectedPlayerStats.avatarEmoji || visibleEmoji,
-        avatarInitials: selectedPlayerStats.avatarInitials || visibleInitials,
-        avatarColor: selectedPlayerStats.avatarColor || visibleColor,
-        avatarTextColor: selectedPlayerStats.avatarTextColor || visibleTextColor,
-        profileMotto: selectedPlayerStats.profileMotto || visibleMotto,
-        loyaltyPoints: selectedPlayerProfileRecord
-          ? Math.max(0, Math.floor(Number(selectedPlayerProfileRecord.loyalty_points_total ?? selectedPlayerStats.loyaltyPoints ?? 0) || 0))
-          : selectedPlayerStats.loyaltyPoints,
-        averageAccuracy: selectedPlayerAverageAccuracyValue ?? selectedPlayerStats.averageAccuracy,
-        bestEscapeDurationSeconds: selectedPlayerBestEscapeValue ?? selectedPlayerStats.bestEscapeDurationSeconds,
-        totalProjectiles: selectedPlayerTotalProjectilesValue ?? selectedPlayerStats.totalProjectiles,
-      }
-    }
-
-    if (selectedPlayerId === userId && profile) {
-      const profileAvatar = avatarFields(profile)
-      return {
-        profileId: profile.id,
-        displayName: compactDisplayName(displayName(profile), text.player),
-        avatarUrl: profileAvatar.avatar_url,
-        avatarEmoji: profileAvatar.avatar_emoji,
-        avatarInitials: profileAvatar.avatar_initials,
-        avatarColor: profileAvatar.avatar_color,
-        avatarTextColor: profileAvatar.avatar_text_color,
-        profileMotto: profile.profile_motto || null,
-        sessionsJoined: 0,
-        gamesJoined: 0,
-        wins: 0,
-        bestPerformerCount: 0,
-        baseTotalScore: 0,
-        totalScore: profileScoreAdjustments[profile.id] ?? 0,
-        scoreAdjustment: profileScoreAdjustments[profile.id] ?? 0,
-        loyaltyPoints: Math.max(0, Math.floor(Number(profile.loyalty_points_total ?? 0) || 0)),
-        totalAccuracy: 0,
-        accuracyCount: 0,
-        totalProjectiles: 0,
-        averageAccuracy: selectedPlayerAverageAccuracyValue,
-        reliabilityScore: 0,
-        bestEscapeDurationSeconds: selectedPlayerBestEscapeValue,
-        bestByGame: [],
-      }
-    }
-
-    for (const session of sessions) {
-      const participant = (session.session_participants ?? []).find((item) => item.profile_id === selectedPlayerId)
-      if (participant) {
-        return {
-          profileId: participant.profile_id,
-          displayName: compactDisplayName(participant.display_name, text.player),
-          avatarUrl: participant.avatar_url,
-          avatarEmoji: participant.avatar_emoji || null,
-          avatarInitials: participant.avatar_initials || null,
-          avatarColor: participant.avatar_color || null,
-          avatarTextColor: participant.avatar_text_color || null,
-          profileMotto: participant.profile_motto || null,
-          sessionsJoined: 0,
-          gamesJoined: 0,
-          wins: 0,
-          bestPerformerCount: 0,
-          baseTotalScore: 0,
-          totalScore: profileScoreAdjustments[participant.profile_id] ?? 0,
-          scoreAdjustment: profileScoreAdjustments[participant.profile_id] ?? 0,
-          loyaltyPoints: 0,
-          totalAccuracy: 0,
-          accuracyCount: 0,
-          totalProjectiles: selectedPlayerTotalProjectilesValue ?? 0,
-          averageAccuracy: selectedPlayerAverageAccuracyValue,
-          reliabilityScore: 0,
-          bestEscapeDurationSeconds: selectedPlayerBestEscapeValue,
-          bestByGame: [],
-        }
-      }
-    }
-
-    for (const club of clubs) {
-      const member = clubMembers(club).find((item) => item.profile_id === selectedPlayerId)
-      if (member) {
-        return {
-          profileId: member.profile_id,
-          displayName: compactDisplayName(member.display_name, text.player),
-          avatarUrl: member.avatar_url,
-          avatarEmoji: member.avatar_emoji || null,
-          avatarInitials: member.avatar_initials || null,
-          avatarColor: member.avatar_color || null,
-          avatarTextColor: member.avatar_text_color || null,
-          profileMotto: member.profile_motto || null,
-          sessionsJoined: 0,
-          gamesJoined: 0,
-          wins: 0,
-          bestPerformerCount: 0,
-          baseTotalScore: 0,
-          totalScore: profileScoreAdjustments[member.profile_id] ?? 0,
-          scoreAdjustment: profileScoreAdjustments[member.profile_id] ?? 0,
-          loyaltyPoints: 0,
-          totalAccuracy: 0,
-          accuracyCount: 0,
-          totalProjectiles: selectedPlayerTotalProjectilesValue ?? 0,
-          averageAccuracy: selectedPlayerAverageAccuracyValue,
-          reliabilityScore: 0,
-          bestEscapeDurationSeconds: selectedPlayerBestEscapeValue,
-          bestByGame: [],
-        }
-      }
-    }
-
-    return undefined
-  }, [clubs, profile, profileScoreAdjustments, selectedPlayerAverageAccuracyValue, selectedPlayerBestEscapeValue, selectedPlayerId, selectedPlayerProfileRecord, selectedPlayerStats, selectedPlayerTotalProjectilesValue, sessions, text.player, userId])
-
-  const selectedPlayerGameCards = useMemo(() => {
-    if (!selectedPlayerProfile) return []
-
-    const overallBestScores = new Map(
-      selectedPlayerProfile.bestByGame.map((item) => [item.game, item.score])
-    )
-
-    return games.map((game) => {
-      const perGame = selectedPlayerGameStats[game.id]
-      const perGameBestScore = perGame?.bestByGame.find((item) => item.game === game.title)?.score
-      const bestScore = perGameBestScore ?? overallBestScores.get(game.title)
-
-      const stats = [
-        { key: 'sessions', label: text.sessions, value: perGame ? Math.floor(perGame.sessionsJoined) : '-' },
-        { key: 'games', label: text.gamesPlayedCriterion, value: perGame ? Math.floor(perGame.gamesJoined) : '-' },
-        { key: 'wins', label: text.winsCriterion, value: perGame ? Math.floor(perGame.wins) : '-' },
-        { key: 'best-performer', label: bestPerformerCountText, value: perGame ? Math.floor(perGame.bestPerformerCount) : '-' },
-        { key: 'total-score', label: text.totalScoreCriterion, value: perGame ? Math.round(perGame.baseTotalScore) : '-' },
-        { key: 'best-score', label: text.bestScores, value: bestScore === undefined ? '-' : Math.round(bestScore) },
-        { key: 'accuracy', label: text.accuracy, value: perGame ? formatCompactNumber(perGame.averageAccuracy, '%') : '-' },
-        { key: 'hits', label: text.projectiles, value: perGame ? formatCompactCount(perGame.totalProjectiles) : '-' },
-        { key: 'movement', label: text.movement, value: perGame ? formatCompactNumber(perGame.totalMovementMeters, ' m') : '-' },
-      ]
-
-      if (game.category === 'Escape') {
-        stats.push({
-          key: 'escape-time',
-          label: escapeBestTimeText,
-          value: perGame ? formatSpeedrunDuration(perGame.bestEscapeDurationSeconds) : '-',
-        })
-      }
-
-      return {
-        id: game.id,
-        image: game.image,
-        title: game.title,
-        stats,
-      }
-    })
-  }, [bestPerformerCountText, escapeBestTimeText, selectedPlayerGameStats, selectedPlayerProfile, text])
-
-  const selectedSessionParticipant = selectedPlayerSessionContext?.participant ?? null
-  const selectedPlayerMetricParticipant = selectedSessionParticipant
-  const selectedPlayerMetricSession = selectedPlayerSessionContext?.session ?? null
-  const selectedPlayerSessionIsEscape = isEscapeSession(selectedPlayerMetricSession)
-  const selectedPlayerEscapeGameId = selectedPlayerMetricSession?.confirmed_game_id
-    || selectedPlayerMetricSession?.game_options?.find((gameId) => games.find((game) => game.id === gameId)?.category === 'Escape')
-    || null
-  const selectedPlayerEscapeChapterCount = selectedPlayerEscapeGameId
-    ? Math.max(1, Math.min(50, Math.floor(Number(staffGameGuides[selectedPlayerEscapeGameId]?.escape_chapter_count ?? 1) || 1)))
-    : 1
-  const selectedPlayerEscapeDurationSeconds = selectedPlayerMetricParticipant?.escape_duration_seconds ?? null
-  const selectedPlayerChapterTimes = useMemo(() => {
-    const gameSlug = selectedPlayerEscapeGameId || ''
-    return (selectedPlayerMetricParticipant?.chapter_times ?? [])
-      .filter((item) => !gameSlug || item.game_slug === gameSlug)
-      .reduce<Record<number, number>>((times, item) => {
-        const chapter = Number(item.chapter_number)
-        const duration = Number(item.duration_seconds)
-        if (Number.isFinite(chapter) && Number.isFinite(duration) && duration > 0) {
-          times[chapter] = duration
-        }
-        return times
-      }, {})
-  }, [selectedPlayerEscapeGameId, selectedPlayerMetricParticipant])
-
-  useEffect(() => {
-    if (selectedPlayerSessionIsEscape) void ensureStaffGameGuidesLoaded()
-  }, [ensureStaffGameGuidesLoaded, selectedPlayerSessionIsEscape])
-
-  function openChallengeForm(player: ChallengeTarget) {
-    if (!profile) {
-      closePlayerProfile()
-      promptLogin()
-      return
-    }
-    if (player.profileId === userId) {
-      setChallengeStatus(text.challengeSelfBlocked)
-      return
-    }
-
-    const contextSession = selectedPlayerSessionContext?.session
-    const contextDate = contextSession && !isPastSession(contextSession) ? contextSession.date : localDateString()
-    const contextDuration = contextSession ? Math.min(120, Math.max(20, Math.ceil(contextSession.duration_minutes / 20) * 20)) : 20
-    const contextGame = contextSession?.confirmed_game_id || contextSession?.game_options?.[0] || 'laser-tag'
-
-    setChallengeTargetId(player.profileId)
-    setChallengeGameId(contextGame)
-    setChallengeDate(contextDate)
-    setChallengeTime('')
-    setChallengeDuration(contextDuration)
-    setChallengeStatus('')
-    void ensureUpcomingSessionsThroughDate(contextDate)
-  }
-
-  async function createFriendChallenge(player: ChallengeTarget) {
-    if (!profile) {
-      closePlayerProfile()
-      promptLogin()
-      return
-    }
-    if (player.profileId === userId) {
-      setChallengeStatus(text.challengeSelfBlocked)
-      return
-    }
-
-    if (!challengeDate || !challengeTime || !challengeGameId) {
-      setChallengeStatus(text.challengeRequired)
-      return
-    }
-
-    setIsCreatingChallenge(true)
-    setChallengeStatus(text.challengeCreating)
-
-    const { data, error } = await (await getSupabase()).rpc('create_friend_challenge', {
-      p_target_profile_id: player.profileId,
-      p_date: challengeDate,
-      p_start_time: `${challengeTime}:00`,
-      p_duration_minutes: challengeDuration,
-      p_game_id: challengeGameId,
-    })
-
-    if (error) {
-      setChallengeStatus(error.message)
-      setIsCreatingChallenge(false)
-      return
-    }
-
-    const sessionId = typeof data === 'object' && data && 'session_id' in data
-      ? String((data as { session_id?: unknown }).session_id || '')
-      : ''
-
-    await loadSessions({ focusDate: challengeDate })
-    await loadNetworkData()
-    refreshLeaderboardIfLoaded()
-    setIsCreatingChallenge(false)
-    setChallengeTargetId('')
-    setChallengeTime('')
-    setChallengeStatus(text.challengeCreated)
-    if (sessionId) {
-      setExpandedSessions((current) => ({ ...current, [sessionId]: true }))
-      void loadSessionDetail(sessionId)
-      setSessionTimeScope('upcoming')
-      setActiveView('sessions')
-      window.setTimeout(() => {
-        document.getElementById(`session-${sessionId}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-      }, 120)
-    }
-  }
-
-  function renderCompactStatValue(value: string | number) {
-    return <span className="score-value compact-stat-value">{value}</span>
-  }
-
-  function formatCompactNumber(value: number | null | undefined, suffix = '') {
-    return value === null || value === undefined ? '-' : `${Math.round(value)}${suffix}`
-  }
-
-  function formatCompactCount(value: number | null | undefined) {
-    return value === null || value === undefined ? '-' : Math.floor(value)
-  }
-
-  function formatClubActivityDate(value: string | null | undefined) {
-    if (!value) return ''
-    const date = new Date(value)
-    if (Number.isNaN(date.getTime())) return ''
-    return `${formatShortDate(localDateString(date), language)} · ${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`
-  }
-
-  function renderEscapeChapterTimes() {
-    if (!selectedPlayerSessionIsEscape || !selectedPlayerMetricParticipant || !selectedPlayerEscapeGameId) return null
-
-    const chapters = Array.from({ length: selectedPlayerEscapeChapterCount }, (_, index) => index + 1)
-
-    return (
-      <div className="escape-chapter-times">
-        <span className="stat-label">{text.escapeChapterTimes}</span>
-        <div className="escape-chapter-time-grid">
-          {chapters.map((chapterNumber) => {
-            const value = selectedPlayerChapterTimes[chapterNumber] ?? null
-            const label = `${text.escapeChapterLabel} ${chapterNumber}`
-
-            return (
-              <div className="escape-chapter-time-row" key={chapterNumber}>
-                <span>{label}</span>
-                {renderCompactStatValue(formatSpeedrunDuration(value))}
-              </div>
-            )
-          })}
-        </div>
-      </div>
-    )
-  }
 
   function renderTariffTrigger(extraClassName = '') {
     return (
@@ -4681,123 +2252,6 @@ function BookingWorkspace({
       </button>
     )
   }
-
-  const playerProfileStats = selectedPlayerProfile ? [
-    selectedPlayerSessionContext
-      ? {
-        key: 'score',
-        className: 'score-stat-card',
-        value: (
-          <>
-            <span className="stat-label">{sessionScoreText}</span>
-            {renderCompactStatValue(formatCompactNumber(selectedPlayerSessionContext.score))}
-            <span className="stat-subline">
-              <span>{text.totalScore}</span>
-              {renderCompactStatValue(selectedPlayerProfile.totalScore)}
-            </span>
-            {selectedPlayerSessionContext.isBestPerformer && <small className="best-performer-label compact-best-label">{bestPerformerText}</small>}
-          </>
-        ),
-      }
-      : {
-        key: 'score',
-        className: 'score-stat-card',
-        value: (
-          <>
-            <span className="stat-label">{text.totalScore}</span>
-            {renderCompactStatValue(selectedPlayerProfile.totalScore)}
-          </>
-        ),
-      },
-    {
-      key: 'loyalty-points',
-      className: 'editable-stat-card',
-      value: (
-        <>
-          <span className="stat-label">{text.loyaltyPoints}</span>
-          {renderCompactStatValue(selectedPlayerProfile.loyaltyPoints ?? 0)}
-        </>
-      ),
-    },
-    selectedPlayerSessionIsEscape && selectedPlayerMetricParticipant
-      ? {
-        key: 'escape-time',
-        className: 'editable-stat-card split-stat-card',
-        value: (
-          <>
-            <span className="stat-label">{escapeSessionTimeText}</span>
-            {renderCompactStatValue(formatSpeedrunDuration(selectedPlayerEscapeDurationSeconds))}
-            <span className="stat-subline">
-              <span>{escapeBestTimeText}</span>
-              {renderCompactStatValue(formatSpeedrunDuration(selectedPlayerProfile.bestEscapeDurationSeconds))}
-            </span>
-            {renderEscapeChapterTimes()}
-          </>
-        ),
-      }
-      : {
-        key: 'escape-time',
-        value: (
-          <>
-            <span className="stat-label">{escapeBestTimeText}</span>
-            {renderCompactStatValue(formatSpeedrunDuration(selectedPlayerProfile.bestEscapeDurationSeconds))}
-          </>
-        ),
-      },
-    selectedPlayerMetricParticipant
-      ? {
-        key: 'accuracy',
-        className: 'editable-stat-card split-stat-card',
-        value: (
-          <>
-            <span className="stat-label">{text.accuracy}</span>
-            {renderCompactStatValue(formatCompactNumber(selectedPlayerMetricParticipant.accuracy_percent, '%'))}
-            <span className="stat-subline">
-              <span>{averageAccuracyText}</span>
-              {renderCompactStatValue(formatCompactNumber(selectedPlayerProfile.averageAccuracy, '%'))}
-            </span>
-          </>
-        ),
-      }
-      : {
-        key: 'accuracy',
-        className: 'editable-stat-card',
-        value: (
-          <>
-            <span className="stat-label">{text.accuracy}</span>
-            {renderCompactStatValue(formatCompactNumber(selectedPlayerProfile.averageAccuracy, '%'))}
-          </>
-        ),
-      },
-    selectedPlayerMetricParticipant
-      ? {
-        key: 'projectiles',
-        className: 'editable-stat-card split-stat-card',
-        value: (
-          <>
-            <span className="stat-label">{text.projectiles}</span>
-            {renderCompactStatValue(formatCompactCount(selectedPlayerMetricParticipant.projectiles_fired))}
-            <span className="stat-subline">
-              <span>{totalShotsText}</span>
-              {renderCompactStatValue(formatCompactCount(selectedPlayerProfile.totalProjectiles))}
-            </span>
-          </>
-        ),
-      }
-      : {
-        key: 'projectiles',
-        className: 'editable-stat-card',
-        value: (
-          <>
-            <span className="stat-label">{text.projectiles}</span>
-            {renderCompactStatValue(formatCompactCount(selectedPlayerProfile.totalProjectiles))}
-          </>
-        ),
-      },
-    { key: 'games', value: <>{selectedPlayerProfile.gamesJoined} {text.gamesCheckedIn}</> },
-    { key: 'wins', value: <>{selectedPlayerProfile.wins} {text.wins}</> },
-    { key: 'best-performer', value: <>{selectedPlayerProfile.bestPerformerCount} {bestPerformerCountText}</> },
-  ] : []
 
   useEffect(() => {
     return schedulePostEffectStateUpdate(() => {
@@ -4867,159 +2321,6 @@ function BookingWorkspace({
     }
   }, [joinedUpcomingSessions, language, text.reminderSoon, text.reminderTomorrow])
 
-  useEffect(() => {
-    if (typeof window === 'undefined' || !userId || pendingSessionInvites.length === 0) return
-
-    const storageKey = `vrena-seen-session-invites-${userId}`
-    let seenInviteIds: string[] = []
-
-    try {
-      const stored = window.localStorage.getItem(storageKey)
-      seenInviteIds = stored ? JSON.parse(stored) : []
-    } catch {
-      seenInviteIds = []
-    }
-
-    const seen = new Set(seenInviteIds)
-    const freshInvite = pendingSessionInvites.find((invite) => !seen.has(invite.id))
-    if (!freshInvite) return
-
-    const session = sessionForInvite(freshInvite)
-    seen.add(freshInvite.id)
-    window.localStorage.setItem(storageKey, JSON.stringify(Array.from(seen).slice(-80)))
-
-    return schedulePostEffectStateUpdate(() => {
-      setInvitePopupInviteId(freshInvite.id)
-
-      if (session) {
-        notifyInviteRef.current(session)
-        downloadSessionCalendar(session)
-      }
-    })
-  }, [pendingSessionInvites, sessionForInvite, userId])
-
-  useEffect(() => {
-    if (typeof window === 'undefined' || !profile || !userId || !profileBirthday || !isBirthdayToday(profileBirthday)) return
-
-    const storageKey = `vrena-birthday-popup-${userId}-${localDateString()}`
-
-    try {
-      if (window.localStorage.getItem(storageKey)) return
-      window.localStorage.setItem(storageKey, 'seen')
-    } catch {
-      // If localStorage is unavailable, still show the one-time in-memory popup for this mount.
-    }
-
-    return schedulePostEffectStateUpdate(() => setBirthdayPopupOpen(true))
-  }, [profile, profileBirthday, userId])
-
-  useEffect(() => {
-    if (!profile || !crownedTopPlayerId || crownedTopPlayerId !== userId) {
-      return schedulePostEffectStateUpdate(() => setChampionLoginOpen(false))
-    }
-    const storageKey = `vrena-crown-login:${userId}:${crownedTopPlayerScore}`
-    const alreadyShown = window.sessionStorage.getItem(storageKey)
-    if (alreadyShown === 'shown') return
-    window.sessionStorage.setItem(storageKey, 'shown')
-    return schedulePostEffectStateUpdate(() => setChampionLoginOpen(true))
-  }, [crownedTopPlayerId, crownedTopPlayerScore, profile, userId])
-
-  useEffect(() => {
-    const query = tournamentEditorEmail.trim()
-    if (query.length < 2) {
-      return schedulePostEffectStateUpdate(() => setTournamentEditorResults([]))
-    }
-
-    let cancelled = false
-    const timer = window.setTimeout(async () => {
-      const safe = query.replace(/[%_,]/g, '')
-      const { data } = await (await getSupabase()).rpc('public_profile_search', {
-        p_search: safe,
-        p_limit: 6,
-      })
-
-      if (!cancelled) setTournamentEditorResults((data ?? []) as Profile[])
-    }, 250)
-
-    return () => {
-      cancelled = true
-      window.clearTimeout(timer)
-    }
-  }, [setTournamentEditorResults, tournamentEditorEmail])
-
-  function canManageSession(session: Session) {
-    return Boolean(
-      userId
-      && (
-        session.owner_id === userId
-        || isAdmin
-        || tournamentData.editors.some((editor) => editor.session_id === session.id && editor.profile_id === userId)
-      )
-    )
-  }
-
-  function isSessionCreator(session: Session) {
-    return Boolean(userId && (session.owner_id === userId || isAdmin))
-  }
-
-  function participantName(session: Session, participantId: string | null) {
-    if (!participantId) return '-'
-    const participant = (session.session_participants ?? []).find((item) => item.id === participantId)
-    return compactDisplayName(participant?.display_name, text.player)
-  }
-
-  function participantById(session: Session, participantId: string | null) {
-    if (!participantId) return null
-    return (session.session_participants ?? []).find((item) => item.id === participantId) || null
-  }
-
-  function tournamentForSession(sessionId: string) {
-    return {
-      editors: tournamentData.editors.filter((editor) => editor.session_id === sessionId),
-      pools: tournamentData.pools.filter((pool) => pool.session_id === sessionId).sort((a, b) => a.sort_order - b.sort_order),
-      poolEntries: tournamentData.poolEntries.filter((entry) => entry.session_id === sessionId),
-      matches: tournamentData.matches
-        .filter((match) => match.session_id === sessionId)
-        .sort((a, b) => a.round - b.round || a.match_number - b.match_number),
-      auditLogs: tournamentData.auditLogs.filter((log) => log.session_id === sessionId),
-    }
-  }
-
-  async function logTournamentAudit(sessionId: string, action: string, oldValue: Record<string, unknown> | null, newValue: Record<string, unknown> | null) {
-    const { error } = await (await getSupabase()).rpc('log_tournament_audit', {
-      p_session_id: sessionId,
-      p_action: action,
-      p_old_value: oldValue,
-      p_new_value: newValue,
-    })
-    if (error) throw error
-  }
-
-  function canEditTournamentSession(session: Session) {
-    return Boolean(userId && (session.owner_id === userId || isAdmin || tournamentData.editors.some((editor) => editor.session_id === session.id && editor.profile_id === userId)))
-  }
-
-  function isTournamentHelper(session: Session) {
-    return Boolean(userId && !isSessionCreator(session) && tournamentData.editors.some((editor) => editor.session_id === session.id && editor.profile_id === userId))
-  }
-
-  function tournamentLocked(session: Session) {
-    return session.status === 'completed' || Boolean(session.tournament_locked)
-  }
-
-  function tournamentRoleHint(session: Session, hasBracket: boolean) {
-    if (tournamentLocked(session)) return text.tournamentLockedHint
-    if (isSessionCreator(session)) return hasBracket ? text.tournamentHostHint : text.tournamentEmptyHost
-    if (isTournamentHelper(session)) return hasBracket ? text.tournamentHelperHint : text.tournamentEmptyHelper
-    if (!profile) return hasBracket ? text.tournamentGuestHint : text.tournamentEmptyGuest
-    return hasBracket ? text.tournamentPlayerHint : text.tournamentEmptyPlayer
-  }
-
-  function poolStandingsForSession(session: Session, pool: TournamentPool) {
-    const data = tournamentForSession(session.id)
-    return calculatePoolStandings(session, pool, data.poolEntries, data.matches)
-  }
-
   async function updateParticipantCheckIn(participantId: string, paymentSplits: ParticipantPaymentSplit[] | null, markFree = false) {
     const normalizedSplits = paymentSplits ?? []
     const normalizedAmount = participantPaymentSplitTotal(normalizedSplits)
@@ -5064,6 +2365,10 @@ function BookingWorkspace({
     ))
   }
 
+  function applyRichTextCommand(command: 'bold' | 'italic' | 'underline' | 'strikeThrough') {
+    document.execCommand(command, false)
+  }
+
   function toggleGame(gameId: GameId) {
     setSelectedGames((current) => {
       if (current.includes(gameId)) {
@@ -5073,229 +2378,8 @@ function BookingWorkspace({
     })
   }
 
-  function applyRichTextCommand(command: 'bold' | 'italic' | 'underline' | 'strikeThrough') {
-    document.execCommand(command, false)
-  }
-
-  async function toggleFollowPlayer(player: {
-    profileId: string
-    displayName: string
-    avatarUrl: string | null
-    avatarEmoji: string | null
-    avatarInitials: string | null
-    avatarColor: string | null
-    avatarTextColor: string | null
-    profileMotto: string | null
-  }) {
-    if (!requireProfile()) return
-    if (player.profileId === userId) return
-
-    setBusyFriendId(player.profileId)
-
-    if (isFollowing(player.profileId)) {
-      const { error } = await (await getSupabase())
-        .from('user_follows')
-        .delete()
-        .eq('follower_id', userId)
-        .eq('following_id', player.profileId)
-
-      if (error) setCreateStatus(error.message)
-      else setCreateStatus(text.friendRemoved)
-    } else {
-      const { error } = await (await getSupabase()).from('user_follows').upsert({
-        follower_id: userId,
-        following_id: player.profileId,
-        display_name: compactDisplayName(player.displayName, text.player),
-        avatar_url: player.avatarUrl,
-        avatar_emoji: player.avatarEmoji,
-        avatar_initials: player.avatarInitials,
-        avatar_color: player.avatarColor,
-        avatar_text_color: player.avatarTextColor,
-        profile_motto: player.profileMotto,
-      }, { onConflict: 'follower_id,following_id' })
-
-      if (error) setCreateStatus(error.message)
-      else setCreateStatus(text.friendAdded)
-    }
-
-    await loadNetworkData()
-    setBusyFriendId('')
-  }
-
-  async function invitePlayerToSession(session: Session, player: {
-    profile_id: string
-    display_name: string | null
-    avatar_url: string | null
-    avatar_emoji?: string | null
-    avatar_initials?: string | null
-    avatar_color?: string | null
-    avatar_text_color?: string | null
-    profile_motto?: string | null
-  }) {
-    if (!requireProfile()) return
-    if (player.profile_id === userId) return
-
-    const inviteKey = `${session.id}-${player.profile_id}`
-    setBusyInviteKey(inviteKey)
-
-    const snapshot = socialAvatarFields(player)
-    const { error } = await (await getSupabase()).from('session_invites').upsert({
-      session_id: session.id,
-      inviter_id: userId,
-      recipient_id: player.profile_id,
-      recipient_display_name: snapshot.display_name,
-      recipient_avatar_url: snapshot.avatar_url,
-      recipient_avatar_emoji: snapshot.avatar_emoji,
-      recipient_avatar_initials: snapshot.avatar_initials,
-      recipient_avatar_color: snapshot.avatar_color,
-      recipient_avatar_text_color: snapshot.avatar_text_color,
-      recipient_profile_motto: snapshot.profile_motto,
-      status: 'pending',
-    }, { onConflict: 'session_id,recipient_id' })
-
-    if (error) setCreateStatus(error.message)
-    else setCreateStatus(text.inviteSent)
-
-    await loadNetworkData()
-    await loadSessionDetail(session.id, { force: true })
-    setBusyInviteKey('')
-  }
-
-  function tournamentStageLabel(stage: TournamentMatch['stage']) {
-    return stage.replace('_', ' ')
-  }
-
-  const {
-    addTournamentEditor,
-    setupTournamentPools,
-    generateTournamentMatches,
-    updateTournamentPoolEntry,
-    updateTournamentMatch,
-    advanceTournamentRound,
-    finishTournament,
-    createThirdPlaceMatch,
-    claimPrize
-  } = bindBookingTournamentActions(() => ({
-    text,
-    tournamentEditorEmail,
-    tournamentPoolSize,
-    isSessionCreator,
-    tournamentLocked,
-    canEditTournamentSession,
-    tournamentForSession,
-    poolStandingsForSession,
-    editorDisplayName: (editorProfile) => compactDisplayName(displayName(editorProfile), text.player),
-    avatarFields,
-    softDeleteTournamentRecords,
-    loadTournamentData: () => loadTournamentData(),
-    loadSessions: () => loadSessions(),
-    logTournamentAudit,
-    setCreateStatus,
-    setBusyTournamentId,
-    setTournamentEditorEmail,
-    setTournamentEditorResults
-  }))
-
-  async function prepareCurrentUserStats(contextLabel: string, locale: ShareLanguage, signal: AbortSignal) {
-    let shareStats = playerStats
-    if (profile && !hasShareablePlayerStats(shareStats)) {
-      const hydratedStats = await hydrateCurrentUserShareStats(userId, true)
-      if (hydratedStats) shareStats = hydratedStats
-    }
-
-    if (!profile || !hasShareablePlayerStats(shareStats)) {
-      throw new Error(text.statsShareUnavailable)
-    }
-
-    const shareText = await loadTranslation(locale)
-    signal.throwIfAborted()
-    const playerName = compactDisplayName(shareStats.displayName || displayName(profile), shareText.player)
-    const loadedRankIndex = leaderboardPlayerStats.findIndex((item) => item.profileId === userId)
-    const playerLeaderboardRank = 'leaderboardRank' in shareStats ? shareStats.leaderboardRank : undefined
-    const playerLeaderboardDistinctRank = 'leaderboardDistinctRank' in shareStats ? shareStats.leaderboardDistinctRank : null
-    const currentUserRank = playerLeaderboardRank
-      ?? (currentUserRankPlayer?.profileId === userId ? currentUserRankPlayer.leaderboardRank : undefined)
-      ?? (loadedRankIndex >= 0 ? loadedRankIndex + 1 : undefined)
-    const currentUserDistinctRank = playerLeaderboardDistinctRank
-      ?? (currentUserRankPlayer?.profileId === userId ? currentUserRankPlayer.leaderboardDistinctRank : null)
-    const shareLabels = {
-      accuracy: shareText.accuracy,
-      bestPerformerCount: (shareText as Record<string, string>).bestPerformerCount || 'Best Performer count',
-      bestScores: shareText.bestScores,
-      currentRank: shareText.currentRank,
-      gamesPlayed: shareText.gamesPlayedCriterion,
-      projectiles: shareText.projectiles,
-      rankFallback: shareText.rankJesterMessage,
-      statsTitle: shareText.statsShareTitle,
-      totalScore: shareText.totalScore,
-      wins: shareText.wins,
-    }
-    const shareSummary = buildPlayerStatsShareSummary({
-      appUrl: DEFAULT_APP_URL,
-      contextLabel,
-      currentRank: currentUserRank,
-      displayName: playerName,
-      labels: shareLabels,
-      stats: {
-        ...shareStats,
-        leaderboardDistinctRank: currentUserDistinctRank,
-        leaderboardRank: currentUserRank,
-      },
-    })
-
-    let runShare
-    try {
-      const { preparePlayerStatsImage } = await import('../lib/playerStatsShareImage')
-      runShare = await preparePlayerStatsImage({
-        appUrl: DEFAULT_APP_URL,
-        contextLabel,
-        currentRank: currentUserRank,
-        displayName: playerName,
-        distinctRank: currentUserDistinctRank,
-        fallbackPlayerLabel: shareText.player,
-        labels: shareLabels,
-        player: {
-          ...shareStats,
-          leaderboardDistinctRank: currentUserDistinctRank,
-          leaderboardRank: currentUserRank,
-        },
-      })
-    } catch {
-      runShare = async () => {
-        if (navigator.share) {
-          await navigator.share({ title: shareSummary.title, text: shareSummary.summary, url: DEFAULT_APP_URL })
-          return 'shared' as const
-        }
-        await navigator.clipboard?.writeText(shareSummary.summary)
-        return 'ready' as const
-      }
-    }
-
-    signal.throwIfAborted()
-    return async () => {
-      const result = await runShare()
-      if (result === 'ready') setProfileStatus(text.statsShareReady)
-      if (result !== 'cancelled') setSharedKey('stats')
-    }
-  }
-
-  async function prepareTournamentResults(session: Session, locale: ShareLanguage, signal: AbortSignal) {
-    const { prepareTournamentResultsImage } = await import('../lib/tournamentResultsShare')
-    const share = await prepareTournamentResultsImage({
-      language: locale,
-      onSharedKey: setSharedKey,
-      session,
-      text: await loadTranslation(locale),
-    })
-    signal.throwIfAborted()
-    return share
-  }
-
-  function voteCount(session: Session, gameId: GameId) {
-    return Object.values(session.game_votes || {}).filter((vote) => vote === gameId).length
-  }
   useEffect(() => {
-    if (!CUSTOMER_SOCIAL_FEATURES_ENABLED && activeView === 'create' && createSessionMode !== 'calendar' && !isProfileAuthLoading && !canAccessStaffConsole) {
+    if (activeView === 'create' && createSessionMode !== 'calendar' && !isProfileAuthLoading && !canAccessStaffConsole) {
       return schedulePostEffectStateUpdate(() => setActiveView('tickets'))
     }
   }, [activeView, createSessionMode, isProfileAuthLoading, canAccessStaffConsole, setActiveView])
@@ -5306,7 +2390,6 @@ function BookingWorkspace({
       activeView={activeView}
       canAccessHrConsole={canAccessHrConsole}
       canAccessStaffConsole={canAccessStaffConsole}
-      isChampion={crownedTopPlayer?.profileId === userId}
       language={language}
       navigationCollapsed={navigationCollapsed}
       onLanguageChange={setLanguage}
@@ -5318,7 +2401,6 @@ function BookingWorkspace({
           // The layout still works when storage is blocked; only persistence is skipped.
         }
       }}
-      onShareApp={(locale) => shareLink('app', locale === 'vi' ? 'Phiên chơi VRena' : 'VRena Sessions', '', locale)}
       onViewChange={setActiveView}
       profileAvatar={avatarNode(profile ? {
         avatar_url: currentProfileAvatar?.avatar_url,
@@ -5329,17 +2411,11 @@ function BookingWorkspace({
         display_name: displayName(profile),
       } : null, 'P')}
       profileAvatarStyle={avatarStyle(currentProfileAvatar)}
-      profileSubtitle={profile ? profile.profile_motto || text.profileMottoEmpty : text.clickLogin}
       profileTitle={profile ? displayName(profile) : text.noProfile}
-      sharedApp={sharedKey === 'app'}
       text={text}
     />
   )
 
-
-  const publicCanManageSession = () => false
-  const publicCanEditTournamentSession = () => false
-  const publicCanReviewSessionMessages = () => false
   const { promptTicketLogin, promptTicketCreateAccount, bookTickets } = createBookingTicketsActions(() => ({
     setProfileEmail,
     setProfileCountryCode,
@@ -5401,168 +2477,117 @@ function BookingWorkspace({
     notifyMinorBookingCreated,
     loadSessions,
   }))
-  const {
-    updateClubThemeColor,
-    updateClubThemeColorDraft,
-    openClubPage,
-    closeClubUnlockModal,
-    unlockClubPage,
-    handleClubTabChange,
-    handleClubSessionScopeChange,
-    handleClubBannerChange,
-    isUserClub,
-    renderClubCard,
-  } = createBookingClubPageActions(() => ({
-    clubEditThemeColor,
-    setClubEditThemeColor,
-    setClubEditThemeColorDraft,
-    clubs,
-    setClubStatus,
-    setClubMessageStatus,
-    userId,
-    setSelectedClubId,
-    promptLogin,
-    canOpenClubPage,
-    setClubUnlockTargetId,
-    setClubUnlockCode,
-    setClubUnlockStatus,
-    text,
-    setSelectedClubDate,
-    setSelectedClubTab,
-    setSelectedClubSessionScope,
-    clubUnlockTarget,
-    clubUnlockCode,
-    setUnlockedClubIds,
-    selectedClubSessionScope,
-    ensurePastSessionsLoaded,
-    setClubBannerFile,
-    setClubBannerPreview,
-    canManageClub,
-    sessions,
-    messagesForClub,
-    canSeeClubPrivateData,
-    canUseClubMessages,
-    formatClubActivityDate,
-    joinClub,
-    clubThemeStyle,
+  const profileViewContext = {
+    activeAgeBand,
+    activeTotpFactor,
+    authMode,
+    authStep,
+    avatarColor,
+    avatarEmoji,
+    avatarInitials,
+    avatarMode,
+    avatarPreview,
+    avatarTextColor,
+    beginTotpEnrollment,
+    consentWaiverUrl: CONSENT_WAIVER_URL,
+    canAccessStaffConsole,
+    captchaContainerRef,
+    confirmTotpEnrollment,
+    continueAuthFromEmail,
+    deleteMyAccount,
+    editAuthEmail,
+    failedAvatarUrls,
+    handleAuth,
+    handleAvatarChange,
+    isAdultProfile,
+    isDeletingAccount,
+    isMfaLoading,
+    isOAuthLoading,
+    isPasskeyLoading,
+    isPhoneSetupSaving,
+    isProfileAuthLoading,
+    isProfileSaveSuccessful,
+    isMinorBirthdayLocked,
+    isRecoveryMode,
+    isResettingPassword,
+    isSavingProfile,
+    isTeenMinorProfile,
+    isUnder13Profile,
     language,
-    openPlayerProfile,
-    avatarStyle,
-    avatarNode,
-    busyClubId,
-    removeClubMember,
-    approveClubMember,
-  }))
-
-
-  const profileViewContext = { activeAgeBand, activeTotpFactor, addToCalendarText, authMode, authStep, avatarColor, avatarColorDraft, avatarEmoji, avatarInitials, avatarMode, avatarPreview, avatarTextColor, avatarTextColorDraft, beginTotpEnrollment, bestPerformerCountText, consentWaiverUrl: CONSENT_WAIVER_URL, sessionForInvite, copiedInviteId, leaveSession, cancelSession, busySessionId, startEditingSession, copyInviteCode, openSessionFromProfile, canManageSession: publicCanManageSession, canAccessStaffConsole, canShareCurrentUserStats, captchaContainerRef, chooseAvatarMode, confirmTotpEnrollment, continueAuthFromEmail, crownedTopPlayer, currentUserStatsShared, deleteMyAccount, downloadSessionCalendar, editAuthEmail, failedAvatarUrls, handleAuth, handleAvatarChange, isAdultProfile, isDeletingAccount, isMfaLoading, isOAuthLoading, isPasskeyLoading, isPhoneSetupSaving, isProfileAuthLoading, isProfileSaveSuccessful, isMinorBirthdayLocked, isRecoveryMode, isResettingPassword, isSavingAnonymousMode, isSavingProfile, isTeenMinorProfile, isUnder13Profile, language, logout, marketingConsent, mfaChallengeCode, mfaEnrollment, mfaQrCodeSrc, mfaRequired, mfaStatus, mfaVerifyCode, mySessions, newPassword, openInvitationText, passkeyButtonRef, pendingInvitationsHintText, pendingInvitationsText, pendingSessionInvites, personalDataConsent, phoneSetupEmail, phoneSetupRequired, phoneSetupSentTo, playerStats, privacyPolicyUrl: PRIVACY_POLICY_URL, profile, profileBirthday: effectiveProfileBirthday, profileCountryCode, profileEmail, profileGender, profileInvitesExpanded, profileMotto, profileName, profileSurname, profileNickname, profilePassword, profilePastExpanded, profilePastSessions, profilePhone, profileStatus, profileUpcomingExpanded, profileUpcomingSessions, registerPasskey, rememberFailedAvatarUrl, replayOnboardingTour, rememberLogin, removeTotpFactor, resetCaptcha, saveProfile, scheduleReturnReminder, sendPasswordReset, sendPhoneSetupEmail, setActiveView, setAnonymousConfirmOpen, setAuthMode, setAuthStep, setAvatarColorDraft, setAvatarEmoji, setAvatarInitials, setAvatarTextColorDraft, setMarketingConsent, setMfaChallengeCode, setMfaEnrollment, setMfaStatus, setMfaVerifyCode, setNewPassword, setPersonalDataConsent, setPhoneSetupEmail, setPhoneSetupSentTo, setProfileBirthday, setProfileCountryCode, setProfileEmail, setProfileGender, setProfileInvitesExpanded, setProfileMotto, setProfileName, setProfileSurname, setProfileNickname, setProfilePassword, setProfilePastExpanded, setProfilePhone, setProfileStatus, setProfileUpcomingExpanded, setRememberLogin, setShowPassword, showPassword, showProfileFields, signInWithGoogle, signInWithPasskey, staffMfaEnrollmentRequired, termsConditionsUrl: TERMS_CONDITIONS_URL, text, updateAnonymousMode, updateAuthMode, updateAvatarColor, updateAvatarColorDraft, updateAvatarTextColor, updateAvatarTextColorDraft, updateMarketingConsent, updatePasswordFromRecovery, userId, verifyMfaChallenge }
-
-  const sessionsPanelContext = { activeView, announcementDrafts, applyRichTextCommand, commentDrafts, editSelectedGames, editTournamentBestOf, editTournamentCustomQualifiers, editTournamentFirstPrize, editTournamentFormat, editTournamentQualificationRule, editTournamentRequirePayment, editTournamentRoundsPerMatch, editTournamentSecondPrize, editTournamentThirdPlace, editTournamentThirdPrize, handleEditArenaCountChange, handleEditMaxPlayersChange, inviteSearch, setAnnouncementDrafts, setCommentDrafts, setEditSelectedGames, setEditTournamentBestOf, setEditTournamentCustomQualifiers, setEditTournamentFirstPrize, setEditTournamentFormat, setEditTournamentQualificationRule, setEditTournamentRequirePayment, setEditTournamentRoundsPerMatch, setEditTournamentSecondPrize, setEditTournamentThirdPlace, setEditTournamentThirdPrize, setInviteSearch, setInviteModalSessionId, addToCalendarText, addTournamentEditor, advanceTournamentRound, allProfiles, avatarFields, avatarNode, avatarStyle, bestOfLabel, bestPerformerText, busyClubId, busyInviteKey, busyMessageKey, busySessionId, busyTournamentId, busyVoteKey, cancelSession, canAccessClubSession, canEditTournamentSession: publicCanEditTournamentSession, canManageSession: publicCanManageSession, canReviewSessionMessages: publicCanReviewSessionMessages, claimPrize, canSeeClubPrivateData, canStaffExpandTicketSessions, challengeStatusLabel, clubMemberCount, clubMembershipFor, confirmPlayedGame, confirmedGameDrafts, copyInviteCode, copiedInviteId, createThirdPlaceMatch, crownedTopPlayer, createStatus, currentUserStatsShared, dayStripRef, deleteSessionMessage, downloadSessionCalendar, editBookingType, editSessionArenaCount, editSessionDate, editSessionDuration, editSessionDurationRecommendation, editSessionMaxPlayers, editSessionName, editSessionNotes, editSessionTime, editSessionVisibility, editTicketCustomerId, editTicketPricing, editTicketStatus, editTicketTotalPrice, editTicketType, editTimeOptions, editingSessionId, enablePushReminders, expandedNotes, expandedSessions, filteredSessions, finishTournament, formatVnd, friendList, generateTournamentMatches, hasMoreUpcomingSessions, highlightedSessionId, isAdmin, isEnablingPush, isLoadingMoreSessions, isLoadingPastSessions, isPushSubscribed, isSearchOpen, isSessionCreator, isUpdatingSession, inviteModalSessionId, invitePlayerToSession, invitesForSession, joinClub, joinCodes, joinSession, joinWaitlist, language, leaveSession, loadedSessionDetailIds, loadingSessionDetailIds, loadSessionMessages, looseText, messageTranslationKey, messageTranslations, messagesForSession, networkTablesReady, openClubPage, openPlayerProfile, openSessionFromProfile, participantById, participantName, poolStandingsForSession, pendingInvitationsText, postSessionMessage, previousPlayersForSession, profile, promptLogin, pushReminderStatus, removeParticipant, renderGameGuideTrigger, renderTariffTrigger, requestMessageTranslation, reviewSessionMessage, search, searchShellRef, selectedSessionDate, sessionClubFor, sessionDayOptions, sessionForInvite, sessionMessagePages, sessionReminders, sessionTimeScope, setActiveView, setCheckInTarget, setConfirmedGameDrafts, setEditBookingType, setEditSessionArenaCount, setEditSessionDate, setEditSessionDuration, setEditSessionMaxPlayers, setEditSessionName, setEditSessionNotes, setEditSessionTime, setEditSessionVisibility, setEditTicketCustomerId, setEditTicketStatus, setEditTicketTotalPrice, setEditTicketType, setExpandedNotes, setIsSearchOpen, setJoinCodes, setSearch, setSelectedSessionDate, setSessionExpanded, setSessionTimeScope, setTournamentEditorEmail, setTournamentPoolSize, setupTournamentPools, shareLink, prepareTournamentResults, sharedKey, startEditingSession, stopEditingSession, text, toggleMessageOriginal, tournamentBestOf, tournamentCustomQualifiers, tournamentStageLabel, tournamentEditorEmail, tournamentEditorResults, tournamentFirstPrize, tournamentFormat, tournamentForSession, tournamentLocked, tournamentPoolSize, tournamentQualificationRule, tournamentRequirePayment, tournamentRoleHint, tournamentRoundsPerMatch, tournamentSecondPrize, tournamentThirdPlace, tournamentThirdPrize, toggleEditGame, updateSession, updateSessionMessagePage, updateTournamentMatch, updateTournamentPoolEntry, userId, voteCount, voteForGame, waitlistForSession, waitlistPosition }
+    logout,
+    marketingConsent,
+    mfaChallengeCode,
+    mfaEnrollment,
+    mfaQrCodeSrc,
+    mfaRequired,
+    mfaStatus,
+    mfaVerifyCode,
+    newPassword,
+    passkeyButtonRef,
+    personalDataConsent,
+    phoneSetupEmail,
+    phoneSetupRequired,
+    phoneSetupSentTo,
+    privacyPolicyUrl: PRIVACY_POLICY_URL,
+    profile,
+    profileBirthday: effectiveProfileBirthday,
+    profileCountryCode,
+    profileEmail,
+    profileName,
+    profileSurname,
+    profileNickname,
+    profilePassword,
+    profilePhone,
+    profileStatus,
+    registerPasskey,
+    rememberFailedAvatarUrl,
+    rememberLogin,
+    removeTotpFactor,
+    resetCaptcha,
+    saveProfile,
+    sendPasswordReset,
+    sendPhoneSetupEmail,
+    setActiveView,
+    setAuthMode,
+    setAuthStep,
+    setMarketingConsent,
+    setMfaChallengeCode,
+    setMfaEnrollment,
+    setMfaStatus,
+    setMfaVerifyCode,
+    setNewPassword,
+    setPersonalDataConsent,
+    setPhoneSetupEmail,
+    setPhoneSetupSentTo,
+    setProfileBirthday,
+    setProfileCountryCode,
+    setProfileEmail,
+    setProfileName,
+    setProfileSurname,
+    setProfileNickname,
+    setProfilePassword,
+    setProfilePhone,
+    setProfileStatus,
+    setRememberLogin,
+    setShowPassword,
+    showPassword,
+    showProfileFields,
+    signInWithGoogle,
+    signInWithPasskey,
+    staffMfaEnrollmentRequired,
+    termsConditionsUrl: TERMS_CONDITIONS_URL,
+    text,
+    updateAuthMode,
+    updateMarketingConsent,
+    updatePasswordFromRecovery,
+    userId,
+    verifyMfaChallenge,
+  }
 
   const appMain = (
     <main lang={language}>
-      {(activeView === 'sessions' || activeView === 'tickets' || activeView === 'create') && (
+      {(activeView === 'tickets' || activeView === 'create') && (
         <BookingVenueSelector centreMallStaffLink={activeView === 'create'} showCentreMall={activeView === 'tickets' ? showCentreMall : activeView === 'create' && createSessionMode === 'calendar' && staffLocations.some(location => location.venue_key === centreMallVenue)} language={language} gameGuideTrigger={renderGameGuideTrigger(null, 'ticket-game-guide-link')} allowedVenueKeys={canAccessStaffConsole ? staffLocations.map((location) => location.venue_key) : undefined} onChange={activeView === 'tickets' ? handlePublicTicketVenueChange : venue => { if (venue !== centreMallVenue) handleBookingVenueChange(venue) }} text={text} value={activeView === 'tickets' ? publicTicketVenue : bookingVenue} />
-      )}
-
-      {activeView === 'sessions' && isHaDoBookingVenue && (
-        <BookingSessionsPanel context={sessionsPanelContext} />
-      )}
-
-      {activeView === 'leaderboard' && (
-        <>
-          {isLeaderboardLoading && leaderboardPlayerStats.length === 0 && <AppLoadingState className="section leaderboard-section" />}
-          {leaderboardStatus && leaderboardPlayerStats.length === 0 && <p className="notice">{leaderboardStatus}</p>}
-          <LocalErrorBoundary fallback={<p className="notice">{text.noLeaderboardPlayers}</p>} resetKey={`leaderboard-${language}-${leaderboardPlayerStats.length}-${clubs.length}`}>
-            <LeaderboardPanel
-              avatarStyleFor={(player: LeaderboardPlayer) => avatarStyle({
-                avatar_color: player.avatarColor,
-                avatar_text_color: player.avatarTextColor,
-              })}
-              canBypassPrivateClubPins={isAdmin}
-              clubs={clubs}
-              currentUserRankPlayer={currentUserRankPlayer}
-              hasMorePlayers={hasMoreLeaderboardPlayers}
-              initialCriterion={leaderboardView.query.criterion}
-              initialGameId={leaderboardView.query.gameId}
-              isCurrentUserStatsShared={currentUserStatsShared}
-              isLoadingMorePlayers={isLoadingMoreLeaderboardPlayers}
-              onLeaderboardClubChange={handleLeaderboardClubChange}
-              onLeaderboardClubFilterOpen={ensureClubsLoaded}
-              onLeaderboardClubPinUnlock={handleLeaderboardClubPinUnlock}
-              onLeaderboardCriterionChange={handleLeaderboardCriterionChange}
-              onLeaderboardGameChange={handleLeaderboardGameChange}
-              onLeaderboardSearchChange={handleLeaderboardSearchChange}
-              onLoadMorePlayers={loadMoreLeaderboardPlayers}
-              shareLanguage={language}
-              prepareCurrentUserStats={(locale, signal) => prepareCurrentUserStats('', locale, signal)}
-              onOpenPlayerProfile={openPlayerProfile}
-              players={leaderboardPlayerStats}
-              renderAvatar={(player: LeaderboardPlayer) => avatarNode({
-                avatar_url: player.avatarUrl,
-                avatar_emoji: player.avatarEmoji,
-                avatar_initials: player.avatarInitials,
-                avatar_color: player.avatarColor,
-                avatar_text_color: player.avatarTextColor,
-                display_name: player.displayName,
-              }, 'P')}
-              serverFiltered
-              showClubFilter
-              text={text}
-              useServerRanking
-              userId={userId}
-            />
-          </LocalErrorBoundary>
-        </>
-      )}
-
-      {activeView === 'clubs' && (
-        <ClubsView
-          clubDescription={clubDescription}
-          clubListCount={filteredClubs.length}
-          clubName={clubName}
-          clubSearch={clubSearch}
-          clubSearchShellRef={clubSearchShellRef}
-          clubStatus={clubStatus}
-          clubVisibility={clubVisibility}
-          clubVisibilityFilter={clubVisibilityFilter}
-          isClubSearchOpen={isClubSearchOpen}
-          isCreatingClub={isCreatingClub}
-          isLoggedIn={Boolean(profile)}
-          onClubDescriptionChange={setClubDescription}
-          onClubNameChange={setClubName}
-          onClubSearchChange={setClubSearch}
-          onClubSearchOpenChange={setIsClubSearchOpen}
-          onClubVisibilityFilterChange={setClubVisibilityFilter}
-          onClubVisibilityChange={setClubVisibility}
-          onCreateClub={createClub}
-          onPromptLogin={promptLogin}
-          text={text}
-        >
-          {userId ? (() => {
-            const myClubs = filteredClubs.filter(isUserClub)
-            const discoverClubs = filteredClubs.filter((club) => !isUserClub(club))
-            return (
-              <>
-                <div className="club-list-group">
-                  <div className="club-list-group-head">
-                    <h3>{text.myClubs}</h3>
-                    <span>{myClubs.length}</span>
-                  </div>
-                  {myClubs.length > 0 ? myClubs.map(renderClubCard) : <p className="notice">{text.noMyClubs}</p>}
-                </div>
-
-                <div className="club-list-group">
-                  <div className="club-list-group-head">
-                    <h3>{text.discoverClubs}</h3>
-                    <span>{discoverClubs.length}</span>
-                  </div>
-                  {discoverClubs.length > 0 ? discoverClubs.map(renderClubCard) : <p className="notice">{text.noDiscoverClubs}</p>}
-                </div>
-              </>
-            )
-          })() : filteredClubs.map(renderClubCard)}
-        </ClubsView>
       )}
 
       {activeView === 'staff' && (
@@ -5575,7 +2600,6 @@ function BookingWorkspace({
               language={language}
               onKioskLock={kioskLock || undefined}
               profile={profile ? { ...profile, id: kioskOperator.profileId, email: null, full_name: kioskOperator.name, role: kioskOperator.accessRole } : null}
-              onOpenPlayerProfile={openStaffPlayerProfile}
               onOpenSessionCalendar={openStaffCalendar}
               initialBooking={calendarBookingDraft}
               onBookingCreated={calendarBookingDraft ? openStaffCalendar : undefined}
@@ -5586,7 +2610,6 @@ function BookingWorkspace({
               key="staff-console"
               language={language}
               profile={profile}
-              onOpenPlayerProfile={openStaffPlayerProfile}
               onOpenSessionCalendar={openStaffCalendar}
               initialBooking={calendarBookingDraft}
               onBookingCreated={calendarBookingDraft ? openStaffCalendar : undefined}
@@ -5611,7 +2634,7 @@ function BookingWorkspace({
         )
       )}
 
-      {(activeView === 'tickets' || (!isHaDoBookingVenue && (activeView === 'sessions' || (activeView === 'create' && createSessionMode !== 'calendar')))) && (
+      {(activeView === 'tickets' || (!isHaDoBookingVenue && ((activeView === 'create' && createSessionMode !== 'calendar')))) && (
         <div className="ticket-booking-layout">
           {isHaDoBookingVenue && !isCentreMallTicket && <div className="sim-racing-product-picker" role="group" aria-label={language === 'vi' ? 'Trải nghiệm' : 'Experience'}>
             <button type="button" className={simRacingSelected ? 'secondary' : 'primary'} aria-pressed={!simRacingSelected} onClick={() => setSimRacingSelected(false)}>VR</button>
@@ -5704,11 +2727,11 @@ function BookingWorkspace({
         </div>
       )}
 
-      {activeView === 'create' && (CUSTOMER_SOCIAL_FEATURES_ENABLED || createSessionMode === 'calendar' || canAccessStaffConsole) && (
+      {activeView === 'create' && (createSessionMode === 'calendar' || canAccessStaffConsole) && (
         isHaDoBookingVenue || createSessionMode === 'calendar' ? (
           <CreateSessionView
             createStatus={createStatus}
-            allowSessionForm={CUSTOMER_SOCIAL_FEATURES_ENABLED || canAccessStaffConsole}
+            allowSessionForm={canAccessStaffConsole}
             mode={createSessionMode}
             onModeChange={(mode) => { if (mode === 'form' && !isHaDoBookingVenue) { setActiveView('tickets'); return }; handleCreateSessionModeChange(mode) }}
             text={text}
@@ -5866,31 +2889,6 @@ function BookingWorkspace({
                           {text.tournament}
                         </button>
                       </div>
-                    </div>
-                    {!sessionClubId && (
-                      <div>
-                        <label>{text.visibility}</label>
-                        <div className="segmented visibility-toggle" role="group" aria-label={text.visibility}>
-                          <button className={sessionVisibility === 'public' ? 'active' : ''} onClick={() => setSessionVisibility('public')} type="button">
-                            {text.public}
-                          </button>
-                          <button className={sessionVisibility === 'private' ? 'active' : ''} onClick={() => setSessionVisibility('private')} type="button">
-                            {text.private}
-                          </button>
-                        </div>
-                      </div>
-                    )}
-                    <div className="session-club-field">
-                      <label htmlFor="create-clubOnly">{text.clubOnly}</label>
-                      <select id="create-clubOnly" value={sessionClubId} onChange={(event) => handleSessionClubChange(event.target.value)}>
-                        <option value="">{text.noClub}</option>
-                        {sessionClubOptions.map((club) => (
-                          <option key={club.id} value={club.id}>
-                            {club.name}
-                          </option>
-                        ))}
-                      </select>
-                      {sessionClubId && <p className="field-help">{text.clubOnlySessionHint}</p>}
                     </div>
                   </div>
                   {sessionType === 'tournament' && (
@@ -6066,7 +3064,7 @@ function BookingWorkspace({
                 </div>
 
                 <button data-testid="create-session-submit" className={isCreating ? 'primary loading create-button' : 'primary create-button'} disabled={isCreating || gameGuideLoading || gameGuideLoadError || !createSessionGames.length} onClick={createSession}>
-                  {isCreating ? text.creating : sessionVisibility === 'private' ? text.createPrivateSession : text.createSession}
+                  {isCreating ? text.creating : text.createSession}
                 </button>
               </div>
             )}
@@ -6111,99 +3109,6 @@ function BookingWorkspace({
           onSecondaryAction={() => {
             setLoginPromptOpen(false)
             setActiveView('tickets')
-          }}
-        />
-      )}
-
-      {clubUnlockTarget && (
-        <div className="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="club-unlock-title" onClick={closeClubUnlockModal}>
-          <form className="login-modal" onSubmit={unlockClubPage} onClick={(event) => event.stopPropagation()}>
-            <button className="modal-close" type="button" onClick={closeClubUnlockModal} aria-label={text.close}>
-              <X aria-hidden="true" size={20} />
-            </button>
-            <h3 id="club-unlock-title">{text.unlockClub}</h3>
-            <p>{text.privateClubLocked}</p>
-            <p className="muted">{clubUnlockTarget.name}</p>
-            <label>
-              <span>{text.privateCode}</span>
-              <input
-                autoComplete="off"
-                autoFocus
-                inputMode="text"
-                placeholder={text.privateCode}
-                value={clubUnlockCode}
-                onChange={(event) => {
-                  setClubUnlockCode(event.target.value.toUpperCase())
-                  setClubUnlockStatus('')
-                }}
-              />
-            </label>
-            {clubUnlockStatus && <p className="notice error">{clubUnlockStatus}</p>}
-            <div className="club-action-row">
-              <button className="primary create-button" type="submit">
-                {text.unlockClub}
-              </button>
-              <button className="secondary create-button" type="button" onClick={closeClubUnlockModal}>
-                {text.close}
-              </button>
-            </div>
-          </form>
-        </div>
-      )}
-
-      {CUSTOMER_SOCIAL_FEATURES_ENABLED && anonymousConfirmOpen && (
-        <div className="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="anonymous-mode-title" onClick={() => setAnonymousConfirmOpen(false)}>
-          <div className="login-modal anonymous-modal" onClick={(event) => event.stopPropagation()}>
-            <button className="modal-close" type="button" onClick={() => setAnonymousConfirmOpen(false)} aria-label={text.close}>
-              <X aria-hidden="true" size={20} />
-            </button>
-            <div className="anonymous-mask-preview" aria-hidden="true">{ANONYMOUS_MASK_EMOJI}</div>
-            <h3 id="anonymous-mode-title">{text.goAnonymousTitle}</h3>
-            <p>{text.goAnonymousBody}</p>
-            <div className="club-action-row">
-              <button className="secondary create-button" type="button" onClick={() => setAnonymousConfirmOpen(false)}>
-                {text.cancel}
-              </button>
-              <button className={isSavingAnonymousMode ? 'primary loading create-button' : 'primary create-button'} disabled={isSavingAnonymousMode} type="button" onClick={() => updateAnonymousMode(true)}>
-                {text.activateAnonymousMode}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {CUSTOMER_SOCIAL_FEATURES_ENABLED && invitePopupInvite && invitePopupSession && (
-        <InvitePopupModal
-          closeText={text.close}
-          title={invitationPopupTitleText}
-          body={invitationPopupBodyText}
-          sessionName={invitePopupSession.name}
-          sessionImage={sessionCoverGame(invitePopupSession).image}
-          invitedText={text.invited}
-          dateText={formatShortDate(invitePopupSession.date, language)}
-          timeText={invitePopupSession.start_time.slice(0, 5)}
-          durationText={`${invitePopupSession.duration_minutes} min`}
-          openText={openInvitationText}
-          calendarText={addToCalendarText}
-          onClose={() => setInvitePopupInviteId('')}
-          onOpen={() => {
-            setInvitePopupInviteId('')
-            openSessionFromProfile(invitePopupSession.id)
-          }}
-          onCalendar={() => downloadSessionCalendar(invitePopupSession)}
-        />
-      )}
-
-      {CUSTOMER_SOCIAL_FEATURES_ENABLED && birthdayPopupOpen && (
-        <BirthdayPopupModal
-          closeText={text.close}
-          title={text.birthdayPopupTitle}
-          message={text.birthdayPopupMessage}
-          buttonText={text.birthdayPopupButton}
-          onClose={() => setBirthdayPopupOpen(false)}
-          onAction={() => {
-            setBirthdayPopupOpen(false)
-            setActiveView('create')
           }}
         />
       )}
@@ -6256,178 +3161,6 @@ function BookingWorkspace({
         />
       )}
 
-      {CUSTOMER_SOCIAL_FEATURES_ENABLED && selectedClub && canOpenClubPage(selectedClub) && <ClubDetail
-        canManageClub={canManageClub}
-        selectedClub={selectedClub}
-        canModerateClubMembers={canModerateClubMembers}
-        canSeeClubPrivateData={canSeeClubPrivateData}
-        clubBannerPreview={clubBannerPreview}
-        sessionClubOptions={sessionClubOptions}
-        selectedClubSessionScope={selectedClubSessionScope}
-        text={text}
-        canUseClubMessages={canUseClubMessages}
-        messagesForClub={messagesForClub}
-        clubPublicMessageDrafts={clubPublicMessageDrafts}
-        clubAdminMessageDrafts={clubAdminMessageDrafts}
-        setSelectedClubId={setSelectedClubId}
-        setDrawerTouchStart={setDrawerTouchStart}
-        drawerTouchStart={drawerTouchStart}
-        clubThemeStyle={clubThemeStyle}
-        userId={userId}
-        selectedClubMembership={selectedClubMembership}
-        clubRoleLabel={clubRoleLabel}
-        clubRoleFor={clubRoleFor}
-        busyClubId={busyClubId}
-        joinClub={joinClub}
-        setSessionClubId={setSessionClubId}
-        setSessionVisibility={setSessionVisibility}
-        setCreateStatus={setCreateStatus}
-        setActiveView={setActiveView}
-        leaveClub={leaveClub}
-        leaveClubText={leaveClubText}
-        shareClubInvite={shareClubInvite}
-        selectedClubTab={selectedClubTab}
-        handleClubTabChange={handleClubTabChange}
-        isLeaderboardLoading={isLeaderboardLoading}
-        leaderboardPlayerStats={leaderboardPlayerStats}
-        language={language}
-        avatarStyle={avatarStyle}
-        isAdmin={isAdmin}
-        currentUserRankPlayer={currentUserRankPlayer}
-        hasMoreLeaderboardPlayers={hasMoreLeaderboardPlayers}
-        leaderboardView={leaderboardView}
-        currentUserStatsShared={currentUserStatsShared}
-        isLoadingMoreLeaderboardPlayers={isLoadingMoreLeaderboardPlayers}
-        handleLeaderboardCriterionChange={handleLeaderboardCriterionChange}
-        handleLeaderboardGameChange={handleLeaderboardGameChange}
-        handleLeaderboardSearchChange={handleLeaderboardSearchChange}
-        loadMoreLeaderboardPlayers={loadMoreLeaderboardPlayers}
-        openPlayerProfile={openPlayerProfile}
-        prepareCurrentUserStats={prepareCurrentUserStats}
-        avatarNode={avatarNode}
-        selectedClubApprovedMembers={selectedClubApprovedMembers}
-        manageableRoleOptions={manageableRoleOptions}
-        updateClubMemberRole={updateClubMemberRole}
-        transferClubOwnership={transferClubOwnership}
-        canManageClubMember={canManageClubMember}
-        removeClubMember={removeClubMember}
-        selectedClubPendingMembers={selectedClubPendingMembers}
-        approveClubMember={approveClubMember}
-        handleClubSessionScopeChange={handleClubSessionScopeChange}
-        selectedClubDayOptions={selectedClubDayOptions}
-        selectedClubDate={selectedClubDate}
-        setSelectedClubDate={setSelectedClubDate}
-        filteredSelectedClubSessions={filteredSelectedClubSessions}
-        isLoadingPastSessions={isLoadingPastSessions}
-        openSessionFromProfile={openSessionFromProfile}
-        renderGameGuideTrigger={renderGameGuideTrigger}
-        hasMoreUpcomingSessions={hasMoreUpcomingSessions}
-        loadMoreUpcomingSessions={loadMoreUpcomingSessions}
-        isLoadingMoreSessions={isLoadingMoreSessions}
-        isLoadingClubMessages={isLoadingClubMessages}
-        clubMessageStatus={clubMessageStatus}
-        setClubPublicMessageDrafts={setClubPublicMessageDrafts}
-        busyMessageKey={busyMessageKey}
-        postClubMessage={postClubMessage}
-        messageTranslationKey={messageTranslationKey}
-        requestMessageTranslation={requestMessageTranslation}
-        toggleMessageOriginal={toggleMessageOriginal}
-        messageTranslations={messageTranslations}
-        setClubAdminMessageDrafts={setClubAdminMessageDrafts}
-        clubEditName={clubEditName}
-        setClubEditName={setClubEditName}
-        clubEditMotto={clubEditMotto}
-        setClubEditMotto={setClubEditMotto}
-        clubEditDescription={clubEditDescription}
-        setClubEditDescription={setClubEditDescription}
-        clubEditVisibility={clubEditVisibility}
-        setClubEditVisibility={setClubEditVisibility}
-        clubEditDefaultLanguage={clubEditDefaultLanguage}
-        setClubEditDefaultLanguage={setClubEditDefaultLanguage}
-        clubEditRankingCriterion={clubEditRankingCriterion}
-        setClubEditRankingCriterion={setClubEditRankingCriterion}
-        clubRankingCriteria={clubRankingCriteria}
-        handleClubBannerChange={handleClubBannerChange}
-        clubEditThemeColor={clubEditThemeColor}
-        updateClubThemeColor={updateClubThemeColor}
-        clubEditThemeColorDraft={clubEditThemeColorDraft}
-        setClubEditThemeColorDraft={setClubEditThemeColorDraft}
-        updateClubThemeColorDraft={updateClubThemeColorDraft}
-        isSavingClub={isSavingClub}
-        saveClubSettings={saveClubSettings}
-        regenerateClubInviteCode={regenerateClubInviteCode}
-      />}
-
-      {CUSTOMER_SOCIAL_FEATURES_ENABLED && selectedPlayerProfile && (
-        <PlayerProfileModal
-          closeText={text.close}
-          playerTitle={compactDisplayName(selectedPlayerProfile.displayName, text.player)}
-          avatar={
-            <div
-              className={crownedTopPlayer?.profileId === selectedPlayerProfile.profileId ? 'player-avatar profile-large champion-avatar' : 'player-avatar profile-large'}
-              style={avatarStyle({ avatar_color: selectedPlayerProfile.avatarColor, avatar_text_color: selectedPlayerProfile.avatarTextColor })}
-            >
-              {avatarNode({
-                avatar_url: selectedPlayerProfile.avatarUrl,
-                avatar_emoji: selectedPlayerProfile.avatarEmoji,
-                avatar_initials: selectedPlayerProfile.avatarInitials,
-                avatar_color: selectedPlayerProfile.avatarColor,
-                avatar_text_color: selectedPlayerProfile.avatarTextColor,
-                display_name: selectedPlayerProfile.displayName,
-              }, 'P')}
-              {crownedTopPlayer?.profileId === selectedPlayerProfile.profileId && <span className="champion-badge"><Crown aria-hidden="true" size={16} /></span>}
-            </div>
-          }
-          motto={selectedPlayerProfile.profileMotto}
-          isTopPlayer={crownedTopPlayer?.profileId === selectedPlayerProfile.profileId}
-          bestOverallText={text.bestOverall}
-          canFollow={networkTablesReady && selectedPlayerProfile.profileId !== userId}
-          followBusy={busyFriendId === selectedPlayerProfile.profileId}
-          followText={isFollowing(selectedPlayerProfile.profileId) ? text.following : text.addFriend}
-          onFollow={() => toggleFollowPlayer(selectedPlayerProfile)}
-          onClose={closePlayerProfile}
-          stats={playerProfileStats}
-          scoreSummary={null}
-          challengeControls={<ChallengeControls
-            userId={userId}
-            challengeTargetId={challengeTargetId}
-            sessionInvites={sessionInvites}
-            sessionForInvite={sessionForInvite}
-            openChallengeForm={openChallengeForm}
-            text={text}
-            challengeGameId={challengeGameId}
-            setChallengeTargetId={setChallengeTargetId}
-            setChallengeGameId={setChallengeGameId}
-            language={language}
-            setChallengeDate={setChallengeDate}
-            setChallengeTime={setChallengeTime}
-            challengeDate={challengeDate}
-            challengeTime={challengeTime}
-            challengeTimeOptions={challengeTimeOptions}
-            challengeDuration={challengeDuration}
-            setChallengeDuration={setChallengeDuration}
-            isCreatingChallenge={isCreatingChallenge}
-            createFriendChallenge={createFriendChallenge}
-            challengeStatus={challengeStatus}
-            player={selectedPlayerProfile}
-          />}
-          gameStatsTitle={text.bestScores}
-          gameStats={selectedPlayerGameCards}
-          gameStatsLoading={selectedPlayerGameStatsLoading}
-          previousGameText={text.onboardingPrevious}
-          nextGameText={text.next}
-        />
-      )}
-
-      {championLoginOpen && (
-        <ChampionLoginModal
-          closeText={text.close}
-          title={text.bestOverall}
-          message={text.bestPlayerLogin}
-          onClose={() => setChampionLoginOpen(false)}
-        />
-      )}
-
       {checkInParticipant && (
         <CheckInModal
           closeText={text.close}
@@ -6469,9 +3202,6 @@ function BookingWorkspace({
   const appShell = (
     <div className={`app${isAndroid ? ' platform-android' : ''} ${isConsoleWorkspace ? 'console-workspace' : 'player-workspace'}${navigationCollapsed ? ' navigation-collapsed' : ''}`} data-tour="app-shell">
       <DocumentLanguage language={language} />
-      {CUSTOMER_SOCIAL_FEATURES_ENABLED && profile && userId && (
-        <FirstLoginTour enabled onViewChange={setActiveView} replayNonce={tourReplayNonce} text={text} userId={userId} />
-      )}
       {appAside}
       {appMain}
       {appOverlays}

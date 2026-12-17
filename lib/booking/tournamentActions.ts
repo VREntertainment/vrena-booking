@@ -47,7 +47,6 @@ export type TournamentActionsContext = {
 /** Tournament commands retain the screen's actor checks and use the shared lazy client. */
 export function createTournamentActions({
   text,
-  tournamentEditorEmail,
   tournamentPoolSize,
   isSessionCreator,
   tournamentLocked,
@@ -71,24 +70,13 @@ export function createTournamentActions({
       return
     }
 
-    const email = tournamentEditorEmail.trim().toLowerCase()
-    if (!email && !selectedEditor) return
-
-    setBusyTournamentId(session.id)
-    const profileLookup = selectedEditor
-      ? { data: selectedEditor, error: null }
-      : await (await getSupabase()).rpc('public_profile_search', {
-        p_search: email,
-        p_limit: 1,
-      }).then(({ data, error }) => ({ data: (data ?? [])[0] as Profile | undefined, error }))
-
-    const editorProfile = profileLookup.data
-    if (profileLookup.error || !editorProfile) {
-      setCreateStatus(profileLookup.error?.message || text.editorNotFound)
-      setBusyTournamentId('')
+    if (!selectedEditor) {
+      setCreateStatus(text.editorNotFound)
       return
     }
 
+    setBusyTournamentId(session.id)
+    const editorProfile = selectedEditor
     const display = editorDisplayName(editorProfile)
     const { error } = await (await getSupabase()).from('tournament_editors').upsert({
       session_id: session.id,

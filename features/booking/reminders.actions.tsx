@@ -4,7 +4,6 @@ import { getSupabase } from '../../lib/booking/client'
 import {
   canUseWebPush,
   downloadSessionCalendarFile,
-  notifyBookingInvite,
   notifyBookingSession,
   registerReminderServiceWorker,
   requestBrowserReminderPermission,
@@ -18,7 +17,6 @@ import { VAPID_PUBLIC_KEY } from './shared'
 
 export type RemindersActionContext = {
   language: import("../../lib/i18n/languages").LanguageCode
-  invitationReceivedText: string
   requireProfile: () => boolean
   setPushReminderStatus: React.Dispatch<React.SetStateAction<string>>
   text: TranslationMap
@@ -33,12 +31,6 @@ export function createBookingRemindersActions(getContext: () => RemindersActionC
     const { language } = getContext()
 
     notifyBookingSession(session, message, language)
-  }
-
-  function notifyInvite(session: Session) {
-    const { invitationReceivedText, language } = getContext()
-
-    notifyBookingInvite(session, invitationReceivedText, language)
   }
 
   async function enablePushReminders() {
@@ -145,7 +137,7 @@ export function createBookingRemindersActions(getContext: () => RemindersActionC
     if (hasPermission) notifySession(session, text.reminderJoined)
   }
 
-  return { notifySession, notifyInvite, enablePushReminders, scheduleReturnReminder, downloadSessionCalendar, prepareJoinedSessionReminders }
+  return { notifySession, enablePushReminders, scheduleReturnReminder, downloadSessionCalendar, prepareJoinedSessionReminders }
 }
 
 export function downloadSessionCalendar(session: Session) {

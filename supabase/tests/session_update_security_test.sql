@@ -25,21 +25,37 @@ values('97000000-0000-4000-8000-000000000021','97000000-0000-4000-8000-000000000
 insert into public.session_participants(session_id,profile_id,display_name)
 select s,'97000000-0000-4000-8000-000000000002','Participant'
 from unnest(array['97000000-0000-4000-8000-000000000020'::uuid,'97000000-0000-4000-8000-000000000021'::uuid]) s;
+set local role anon;
+select set_config('request.jwt.claims','{"role":"anon"}',true);
+with entries as (
+ select value from jsonb_array_elements(public.booking_calendar_list_page(current_date+1200,current_date+1200,500,0,true)->'sessions')
+ where value->>'id' in ('97000000-0000-4000-8000-000000000020','97000000-0000-4000-8000-000000000021')
+)
+select is((select count(*) from entries where value->>'name'='Reserved'
+  and value->'session_participants'='[]'::jsonb and value->>'owner_id' is null
+  and not value ?| array['club_id','invite_code','game_votes','challenge_target_id']),2::bigint,
+  'Calendar shows both occupied slots without any social data or identities');
+reset role;
 set local role authenticated;
 select set_config('request.jwt.claims','{"role":"authenticated","sub":"97000000-0000-4000-8000-000000000001","is_anonymous":false}',true);
-select throws_ok($q$update public.sessions set venue_key='cafe-des-stagiaires' where id='97000000-0000-4000-8000-000000000020'$q$,'P0001',null,'Ticket owner cannot move a paid reservation to another venue');
-select throws_ok($q$update public.sessions set ticket_discount_rule_id=null where id='97000000-0000-4000-8000-000000000020'$q$,'P0001',null,'Ticket owner cannot erase voucher-redemption history');
-select throws_ok($q$update public.sessions set ticket_discount_code=null where id='97000000-0000-4000-8000-000000000020'$q$,'P0001',null,'Ticket owner cannot change voucher metadata');
-select lives_ok($q$update public.sessions set name='Owner can rename' where id='97000000-0000-4000-8000-000000000020'$q$,'Existing owner non-operational editing is preserved');
+select throws_ok($q$select * from public.staff_get_client_play_stats('97000000-0000-4000-8000-000000000002')$q$,
+  '42501','Staff client access required.', 'A customer cannot use staff-only client statistics');
+select is_empty($q$update public.sessions set venue_key='cafe-des-stagiaires' where id='97000000-0000-4000-8000-000000000020' returning id$q$, 'Ticket owner cannot move a paid reservation to another venue');
+select is_empty($q$update public.sessions set ticket_discount_rule_id=null where id='97000000-0000-4000-8000-000000000020' returning id$q$, 'Ticket owner cannot erase voucher-redemption history');
+select is_empty($q$update public.sessions set ticket_discount_code=null where id='97000000-0000-4000-8000-000000000020' returning id$q$, 'Ticket owner cannot change voucher metadata');
+select is_empty($q$update public.sessions set name='Owner can rename' where id='97000000-0000-4000-8000-000000000020' returning id$q$, 'No direct session edits by customers');
 select set_config('request.jwt.claims','{"role":"authenticated","sub":"97000000-0000-4000-8000-000000000002","is_anonymous":false}',true);
-select lives_ok($q$update public.sessions set game_votes=game_votes || jsonb_build_object(auth.uid()::text,'laser-tag') where id='97000000-0000-4000-8000-000000000020'$q$,'Participant can add their own vote');
-select lives_ok($q$update public.sessions set game_votes=game_votes - auth.uid()::text where id='97000000-0000-4000-8000-000000000020'$q$,'Participant can remove their own vote');
-select throws_ok($q$update public.sessions set game_votes=game_votes || jsonb_build_object(auth.uid()::text,'laser-tag'),venue_key='cafe-des-stagiaires' where id='97000000-0000-4000-8000-000000000020'$q$,'P0001',null,'Vote update cannot carry a ticket venue change');
-select throws_ok($q$update public.sessions set game_votes=game_votes || jsonb_build_object(auth.uid()::text,'laser-tag'),game_options=array['city-z'] where id='97000000-0000-4000-8000-000000000021'$q$,'P0001',null,'Vote update cannot carry an omitted community-session field');
-select throws_ok($q$update public.sessions set game_votes=game_votes || jsonb_build_object('97000000-0000-4000-8000-000000000003','city-z') where id='97000000-0000-4000-8000-000000000021'$q$,'P0001',null,'Participant cannot replace another player vote');
-select throws_ok($q$update public.sessions set game_votes='{}'::jsonb where id='97000000-0000-4000-8000-000000000021'$q$,'P0001',null,'Participant cannot delete other player votes');
-select throws_ok($q$update public.sessions set game_votes='[]'::jsonb where id='97000000-0000-4000-8000-000000000021'$q$,'P0001',null,'Participant votes must remain an object');
+select is_empty($q$update public.sessions set game_votes=game_votes || jsonb_build_object(auth.uid()::text,'laser-tag') where id='97000000-0000-4000-8000-000000000020' returning id$q$, 'No customer votes');
+select is_empty($q$update public.sessions set game_votes=game_votes - auth.uid()::text where id='97000000-0000-4000-8000-000000000020' returning id$q$, 'No vote removal by customers');
+select is_empty($q$update public.sessions set game_votes=game_votes || jsonb_build_object(auth.uid()::text,'laser-tag'),venue_key='cafe-des-stagiaires' where id='97000000-0000-4000-8000-000000000020' returning id$q$, 'Vote update cannot carry a ticket venue change');
+select is_empty($q$update public.sessions set game_votes=game_votes || jsonb_build_object(auth.uid()::text,'laser-tag'),game_options=array['city-z'] where id='97000000-0000-4000-8000-000000000021' returning id$q$, 'Vote update cannot carry an omitted community-session field');
+select is_empty($q$update public.sessions set game_votes=game_votes || jsonb_build_object('97000000-0000-4000-8000-000000000003','city-z') where id='97000000-0000-4000-8000-000000000021' returning id$q$, 'Participant cannot replace another player vote');
+select is_empty($q$update public.sessions set game_votes='{}'::jsonb where id='97000000-0000-4000-8000-000000000021' returning id$q$, 'Participant cannot delete other player votes');
+select is_empty($q$update public.sessions set game_votes='[]'::jsonb where id='97000000-0000-4000-8000-000000000021' returning id$q$, 'Participant votes must remain an object');
 select set_config('request.jwt.claims','{"role":"authenticated","sub":"97000000-0000-4000-8000-000000000004","aal":"aal2"}',true);
+select ok(exists(select from public.staff_get_client_play_stats('97000000-0000-4000-8000-000000000002') stats
+  where stats->>'profile_id'='97000000-0000-4000-8000-000000000002' and not stats ? 'leaderboard_rank'),'Staff can view one client history without ranks');
+select lives_ok($q$select * from public.staff_get_client_play_stats('97000000-0000-4000-8000-000000000002','laser-tag',true)$q$, 'Staff can load game-specific base stats');
 select lives_ok($q$update public.sessions set venue_key='cafe-des-stagiaires' where id='97000000-0000-4000-8000-000000000020'$q$,'Authorized staff can move the reservation');
 reset role;
 select is((select venue_key from private.arena_reservations where session_id='97000000-0000-4000-8000-000000000020'),'cafe-des-stagiaires','Authorized venue change still updates atomic allocation');

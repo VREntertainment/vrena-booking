@@ -65,7 +65,7 @@ export type OperationsActionContext = {
   setPaymentOrderId: React.Dispatch<React.SetStateAction<string | null>>
   resolvedLanguage: import("../../lib/staff/types").StaffConsoleLanguage
   orderPaymentsByOrderId: Map<string, import("../../lib/staff/types").StaffOrderPayment[]>
-  consumeStaffRateLimit: (action: "login_attempt" | "otp_request" | "join_leave" | "booking_attempt" | "admin_destructive" | "password_reset" | "invite_player" | "session_message" | "customer_invite" | "voucher_quote" | "staff_config_write", subject: string) => Promise<boolean>
+  consumeStaffRateLimit: (action: "login_attempt" | "otp_request" | "booking_attempt" | "admin_destructive" | "password_reset" | "customer_invite" | "voucher_quote" | "staff_config_write", subject: string) => Promise<boolean>
   operationSessions: import("../../lib/staff/types").StaffOperationSession[]
   games: import("../../lib/staff/types").StaffGame[]
   currentTab: import("../../lib/staff/types").StaffTab

@@ -10,56 +10,12 @@ type CalendarSession = {
   notes?: string | null
 }
 
-export async function shareBookingLink({
-  key,
-  title,
-  path = '',
-  language,
-  linkCopiedText,
-  onCreateStatus,
-  onSharedKey,
-}: {
-  key: string
-  title: string
-  path?: string
-  language: LanguageCode
-  linkCopiedText: string
-  onCreateStatus: (status: string) => void
-  onSharedKey: (updater: string | ((current: string) => string)) => void
-}) {
-  const target = new URL(`${window.location.pathname}${path}`, window.location.origin)
-  target.searchParams.set('lang', language)
-  const url = target.href
-
-  try {
-    if (navigator.share) {
-      await navigator.share({ title, text: title, url })
-    } else {
-      await navigator.clipboard?.writeText(url)
-    }
-    onSharedKey(key)
-    onCreateStatus(linkCopiedText)
-    window.setTimeout(() => onSharedKey((current) => (current === key ? '' : current)), 1400)
-  } catch {
-    // Native share is often cancelled by users; no error message needed.
-  }
-}
-
 export function notifyBookingSession(session: CalendarSession, message: string, language: LanguageCode) {
   if (typeof window === 'undefined' || !('Notification' in window) || Notification.permission !== 'granted') return
 
   new Notification('VRena', {
     body: `${message}: ${session.name} · ${formatShortDate(session.date, language)} ${session.start_time.slice(0, 5)}`,
     tag: `vrena-${session.id}-${message}`,
-  })
-}
-
-export function notifyBookingInvite(session: CalendarSession, invitationReceivedText: string, language: LanguageCode) {
-  if (typeof window === 'undefined' || !('Notification' in window) || Notification.permission !== 'granted') return
-
-  new Notification('VRena', {
-    body: `${invitationReceivedText}: ${session.name} · ${formatShortDate(session.date, language)} ${session.start_time.slice(0, 5)}`,
-    tag: `vrena-invite-${session.id}`,
   })
 }
 

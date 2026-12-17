@@ -7,12 +7,10 @@ import { useEffect, useMemo, useState } from 'react'
 import { games } from '../lib/bookingStaticData'
 import type { LanguageCode } from '../lib/i18n/languages'
 import {
-  initialLeaderboardQuery,
-  leaderboardPlayerFromRpcRow,
-  leaderboardRpcArgs,
-  type LeaderboardRpcRow,
-} from '../lib/leaderboard'
-import type { LeaderboardPlayer } from './LeaderboardPanel'
+  clientStatsFromRow,
+  type ClientStatsRow,
+} from '../lib/staffPlayerStats'
+import type { StaffPlayerStats } from '../lib/staffPlayerStats'
 
 export type StaffPlayerStatFields = {
   sessionsJoined: string
@@ -49,7 +47,7 @@ type StaffPlayerStatsEditorProps = {
   onDraftChange?: (draft: StaffPlayerStatsDraft | null, dirty: boolean) => void
   onLoadingChange?: (loading: boolean) => void
   onSaved: () => void
-  player: LeaderboardPlayer
+  player: StaffPlayerStats
 }
 
 const emptyFields = (): StaffPlayerStatFields => ({
@@ -177,13 +175,13 @@ const additiveLinkedFields: Array<keyof StaffPlayerStatFields> = [
 ]
 
 function calculatedField(
-  player: LeaderboardPlayer | undefined,
+  player: StaffPlayerStats | undefined,
   field: keyof StaffPlayerStatFields,
 ) {
   if (!player) return 0
   if (field === 'bestScore') return player.bestByGame[0]?.score ?? 0
   if (field === 'bestEscapeDurationSeconds') return player.bestEscapeDurationSeconds ?? 0
-  const value = player[field as keyof LeaderboardPlayer]
+  const value = player[field as keyof StaffPlayerStats]
   return typeof value === 'number' && Number.isFinite(value) ? value : 0
 }
 
@@ -196,8 +194,8 @@ function fieldNumber(value: string, fallback: number) {
 function linkedOverallFields(
   currentOverall: StaffPlayerStatFields,
   nextGameFields: Record<string, StaffPlayerStatFields>,
-  calculatedByScope: Record<string, LeaderboardPlayer>,
-  player: LeaderboardPlayer,
+  calculatedByScope: Record<string, StaffPlayerStats>,
+  player: StaffPlayerStats,
 ) {
   const linked = { ...currentOverall }
 
@@ -292,7 +290,7 @@ export default function StaffPlayerStatsEditor({
 }: StaffPlayerStatsEditorProps) {
   const text = language === 'vi' ? copy.vi : copy.en
   const [activeGameId, setActiveGameId] = useState<string>(games[0]?.id || '')
-  const [calculatedByScope, setCalculatedByScope] = useState<Record<string, LeaderboardPlayer>>({
+  const [calculatedByScope, setCalculatedByScope] = useState<Record<string, StaffPlayerStats>>({
     overall: player,
   })
   const [overall, setOverall] = useState<StaffPlayerStatFields>(() => emptyFields())
@@ -318,24 +316,15 @@ export default function StaffPlayerStatsEditor({
           supabase.rpc('staff_get_player_stat_overrides', {
             p_profile_id: player.profileId,
           }),
-          supabase.rpc(
-            'get_leaderboard_players_page_v2',
-            leaderboardRpcArgs(
-              initialLeaderboardQuery(),
-              0,
-              1,
-              player.profileId,
-            ),
-          ),
-          ...games.map((game) => supabase.rpc(
-            'get_leaderboard_players_page_v2',
-            leaderboardRpcArgs(
-              { ...initialLeaderboardQuery(), gameId: game.id },
-              0,
-              1,
-              player.profileId,
-            ),
-          )),
+          supabase.rpc('staff_get_client_play_stats', {
+            p_profile_id: player.profileId,
+            p_calculated: true,
+          }),
+          ...games.map((game) => supabase.rpc('staff_get_client_play_stats', {
+            p_profile_id: player.profileId,
+            p_game_id: game.id,
+            p_calculated: true,
+          })),
         ])
 
         if (overrideResult.error) throw overrideResult.error
@@ -345,11 +334,11 @@ export default function StaffPlayerStatsEditor({
         const overrideRows = Array.isArray(payload.overrides) ? payload.overrides : []
         const overridesByScope = new Map(overrideRows.map((row) => [row.scope, row]))
         const overallRow = !overallResult?.error && Array.isArray(overallResult?.data)
-          ? (overallResult.data as LeaderboardRpcRow[])[0]
+          ? (overallResult.data as ClientStatsRow[])[0]
           : null
-        const nextCalculated: Record<string, LeaderboardPlayer> = {
+        const nextCalculated: Record<string, StaffPlayerStats> = {
           overall: overallRow
-            ? leaderboardPlayerFromRpcRow(overallRow, player.displayName)
+            ? clientStatsFromRow(overallRow, player.displayName)
             : player,
         }
         const nextGameFields: Record<string, StaffPlayerStatFields> = {}
@@ -357,9 +346,9 @@ export default function StaffPlayerStatsEditor({
         games.forEach((game, index) => {
           const result = gameResults[index]
           const row = !result?.error && Array.isArray(result?.data)
-            ? (result.data as LeaderboardRpcRow[])[0]
+            ? (result.data as ClientStatsRow[])[0]
             : null
-          if (row) nextCalculated[game.id] = leaderboardPlayerFromRpcRow(row, player.displayName)
+          if (row) nextCalculated[game.id] = clientStatsFromRow(row, player.displayName)
           nextGameFields[game.id] = fieldsFromOverride(overridesByScope.get(game.id))
         })
 

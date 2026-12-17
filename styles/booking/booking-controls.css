@@ -48,7 +48,7 @@
   text-align: right;
 }
 
-.app .reminder-strip, .app .waitlist-panel {
+.app .reminder-strip {
   display: grid;
   gap: 8px;
   padding: 10px 12px;
@@ -100,196 +100,10 @@
   }
 }
 
-.app .waitlist-position {
-  margin: 0;
-}
-
-.app .network-panel, .app .session-comms {
-  display: grid;
-  gap: 10px;
-  padding: 10px 12px;
-  border: 1px solid var(--vrena-neutral-300);
-  border-radius: 8px;
-  background: var(--vrena-neutral-50);
-}
-
-.app .invite-scroll {
-  display: flex;
-  gap: 8px;
-  overflow-x: auto;
-  padding-bottom: 2px;
-}
-
-.app .invite-chip {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  align-items: center;
-  gap: 4px 8px;
-  min-width: 132px;
-  border: 1px solid var(--vrena-neutral-300);
-  border-radius: 8px;
-  background: var(--vrena-white);
-  color: var(--vrena-neutral-950);
-  text-align: left;
-}
-
-.app .invite-chip small {
-  grid-column: 2;
-  color: var(--vrena-purple-500);
-  font-weight: 800;
-}
-
-.app .network-head {
-  align-items: center;
-}
-
-.app .network-actions {
-  display: inline-flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 8px;
-  flex: 0 0 auto;
-}
-
-.app .session-network-share,
-.app .session-invite-share {
-  width: 36px;
-  height: 36px;
-}
-
-.app .session-network-share .share-symbol-icon,
-.app .session-invite-share .share-symbol-icon {
-  width: 24px;
-  height: 24px;
-}
-
-.app .session-invite-modal {
-  width: min(520px, 100%);
-  max-height: min(680px, calc(100vh - 36px));
-  overflow: hidden;
-}
-
-.app .session-invite-modal-head {
-  padding-right: 34px;
-}
-
-.app .session-invite-modal-head h3 {
-  margin: 0;
-}
-
-.app .session-invite-modal-head p {
-  margin: 4px 0 0;
-}
-
-.app .session-invite-share {
-  margin: 4px 0 8px;
-}
-
-.app .invite-search-results {
-  display: grid;
-  gap: 7px;
-  max-height: min(390px, 52vh);
-  overflow-y: auto;
-  padding-right: 2px;
-}
-
-.app .invite-result-row {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 9px;
-  min-height: 48px;
-  border: 1px solid color-mix(in srgb, var(--vrena-neutral-950) 10%, transparent);
-  border-radius: 8px;
-  background: var(--vrena-neutral-50);
-  color: var(--vrena-neutral-950);
-  padding: 7px 9px;
-  text-align: left;
-}
-
-.app .invite-result-copy {
-  display: grid;
-  min-width: 0;
-  gap: 2px;
-}
-
-.app .invite-result-copy strong,
-.app .invite-result-copy small {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.app .invite-result-copy small {
-  color: var(--vrena-neutral-600);
-  font-size: 12px;
-  font-weight: 750;
-}
-
-.app .invite-result-row > small {
-  color: var(--vrena-purple-500);
-  font-size: 12px;
-  font-weight: 900;
-}
-
-.app .message-compose {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 8px;
-}
-
-.app .club-card-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 8px;
-}
-
-.app .club-message-channels {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-}
-
-.app .club-message-channel {
-  display: grid;
-  gap: 8px;
-  align-content: start;
-  padding: 10px;
-  border: 1px solid var(--vrena-neutral-200);
-  border-radius: 8px;
-  background: var(--vrena-white);
-}
-
-.app .message-channel-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.app .message-channel-head small,
 .app .character-count {
   color: var(--vrena-neutral-600);
   font-size: 0.82rem;
   font-weight: 800;
-}
-
-.app .club-message-compose {
-  align-items: stretch;
-}
-
-.app .club-message-compose textarea {
-  min-height: 58px;
-  resize: vertical;
-}
-
-.app .club-message-send-button {
-  display: inline-grid;
-  place-items: center;
-  width: 56px;
-  min-width: 56px;
-  padding: 0;
 }
 
 .app .character-count {
@@ -298,10 +112,6 @@
 
 .app .character-count.over-limit {
   color: var(--vrena-red-700);
-}
-
-.app .club-message-list {
-  max-height: 170px;
 }
 
 .app .message-list {
@@ -329,52 +139,6 @@
 
 .app .message-list::-webkit-scrollbar-track {
   background: transparent;
-}
-
-.app .session-message {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: start;
-  gap: 7px;
-  padding: 7px;
-  border: 1px solid var(--vrena-neutral-200);
-  border-radius: 8px;
-  background: var(--vrena-white);
-}
-
-.app .session-message.announcement {
-  border-color: var(--vrena-purple-200);
-  background: var(--vrena-purple-50);
-}
-
-.app .session-message.own-message {
-  grid-template-columns: minmax(0, 1fr) auto;
-  margin-left: clamp(18px, 8vw, 72px);
-  border-color: var(--vrena-neutral-300);
-  background: var(--vrena-neutral-50);
-}
-
-.app .session-message.announcement.own-message {
-  border-color: var(--vrena-purple-200);
-  background: var(--vrena-purple-50);
-}
-
-.app .session-message.own-message .message-avatar {
-  grid-column: 2;
-}
-
-.app .session-message .message-body {
-  min-width: 0;
-}
-
-.app .session-message.own-message .message-body {
-  grid-column: 1;
-  grid-row: 1;
-}
-
-.app .session-message p {
-  margin: 2px 0 0;
-  color: var(--vrena-neutral-700);
 }
 
 .app .message-translation-row {
@@ -423,23 +187,11 @@
   text-decoration: underline;
 }
 
-.app .session-message.own-message p {
-  text-align: right;
-}
-
-.app .session-message.own-message .message-translation-row {
-  justify-content: flex-end;
-}
-
 .app .message-meta-row {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 6px;
-}
-
-.app .session-message.own-message .message-meta-row {
-  justify-content: flex-end;
 }
 
 .app .moderation-badge {
@@ -469,223 +221,6 @@
   margin-top: 8px;
 }
 
-.app .follow-button {
-  margin-top: 8px;
-}
-
-.app .club-drawer-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 90;
-  display: grid;
-  place-items: end center;
-  padding: 20px;
-  background: color-mix(in srgb, var(--vrena-neutral-950) 34%, transparent);
-}
-
-.app .club-drawer {
-  width: min(860px, 100%);
-  max-height: min(78vh, 760px);
-  overflow-y: auto;
-  display: grid;
-  gap: 14px;
-  border: 1px solid color-mix(in srgb, var(--vrena-neutral-950) 12%, transparent);
-  border-radius: 14px 14px 8px 8px;
-  background: var(--vrena-white);
-  padding: 16px;
-  box-shadow: 0 28px 80px color-mix(in srgb, var(--vrena-neutral-900) 22%, transparent);
-  animation: drawerUp 180ms ease-out;
-}
-
-.app .club-page {
-  gap: 12px;
-  width: min(980px, 100%);
-}
-
-.app .club-hero {
-  position: relative;
-  min-height: 156px;
-  overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--vrena-neutral-950) 10%, transparent);
-  border-radius: 10px;
-  background:
-    linear-gradient(135deg, var(--club-theme-soft, color-mix(in srgb, var(--vrena-cyan-700) 14%, transparent)), color-mix(in srgb, var(--vrena-cyan-500) 8%, transparent)),
-    var(--vrena-neutral-100);
-}
-
-.app .club-hero img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.app .club-hero.has-banner::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(90deg, color-mix(in srgb, var(--vrena-neutral-950) 76%, transparent), color-mix(in srgb, var(--vrena-neutral-950) 20%, transparent));
-}
-
-.app .club-hero-content {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  min-height: 156px;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 16px;
-}
-
-.app .club-hero.has-banner .club-hero-content,
-.app .club-hero.has-banner .club-hero-content .row-meta span,
-.app .club-hero.has-banner .club-motto {
-  color: var(--vrena-white);
-}
-
-.app .club-banner-empty {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  gap: 5px;
-  padding: 16px;
-  text-align: center;
-  color: var(--vrena-neutral-600);
-}
-
-.app .club-banner-empty strong {
-  color: var(--vrena-neutral-950);
-  font-size: 18px;
-}
-
-.app .club-banner-empty span {
-  font-size: 12px;
-  font-weight: 800;
-}
-
-.app .club-motto {
-  color: var(--club-theme, var(--vrena-mode-accent));
-  font-weight: 900;
-}
-
-.app .club-description {
-  border-left: 3px solid var(--club-theme, var(--vrena-mode-accent));
-  padding-left: 10px;
-}
-
-.app .club-invite-box,
-.app .club-member-row {
-  border: 1px solid color-mix(in srgb, var(--vrena-neutral-950) 10%, transparent);
-  border-radius: 10px;
-  background: var(--club-theme-faint, color-mix(in srgb, var(--vrena-cyan-700) 7%, transparent));
-}
-
-.app .club-invite-box {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto;
-  align-items: center;
-  gap: 8px;
-  padding: 10px;
-}
-
-.app .club-invite-box span {
-  color: var(--vrena-neutral-600);
-  font-weight: 800;
-}
-
-.app .club-invite-box strong {
-  font-size: 18px;
-  letter-spacing: 0.08em;
-}
-
-.app .club-page-tabs {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  width: 100%;
-}
-
-.app .club-tab-panel {
-  display: grid;
-  gap: 12px;
-}
-
-.app .club-hall-panel .leaderboard-section {
-  box-shadow: none;
-}
-
-.app .club-hall-panel .compact-leaderboard-head,
-.app .club-tab-toolbar {
-  display: flex;
-  justify-content: flex-end;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 0;
-}
-
-.app .club-member-list {
-  display: grid;
-  gap: 8px;
-}
-
-.app .club-member-row {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) minmax(132px, auto) auto auto;
-  align-items: center;
-  gap: 9px;
-  padding: 9px;
-}
-
-.app .club-member-main {
-  display: grid;
-  gap: 3px;
-  min-width: 0;
-}
-
-.app .club-member-main strong {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.app .club-settings-grid textarea {
-  min-height: 82px;
-}
-
-.app .club-banner-field {
-  display: grid;
-  gap: 7px;
-}
-
-.app .club-banner-upload {
-  position: relative;
-  display: grid;
-  place-items: center;
-  min-height: 140px;
-  overflow: hidden;
-  border: 1px dashed color-mix(in srgb, var(--vrena-cyan-700) 34%, transparent);
-  border-radius: 10px;
-  background: var(--club-theme-faint, color-mix(in srgb, var(--vrena-cyan-700) 7%, transparent));
-  color: var(--vrena-neutral-600);
-  font-weight: 900;
-  text-align: center;
-}
-
-.app .club-banner-upload img {
-  width: 100%;
-  height: 180px;
-  object-fit: cover;
-}
-
-.app .club-banner-upload input {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  cursor: pointer;
-}
-
 .app .compact-segmented {
   width: fit-content;
 }
@@ -705,53 +240,12 @@
   padding-top: 12px;
 }
 
-.app .club-action-row {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.app .club-action-row .create-button {
-  width: auto;
-  min-width: min(220px, 100%);
-  margin-top: 0;
-}
-
-.app .club-action-row .club-leave-button {
-  background: color-mix(in srgb, var(--vrena-red-700) 8%, transparent);
-  color: var(--vrena-red-700);
-  border-color: color-mix(in srgb, var(--vrena-red-700) 24%, transparent);
-}
-
 .app .drawer-days {
   position: static;
   width: 100%;
   max-width: 100%;
   border-radius: 999px;
   box-shadow: none;
-}
-
-.app .club-session-preview {
-  border: 1px solid color-mix(in srgb, var(--vrena-neutral-950) 10%, transparent);
-  border-radius: 8px;
-  background: var(--vrena-white);
-  padding: 8px;
-  transition: transform 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
-}
-
-.app .club-session-preview:hover {
-  border-color: color-mix(in srgb, var(--vrena-cyan-700) 22%, transparent);
-  box-shadow: 0 10px 24px color-mix(in srgb, var(--vrena-neutral-900) 8%, transparent);
-  transform: translateY(-1px);
-}
-
-.app .club-session-card {
-  grid-template-columns: 50px minmax(0, 1fr) auto;
-}
-
-.app .club-session-actions {
-  align-self: center;
 }
 
 @keyframes drawerUp {
@@ -821,7 +315,7 @@
 }
 
 @supports (content-visibility: auto) {
-  .app .list > .session, .app .mini-session-list > .mini-session, .app .club-list > .club-card, .app .message-list > .session-message, .app .club-session-preview {
+  .app .list > .session, .app .mini-session-list > .mini-session {
     content-visibility: auto;
     contain-intrinsic-size: 160px;
   }
@@ -836,14 +330,6 @@
 
   .app .mini-session-list > .mini-session {
     contain-intrinsic-size: 96px;
-  }
-
-  .app .club-list > .club-card {
-    contain-intrinsic-size: 260px;
-  }
-
-  .app .message-list > .session-message {
-    contain-intrinsic-size: 72px;
   }
 }
 
@@ -880,14 +366,6 @@
   background: var(--vrena-neutral-950);
   color: var(--vrena-white);
   box-shadow: 0 8px 20px color-mix(in srgb, var(--vrena-neutral-900) 14%, transparent);
-}
-
-.app .sub-tabs.club-page-tabs {
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  gap: 8px;
 }
 
 .app .session-tariff-link {

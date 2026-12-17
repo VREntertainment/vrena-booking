@@ -2,51 +2,19 @@
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
-import { CUSTOMER_SOCIAL_FEATURES_ENABLED } from '../lib/customerExperience'
 import { bookingExperienceCopy } from '../lib/bookingExperienceCopy'
 import { accountDetailsCopy } from '../lib/accountDetailsCopy'
 import NextImage from 'next/image'
-import {
-  Bell,
-  CalendarDays,
-  Check,
-  Copy,
-  Eye,
-  EyeOff,
-  ExternalLink,
-  KeyRound,
-  LockKeyhole,
-  Mail,
-  Phone,
-  ScanLine,
-  ShieldCheck,
-  Settings,
-  Trash2,
-  Trophy,
-  UserRound,
-} from 'lucide-react'
+import { Bell, CalendarDays, Check, Copy, Eye, EyeOff, ExternalLink, KeyRound, LockKeyhole, ScanLine, ShieldCheck, Settings, Trash2, Trophy, UserRound } from 'lucide-react'
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
-import { avatarColors, avatarEmojis, avatarTextColors } from '../lib/bookingStaticData'
-import { vrenaPalette } from '../lib/theme/vrenaPalette'
-import {
-  ANONYMOUS_MASK_COLOR,
-  ANONYMOUS_MASK_EMOJI,
-  ANONYMOUS_MASK_TEXT_COLOR,
-  MAX_DISPLAY_NAME_LENGTH,
-  compactInitials,
-  displayName,
-  formatShortDate,
-  limitDisplayName,
-  limitMotto,
-  normalizeProfileGender,
-} from '../lib/bookingWidgetDomain'
+
+import { MAX_DISPLAY_NAME_LENGTH, compactInitials, displayName, formatShortDate, limitDisplayName } from '../lib/bookingWidgetDomain'
 import CustomerPaymentVouchers from './CustomerPaymentVouchers'
 import AccountBookings, { accountBookingLabels } from './AccountBookings'
 import AppLoadingState from './AppLoadingState'
 import CountryCodePicker from './CountryCodePicker'
 import ContactChannels from './ContactChannels'
 import { shouldSkipImageOptimization } from './AvatarNode'
-import ProfileAchievementsPanel from './ProfileAchievementsPanel'
 import ProfileAuthView from './ProfileAuthView'
 import PhoneFirstLoginPanel from './PhoneFirstLoginPanel'
 import ShortDateInput from './ShortDateInput'
@@ -66,7 +34,6 @@ const MFA_CHALLENGE_CODE_LENGTH = 6
 
 function ButtonIconText({ children, icon }: { children: ReactNode; icon: ReactNode }) {
 
-
   return (
     <span className="button-icon-text">
       {icon}
@@ -83,7 +50,7 @@ function scrollToMfaElement(element: HTMLElement | null) {
 }
 
 export default function BookingProfileView({ context }: { context: any }) {
-  const [profileSubTab, setProfileSubTab] = useState<'bookings' | 'achievements' | 'settings'>('bookings')
+  const [profileSubTab, setProfileSubTab] = useState<'bookings' | 'loyalty' | 'settings'>('bookings')
   const mfaSecurityRef = useRef<HTMLDivElement>(null)
   const mfaEnrollmentRef = useRef<HTMLDivElement>(null)
   const {
@@ -92,18 +59,15 @@ export default function BookingProfileView({ context }: { context: any }) {
     authMode,
     authStep,
     avatarColor,
-    avatarColorDraft,
     avatarEmoji,
     avatarInitials,
     avatarMode,
     avatarPreview,
     avatarTextColor,
-    avatarTextColorDraft,
     beginTotpEnrollment,
     canAccessStaffConsole,
     captchaContainerRef,
     consentWaiverUrl,
-    chooseAvatarMode,
     confirmTotpEnrollment,
     continueAuthFromEmail,
     deleteMyAccount,
@@ -122,7 +86,6 @@ export default function BookingProfileView({ context }: { context: any }) {
     isPhoneSetupSaving,
     isRecoveryMode,
     isResettingPassword,
-    isSavingAnonymousMode,
     isSavingProfile,
     isTeenMinorProfile,
     isUnder13Profile,
@@ -135,47 +98,34 @@ export default function BookingProfileView({ context }: { context: any }) {
     mfaRequired,
     mfaStatus,
     mfaVerifyCode,
-    mySessions,
     newPassword,
     passkeyButtonRef,
     personalDataConsent,
     phoneSetupEmail,
     phoneSetupRequired,
     phoneSetupSentTo,
-    playerStats,
     privacyPolicyUrl,
     profile,
     profileBirthday,
     profileCountryCode,
     profileEmail,
-    profileGender,
-    profileMotto,
     profileName,
     profileSurname,
     profileNickname,
     profilePassword,
-    profilePastSessions,
     profilePhone,
     profileStatus,
-    profileUpcomingSessions,
     registerPasskey,
     rememberFailedAvatarUrl,
     rememberLogin,
-    replayOnboardingTour,
-    scheduleReturnReminder,
     removeTotpFactor,
     resetCaptcha,
     saveProfile,
     sendPasswordReset,
     sendPhoneSetupEmail,
     setActiveView,
-    setAnonymousConfirmOpen,
     setAuthMode,
     setAuthStep,
-    setAvatarColorDraft,
-    setAvatarEmoji,
-    setAvatarInitials,
-    setAvatarTextColorDraft,
     setMarketingConsent,
     setMfaChallengeCode,
     setMfaEnrollment,
@@ -188,8 +138,6 @@ export default function BookingProfileView({ context }: { context: any }) {
     setProfileBirthday,
     setProfileCountryCode,
     setProfileEmail,
-    setProfileGender,
-    setProfileMotto,
     setProfileName,
     setProfileSurname,
     setProfileNickname,
@@ -205,16 +153,11 @@ export default function BookingProfileView({ context }: { context: any }) {
     staffMfaEnrollmentRequired,
     termsConditionsUrl,
     text,
-    updateAnonymousMode,
     updateAuthMode,
-    updateAvatarColor,
-    updateAvatarColorDraft,
-    updateAvatarTextColor,
-    updateAvatarTextColorDraft,
     updateMarketingConsent,
     updatePasswordFromRecovery,
     userId,
-    verifyMfaChallenge
+    verifyMfaChallenge,
   } = context
 
   const profileTabs = profileTabCopy[language as keyof typeof profileTabCopy] ?? profileTabCopy.en
@@ -253,21 +196,6 @@ export default function BookingProfileView({ context }: { context: any }) {
     const frameId = window.requestAnimationFrame(() => scrollToMfaElement(mfaEnrollmentRef.current))
     return () => window.cancelAnimationFrame(frameId)
   }, [mfaEnrollment])
-
-  const profileCompletionSteps = [
-    { done: Boolean(profile), label: text.profileStepAccount },
-    { done: Boolean(profileName.trim()), label: text.profileStepName },
-    { done: Boolean(profileBirthday), label: text.profileStepBirthday },
-    { done: Boolean(profileNickname.trim()), label: text.profileStepNickname },
-    {
-      done: Boolean(avatarPreview || profile?.avatar_url || profile?.avatar_emoji || avatarInitials.trim()),
-      label: text.profileStepAvatar,
-    },
-    { done: ((profilePastSessions?.length ?? 0) + (profileUpcomingSessions?.length ?? 0)) > 0, label: text.profileStepFirstBooking },
-  ]
-  const completedProfileSteps = profileCompletionSteps.filter((step) => step.done).length
-  const profileCompletionPercent = Math.round((completedProfileSteps / profileCompletionSteps.length) * 100)
-  const nextProfileStep = profileCompletionSteps.find((step) => !step.done)
 
   if (phoneSetupRequired) {
     return (
@@ -358,7 +286,7 @@ export default function BookingProfileView({ context }: { context: any }) {
               </div>
             )}
 
-            {profile && !CUSTOMER_SOCIAL_FEATURES_ENABLED && <div className="account-booking-heading">
+            {profile && <div className="account-booking-heading">
               <h2>{bookingExperienceCopy(language).account}</h2>
               <button className="primary" type="button" onClick={() => setActiveView('tickets')}>{bookingExperienceCopy(language).book}</button>
             </div>}
@@ -368,12 +296,12 @@ export default function BookingProfileView({ context }: { context: any }) {
                   <ButtonIconText icon={<CalendarDays aria-hidden="true" size={17} />}>{accountBookingLabels[language as keyof typeof accountBookingLabels]}</ButtonIconText>
                 </button>
                 <button
-                  aria-pressed={profileSubTab === 'achievements'}
-                  className={profileSubTab === 'achievements' ? 'active' : ''}
-                  onClick={() => setProfileSubTab('achievements')}
+                  aria-pressed={profileSubTab === 'loyalty'}
+                  className={profileSubTab === 'loyalty' ? 'active' : ''}
+                  onClick={() => setProfileSubTab('loyalty')}
                   type="button"
                 >
-                  <ButtonIconText icon={<Trophy aria-hidden="true" size={17} />}>{CUSTOMER_SOCIAL_FEATURES_ENABLED ? profileTabs.achievements : bookingExperienceCopy(language).loyalty}</ButtonIconText>
+                  <ButtonIconText icon={<Trophy aria-hidden="true" size={17} />}>{bookingExperienceCopy(language).loyalty}</ButtonIconText>
                 </button>
                 <button
                   aria-pressed={profileSubTab === 'settings'}
@@ -388,51 +316,19 @@ export default function BookingProfileView({ context }: { context: any }) {
 
             {profile && profileSubTab === 'bookings' ? (
               <><AccountBookings userId={userId} language={language} text={text} /><CustomerPaymentVouchers key={userId} customerId={userId} language={language} /></>
-            ) : profile && profileSubTab === 'achievements' ? (
-              !CUSTOMER_SOCIAL_FEATURES_ENABLED ? <section className="account-loyalty" aria-label={text.ticketLoyaltyBalance}>
+            ) : profile && profileSubTab === 'loyalty' ? (
+              <section className="account-loyalty" aria-label={text.ticketLoyaltyBalance}>
                 <span className="account-loyalty-icon"><Trophy aria-hidden="true" size={28} /></span>
                 <h2>{text.ticketLoyaltyBalance}</h2>
                 <strong className="account-loyalty-balance">{Number(profile.loyalty_points_total || 0).toLocaleString(language)}</strong>
                 <p className="muted">{text.sessionTariffLoyaltyText}</p>
                 <button className="primary" onClick={() => setActiveView('tickets')} type="button">{bookingExperienceCopy(language).book}</button>
-              </section> : <ProfileAchievementsPanel
-                language={language}
-                mySessions={mySessions}
-                onJoinSession={() => setActiveView('sessions')}
-                onScheduleReturnReminder={scheduleReturnReminder}
-                playerStats={playerStats}
-                profile={profile}
-                text={text}
-                userId={userId}
-              />
+              </section>
             ) : (
               <>
             {profile && (
               <>
-                {CUSTOMER_SOCIAL_FEATURES_ENABLED && <section className="profile-completion-card" aria-label={text.profileCompletionTitle}>
-                  <div className="profile-completion-head">
-                    <div>
-                      <strong>{text.profileCompletionTitle}</strong>
-                      <span>{nextProfileStep ? text.profileCompletionBody : text.profileCompletionComplete}</span>
-                    </div>
-                    <b>{profileCompletionPercent}%</b>
-                  </div>
-                  <span className="rank-progress-track" aria-hidden="true">
-                    <span style={{ width: `${profileCompletionPercent}%` }} />
-                  </span>
-                  <div className="profile-completion-footer">
-                    <span>
-                      {text.profileCompletionSteps
-                        .replace('{done}', String(completedProfileSteps))
-                        .replace('{total}', String(profileCompletionSteps.length))}
-                    </span>
-                    {nextProfileStep && (
-                      <span>
-                        {text.profileCompletionNext.replace('{step}', nextProfileStep.label)}
-                      </span>
-                    )}
-                  </div>
-                </section>}
+
                 <div className="action-row profile-save-actions profile-settings-actions">
                   <button
                     className={[
@@ -481,7 +377,7 @@ export default function BookingProfileView({ context }: { context: any }) {
               !profile && (authMode === 'login' || authMode === 'create' || authMode === 'reset' || isRecoveryMode) ? 'login-profile-form' : '',
               !profile && authMode === 'create' ? 'create-profile-form' : '',
             ].join(' ').trim()} hidden={mfaRequired}>
-              {!CUSTOMER_SOCIAL_FEATURES_ENABLED && showProfileFields && (
+              {showProfileFields && (
                 <div className="account-photo-editor">
                   <div className="account-photo-preview" style={{ background: avatarColor, color: avatarTextColor }}>
                     {avatarMode === 'photo' && (avatarPreview || (profile?.avatar_url && !failedAvatarUrls.has(profile.avatar_url.trim()))) ? (
@@ -499,152 +395,7 @@ export default function BookingProfileView({ context }: { context: any }) {
                   </div>
                 </div>
               )}
-              {CUSTOMER_SOCIAL_FEATURES_ENABLED && showProfileFields && (
-                <div className={profile ? 'profile-photo-panel profile-account-hero' : 'profile-photo-panel'}>
-                  <label className="profile-photo-preview" style={{ background: profile?.anonymous_mode ? ANONYMOUS_MASK_COLOR : avatarColor, color: profile?.anonymous_mode ? ANONYMOUS_MASK_TEXT_COLOR : avatarTextColor }}>
-                    {profile?.anonymous_mode ? (
-                      <span className="avatar-emoji">{ANONYMOUS_MASK_EMOJI}</span>
-                    ) : avatarMode === 'photo' && (avatarPreview || (profile?.avatar_url && !failedAvatarUrls.has(profile.avatar_url.trim()))) ? (
-                      <NextImage
-                        src={avatarPreview || profile?.avatar_url || ''}
-                        alt=""
-                        width={112}
-                        height={112}
-                        unoptimized={shouldSkipImageOptimization(avatarPreview || profile?.avatar_url)}
-                        onError={() => rememberFailedAvatarUrl(avatarPreview || profile?.avatar_url)}
-                      />
-                    ) : avatarMode === 'emoji' ? (
-                      <span className="avatar-emoji">{avatarEmoji}</span>
-                    ) : avatarMode === 'initials' ? (
-                      <span className="avatar-text">{compactInitials(avatarInitials || displayName(profile))}</span>
-                    ) : (
-                      <span className="avatar-text">{compactInitials(displayName(profile))}</span>
-                    )}
-                    <input type="file" accept="image/jpeg,image/png,image/webp" onChange={handleAvatarChange} />
-                  </label>
-                  <div className="profile-identity-copy">
-                    <strong>{profile ? displayName(profile) : text.profilePhoto}</strong>
-                    <span>{text.uploadPhoto}</span>
-                    {profile && (
-                      <div className="profile-summary-pills" aria-label={text.playerProfile}>
-                        {profileEmail && (
-                          <span><Mail aria-hidden="true" size={13} /><span className="profile-summary-text">{profileEmail}</span></span>
-                        )}
-                        {profilePhone && (
-                          <span><Phone aria-hidden="true" size={13} /><span className="profile-summary-text">{profileCountryCode} {profilePhone}</span></span>
-                        )}
-                        {profileBirthday && (
-                          <span><CalendarDays aria-hidden="true" size={13} /><span className="profile-summary-text">{formatShortDate(profileBirthday, language)}</span></span>
-                        )}
-                      </div>
-                    )}
-                  </div>
-                  <div className="avatar-options">
-                    {profile && (
-                      <label className="profile-toggle-field anonymous-mode-toggle">
-                        <input
-                          checked={Boolean(profile.anonymous_mode)}
-                          disabled={isSavingAnonymousMode}
-                          onChange={(event) => {
-                            if (event.target.checked) {
-                              setAnonymousConfirmOpen(true)
-                              return
-                            }
-                            updateAnonymousMode(false)
-                          }}
-                          type="checkbox"
-                        />
-                        <span>
-                          <strong>{text.anonymousMode}</strong>
-                          <small>{text.anonymousModeHint}</small>
-                        </span>
-                      </label>
-                    )}
-                    <span>{text.avatarStyle}</span>
-                    <div className="segmented compact-segmented">
-                      <button className={avatarMode === 'photo' ? 'active' : ''} onClick={() => chooseAvatarMode('photo')} type="button">{text.usePhoto}</button>
-                      <button className={avatarMode === 'emoji' ? 'active' : ''} onClick={() => chooseAvatarMode('emoji')} type="button">{text.useEmoji}</button>
-                      <button className={avatarMode === 'initials' ? 'active' : ''} onClick={() => chooseAvatarMode('initials')} type="button">{text.useInitials}</button>
-                    </div>
-                    {avatarMode === 'emoji' && (
-                      <div className="emoji-row">
-                        {avatarEmojis.map((emoji) => (
-                          <button className={avatarEmoji === emoji ? 'active' : ''} key={emoji} onClick={() => setAvatarEmoji(emoji)} type="button">{emoji}</button>
-                        ))}
-                      </div>
-                    )}
-                    {avatarMode === 'initials' && (
-                      <input maxLength={2} value={avatarInitials} onChange={(event) => setAvatarInitials(compactInitials(event.target.value))} placeholder="VR" aria-label={text.avatarInitials} />
-                    )}
-                    {avatarMode !== 'photo' && (
-                      <>
-                        <div className="avatar-color-field">
-                          <div className="color-row" aria-label={text.avatarColor}>
-                            {avatarColors.map((color) => (
-                              <button
-                                className={avatarColor === color ? 'active' : ''}
-                                key={color}
-                                onClick={() => updateAvatarColor(color)}
-                                style={{ background: color }}
-                                type="button"
-                              />
-                            ))}
-                          </div>
-                          <div className="custom-color-row">
-                            <label>
-                              <span>{text.customColor}</span>
-                              <input type="color" value={avatarColor} onChange={(event) => updateAvatarColor(event.target.value)} />
-                            </label>
-                            <label className="hex-field">
-                              <span>{text.hexColor}</span>
-                              <input
-                                maxLength={7}
-                                value={avatarColorDraft}
-                                onBlur={() => setAvatarColorDraft(avatarColor)}
-                                onChange={(event) => updateAvatarColorDraft(event.target.value)}
-                                placeholder={vrenaPalette.purple[500]}
-                              />
-                            </label>
-                          </div>
-                        </div>
-                        {avatarMode === 'initials' && (
-                          <>
-                            <div className="avatar-color-field">
-                              <div className="color-row" aria-label={text.avatarTextColor}>
-                                {avatarTextColors.map((color) => (
-                                  <button
-                                    className={avatarTextColor === color ? 'active' : ''}
-                                    key={color}
-                                    onClick={() => updateAvatarTextColor(color)}
-                                    style={{ background: color }}
-                                    type="button"
-                                  />
-                                ))}
-                              </div>
-                              <div className="custom-color-row">
-                                <label>
-                                  <span>{text.avatarTextColor}</span>
-                                  <input type="color" value={avatarTextColor} onChange={(event) => updateAvatarTextColor(event.target.value)} />
-                                </label>
-                                <label className="hex-field">
-                                  <span>{text.hexColor}</span>
-                                  <input
-                                    maxLength={7}
-                                    value={avatarTextColorDraft}
-                                    onBlur={() => setAvatarTextColorDraft(avatarTextColor)}
-                                    onChange={(event) => updateAvatarTextColorDraft(event.target.value)}
-                                    placeholder={vrenaPalette.white}
-                                  />
-                                </label>
-                              </div>
-                            </div>
-                          </>
-                        )}
-                      </>
-                    )}
-                  </div>
-                </div>
-              )}
+
               {profile && showProfileFields && (
                 <div className="profile-card-section-title">
                   <UserRound aria-hidden="true" size={17} />
@@ -734,18 +485,7 @@ export default function BookingProfileView({ context }: { context: any }) {
                   />
                 </div>
               )}
-              {CUSTOMER_SOCIAL_FEATURES_ENABLED && showProfileFields && (
-                <div className="motto-field">
-                  <label>{text.profileMotto}</label>
-                  <input
-                    maxLength={20}
-                    value={profileMotto}
-                    onChange={(event) => setProfileMotto(limitMotto(event.target.value))}
-                    placeholder={text.profileMottoPlaceholder}
-                  />
-                  <p className="field-help">{text.profileMottoHelp}</p>
-                </div>
-              )}
+
               {(showProfileFields || (!profile && authMode === 'create' && authStep === 'credentials')) && (
                 <div className="birthday-field">
                   <label>{text.birthday} {!profile && <span className="required">*</span>}</label>
@@ -770,24 +510,7 @@ export default function BookingProfileView({ context }: { context: any }) {
                   )}
                 </div>
               )}
-              {CUSTOMER_SOCIAL_FEATURES_ENABLED && showProfileFields && (
-                <div className="gender-field">
-                  <label>{text.gender}</label>
-                  <select
-                    disabled={isUnder13Profile}
-                    value={isUnder13Profile ? '' : profileGender}
-                    onChange={(event) => setProfileGender(normalizeProfileGender(event.target.value))}
-                  >
-                    <option value="">{text.optional}</option>
-                    <option value="male">{text.genderMale}</option>
-                    <option value="female">{text.genderFemale}</option>
-                    <option value="non_binary">{text.genderNonBinary}</option>
-                    <option value="prefer_not_to_say">{text.genderPreferNotToSay}</option>
-                    <option value="self_describe">{text.genderSelfDescribe}</option>
-                  </select>
-                  {isUnder13Profile && <p className="field-help minor-policy-note">{text.under13GenderDisabled}</p>}
-                </div>
-              )}
+
               {activeAgeBand === 'minor' && (
                 <p className="minor-policy-note profile-age-policy-note">{text.minorConsentNotice}</p>
               )}
@@ -1037,9 +760,7 @@ export default function BookingProfileView({ context }: { context: any }) {
                       <ButtonIconText icon={<LockKeyhole aria-hidden="true" size={16} />}>{isResettingPassword ? text.saving : text.resetPassword}</ButtonIconText>
                     </button>
                   )}
-                  {CUSTOMER_SOCIAL_FEATURES_ENABLED && <button className="link-button" onClick={replayOnboardingTour} type="button">
-                    <ButtonIconText icon={<UserRound aria-hidden="true" size={16} />}>{text.takeTourAgain}</ButtonIconText>
-                  </button>}
+
                   {activeTotpFactor ? (
                     <button
                       aria-label={text.mfaDisable}

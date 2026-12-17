@@ -1,4 +1,3 @@
-import { CUSTOMER_SOCIAL_FEATURES_ENABLED } from '../lib/customerExperience'
 import { publicAppRoutes } from '../lib/appRoutes'
 
 type PublicRouteSeoContentProps = {
@@ -7,10 +6,7 @@ type PublicRouteSeoContentProps = {
 }
 
 const publicRouteLinks = [
-  { href: publicAppRoutes.sessions, label: 'Sessions' },
   { href: publicAppRoutes.tickets, label: 'Tickets' },
-  { href: publicAppRoutes.leaderboard, label: 'Hall of Fame' },
-  { href: publicAppRoutes.clubs, label: 'Clubs' },
 ]
 
 export default function PublicRouteSeoContent({ currentPath, title }: PublicRouteSeoContentProps) {
@@ -21,7 +17,7 @@ export default function PublicRouteSeoContent({ currentPath, title }: PublicRout
         <nav aria-label="VRena public pages">
           <ul>
             {publicRouteLinks
-              .filter(({ href }) => href !== currentPath && (CUSTOMER_SOCIAL_FEATURES_ENABLED || href === publicAppRoutes.tickets))
+              .filter(({ href }) => href !== currentPath)
               .map(({ href, label }) => (
                 <li key={href}>
                   <a href={href}>{label}</a>

@@ -8,7 +8,7 @@
   padding: 20px;
 }
 
-.app .section, .app .session, .app .club-card, .app .mini-session, .app .profile-chip, .app .profile-photo-panel, .app .login-modal, .app .club-drawer, .app .player-profile-panel, .app .tournament-panel, .app .match-card, .app .tournament-create-box, .app .club-session-preview, .app .public-leaderboard, .app .queue-board, .app .audit-log {
+.app .section, .app .session, .app .mini-session, .app .profile-chip, .app .profile-photo-panel, .app .login-modal, .app .player-profile-panel, .app .tournament-panel, .app .match-card, .app .tournament-create-box, .app .queue-board, .app .audit-log {
   border-radius: 10px;
   border-color: color-mix(in srgb, var(--vrena-neutral-950) 10%, transparent);
   box-shadow: 0 8px 22px color-mix(in srgb, var(--vrena-neutral-950) 4.5%, transparent);
@@ -101,7 +101,7 @@
   line-height: 1.12;
 }
 
-.app .compact-session-actions, .app .action-row, .app .manage-row, .app .join-row, .app .club-action-row {
+.app .compact-session-actions, .app .action-row, .app .manage-row, .app .join-row {
   align-items: center;
   gap: 7px;
 }
@@ -125,40 +125,6 @@
 .app .sub-tabs button {
   min-height: 36px;
   padding: 6px 14px;
-}
-
-.app .leaderboard-section {
-  display: grid;
-  gap: 12px;
-}
-
-.app .leaderboard-head {
-  align-items: flex-start;
-}
-
-.app .leaderboard-controls {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(170px, 1fr));
-  gap: 9px;
-  width: min(720px, 100%);
-}
-
-.app .leaderboard-controls label {
-  display: grid;
-  gap: 5px;
-  margin: 0;
-  font-size: 12px;
-  font-weight: 800;
-  color: var(--vrena-neutral-600);
-}
-
-.app .leaderboard-controls select {
-  width: 100%;
-}
-
-.app .leaderboard-search {
-  width: min(420px, 100%);
-  max-width: 100%;
 }
 
 .app .hall-gallery-card {
@@ -394,55 +360,6 @@
   transform: translateY(calc(-50% - 1px));
 }
 
-.app .leaderboard-club-pin {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(150px, 190px) auto;
-  gap: 8px;
-  align-items: end;
-  padding: 10px;
-  border: 1px solid color-mix(in srgb, var(--vrena-cyan-700) 18%, transparent);
-  border-radius: 10px;
-  background: var(--vrena-bg-soft);
-}
-
-.app .leaderboard-club-pin-copy {
-  display: grid;
-  gap: 2px;
-  min-width: 0;
-}
-
-.app .leaderboard-club-pin-copy strong {
-  font-size: 14px;
-  line-height: 1.2;
-}
-
-.app .leaderboard-club-pin-copy small,
-.app .leaderboard-club-pin-error {
-  color: var(--vrena-neutral-600);
-  font-size: 12px;
-  font-weight: 800;
-}
-
-.app .leaderboard-club-pin label {
-  display: grid;
-  gap: 5px;
-  margin: 0;
-  color: var(--vrena-neutral-600);
-  font-size: 12px;
-  font-weight: 800;
-}
-
-.app .leaderboard-club-pin input {
-  width: 100%;
-  min-height: 38px;
-  text-transform: uppercase;
-}
-
-.app .leaderboard-club-pin-error {
-  grid-column: 1 / -1;
-  color: var(--vrena-red-700);
-}
-
 .app .current-rank-card {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -513,14 +430,6 @@
   font-weight: 800;
 }
 
-.app .leaderboard-share-button {
-  grid-column: 2;
-  grid-row: 1;
-  justify-self: start;
-  align-self: center;
-  margin-top: 0;
-}
-
 .app .rank-mini span {
   display: inline-flex;
   align-items: center;
@@ -530,94 +439,6 @@
   background: color-mix(in srgb, var(--vrena-neutral-950) 6%, transparent);
 }
 
-.app .leaderboard-list {
-  display: grid;
-  gap: 8px;
-}
-
-.app .leaderboard-load-more {
-  align-items: center;
-  color: var(--muted);
-  display: flex;
-  justify-content: center;
-  min-height: 48px;
-}
-
-.app .leaderboard-row {
-  display: grid;
-  grid-template-columns: 48px calc(var(--avatar-sm) + 8px) minmax(0, 1fr) minmax(112px, auto);
-  gap: 12px;
-  align-items: center;
-  padding: 16px 12px 12px;
-  border: 1px solid color-mix(in srgb, var(--vrena-neutral-950) 10%, transparent);
-  border-radius: 10px;
-  background: var(--vrena-white);
-  box-shadow: 0 8px 22px color-mix(in srgb, var(--vrena-neutral-950) 4.5%, transparent);
-}
-
-.app .leaderboard-row.current-user {
-  border-color: color-mix(in srgb, var(--vrena-cyan-700) 34%, transparent);
-  background: linear-gradient(135deg, color-mix(in srgb, var(--vrena-cyan-500) 8%, transparent), color-mix(in srgb, var(--vrena-cyan-700) 10%, transparent)), var(--vrena-white);
-}
-
-.app .leaderboard-avatar-button {
-  justify-self: center;
-  z-index: 1;
-}
-
-.app .leaderboard-tier-badge {
-  position: absolute;
-  left: 50%;
-  top: -22px;
-  transform: translateX(-50%);
-  z-index: 6;
-  display: grid;
-  place-items: center;
-  width: max-content;
-  height: auto;
-  border-radius: 0;
-  background: transparent;
-  font-size: 28px;
-  line-height: 1;
-  filter: drop-shadow(0 2px 4px color-mix(in srgb, var(--vrena-neutral-900) 24%, transparent));
-  pointer-events: none;
-}
-
-.app .leaderboard-tier-badge.crown {
-  animation: leaderboardCrownBob 1.4s ease-in-out infinite;
-}
-
-@keyframes leaderboardCrownBob {
-  0%, 100% { transform: translateX(-50%) rotate(-8deg) translateY(0); }
-  50% { transform: translateX(-50%) rotate(8deg) translateY(-2px); }
-}
-
-.app .leaderboard-rank {
-  color: var(--vrena-neutral-600);
-  font-size: 18px;
-  font-weight: 900;
-  text-align: center;
-}
-
-.app .leaderboard-player-main {
-  display: grid;
-  gap: 7px;
-  min-width: 0;
-}
-
-.app .leaderboard-player-title {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  min-width: 0;
-}
-
-.app .leaderboard-player-title strong {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
 
 .app .rank-progress {
   display: grid;
@@ -701,25 +522,6 @@
   flex-wrap: wrap;
 }
 
-.app .leaderboard-metric {
-  display: grid;
-  gap: 3px;
-  justify-items: end;
-  min-width: 0;
-}
-
-.app .leaderboard-metric span {
-  color: var(--vrena-neutral-600);
-  font-size: 12px;
-  font-weight: 800;
-  text-align: right;
-}
-
-.app .leaderboard-metric strong {
-  font-size: 22px;
-  line-height: 1;
-}
-
 .app .tab, .app .segmented button, .app button.secondary, .app button.primary, .app .create-button {
   display: inline-flex;
   align-items: center;
@@ -790,7 +592,7 @@
   padding: 8px;
 }
 
-.app .profile-photo-panel, .app .confirm-game-panel, .app .tournament-create-box, .app .club-card, .app .mini-session, .app .match-card, .app .queue-board, .app .audit-log {
+.app .profile-photo-panel, .app .confirm-game-panel, .app .tournament-create-box, .app .mini-session, .app .match-card, .app .queue-board, .app .audit-log {
   padding: 12px;
 }
 
@@ -806,7 +608,7 @@
   gap: 6px;
 }
 
-.app .game-strip, .app .game-picker, .app .club-grid {
+.app .game-strip, .app .game-picker {
   gap: 10px;
 }
 
@@ -820,11 +622,11 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .app button:not(:disabled), .app .profile-chip, .app .session.clickable, .app .compact-session-card, .app .club-card.clickable, .app .mini-session.clickable, .app .game-card, .app .day-chip, .app .country-list button, .app .shop-contact a {
+  .app button:not(:disabled), .app .profile-chip, .app .session.clickable, .app .compact-session-card, .app .mini-session.clickable, .app .game-card, .app .day-chip, .app .country-list button, .app .shop-contact a {
     transition: transform 140ms ease, filter 140ms ease, box-shadow 140ms ease, background-color 140ms ease, border-color 140ms ease, color 140ms ease;
   }
 
-  .app button:hover:not(:disabled), .app .profile-chip:hover, .app .session.clickable:hover, .app .compact-session-card:hover, .app .club-card.clickable:hover, .app .mini-session.clickable:hover, .app .game-card:hover, .app .day-chip:hover, .app .country-list button:hover, .app .shop-contact a:hover {
+  .app button:hover:not(:disabled), .app .profile-chip:hover, .app .session.clickable:hover, .app .compact-session-card:hover, .app .mini-session.clickable:hover, .app .game-card:hover, .app .day-chip:hover, .app .country-list button:hover, .app .shop-contact a:hover {
     transform: translateY(-1px) scale(1.015);
     box-shadow: 0 12px 28px color-mix(in srgb, var(--vrena-neutral-900) 14%, transparent);
     filter: brightness(1.03);

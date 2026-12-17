@@ -6,12 +6,6 @@
   min-width: 0;
 }
 
-@media (min-width: 961px) {
-  .app .session-mode-row:has(.session-club-field):not(:has(.visibility-toggle)) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
 .app .session-timing-row {
   --session-timing-control-height: 42px;
   grid-template-columns: repeat(3, minmax(0, 1fr));
