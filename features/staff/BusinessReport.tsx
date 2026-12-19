@@ -7,7 +7,7 @@ import { playedGameLabel, type PlayableGame as CatalogEntry } from '../../lib/pl
 import { useBookingRevision } from '../../hooks/useStaffPlayedGames'
 import { orderedRange, previousPeriodRange, reportPresetRange } from '../../lib/staff/dates'
 import { centreMallName, centreMallVenue } from '../../lib/centreMallEvent'
-import { decisionFinancial, decisionPeriod, reportDayCount, reportVenue, reportVenueKeys, type ReportVenue, type ReportVenueFilter } from '../../lib/staff/decisionReport'
+import { decisionFinancial, decisionPeriod, reportDayCount, reportVenue, reportVenuesForPeriod, type ReportVenue, type ReportVenueFilter } from '../../lib/staff/decisionReport'
 import { reportOccupancy } from '../../lib/staff/reportOccupancy'
 import type { StaffConsoleCopy } from '../../lib/staff/copy'
 import type { ReportSlide } from './reportPowerPoint'
@@ -116,7 +116,8 @@ export default function BusinessReport({ start, end, compareStart, compareEnd, c
 
   const loaded = snapshot?.key === key ? snapshot : null
   const venueNames = { 'ha-do-centrosa': 'Hà Đô Centrosa', 'cafe-des-stagiaires': 'Thảo Điền', [centreMallVenue]: centreMallName, other: t.other }
-  const locations = reportVenueKeys.filter((item) => snapshot?.locations.includes(item) || snapshot?.current.orders.some((order) =>
+  const periodVenues = reportVenuesForPeriod(from, to)
+  const locations = periodVenues.filter((item) => snapshot?.locations.includes(item) || snapshot?.current.orders.some((order) =>
     item === reportVenue(order.sessions?.venue_key, order.arena_id)))
   const selected = selectedVenues ? locations.filter((item) => selectedVenues.has(item)) : locations
   const filter = selectedVenues === null ? 'all' : new Set(selected)
@@ -214,9 +215,9 @@ export default function BusinessReport({ start, end, compareStart, compareEnd, c
   const games = [...new Set([...current.games.keys(), ...(previous ? [...previous.games.keys()] : [])])].map((id) => {
     const totals = current.games.get(id)
     const former = previous?.games.get(id)
-    const parts = reportVenueKeys.map((item) => ({ label: venueNames[item], value: totals?.[item] ?? 0, color: colors[item] })).filter((item) => item.value)
+    const parts = periodVenues.map((item) => ({ label: venueNames[item], value: totals?.[item] ?? 0, color: colors[item] })).filter((item) => item.value)
     const value = parts.reduce((total, entry) => total + entry.value, 0)
-    const before = reportVenueKeys.reduce((total, item) => total + (former?.[item] ?? 0), 0)
+    const before = periodVenues.reduce((total, item) => total + (former?.[item] ?? 0), 0)
     const detail = [...parts.map((part) => `${part.label} ${count(part.value)}`), ...(previous ? [`${t.previous} ${count(before)}`] : [])].join(' · ')
     return { id, label: playedGameLabel(id, catalog), value, detail, parts }
   }).sort((a, b) => b.value - a.value || a.label.localeCompare(b.label))
@@ -417,7 +418,7 @@ export default function BusinessReport({ start, end, compareStart, compareEnd, c
         <ReportRanking rows={sources} valueLabel={count} empty={t.noData} />
       </ReportPanel>
       <MonthlyRevenueChart language={language} allVenues={filter === 'all'}
-        venues={reportVenueKeys.map(key => ({ key, label: venueNames[key], color: colors[key], selected: selected.includes(key) }))}
+        venues={periodVenues.map(key => ({ key, label: venueNames[key], color: colors[key], selected: selected.includes(key) }))}
         basis={revenueKey} revenueLabel={revenueLabel} formatValue={money} formatTick={shortMoney} />
     </div>
   </div></>
