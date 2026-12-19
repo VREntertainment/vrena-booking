@@ -1,7 +1,21 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { reportPresetRange } from './staff/dates.ts'
-import { decisionFinancial, decisionPeriod, monthlyReportRevenue, type ReportOrderFact } from './staff/decisionReport.ts'
+import { decisionFinancial, decisionPeriod, monthlyReportRevenue, reportVenuesForPeriod, type ReportOrderFact } from './staff/decisionReport.ts'
+
+test('Centre Mall appears only when the selected report period includes an event day', () => {
+  const regular = ['ha-do-centrosa', 'cafe-des-stagiaires', 'other']
+  assert.deepEqual(reportVenuesForPeriod('2026-11-19', '2026-12-18'), regular)
+  assert.deepEqual(reportVenuesForPeriod('2026-12-01', '2026-12-31'), regular)
+  // The previous three days cover the entire event, but the selected dates do not.
+  assert.deepEqual(reportVenuesForPeriod('2027-01-04', '2027-01-06'), regular)
+  for (const [from, to] of [
+    ['2026-12-31', '2027-01-01'], ['2027-01-02', '2027-01-02'],
+    ['2027-01-03', '2027-01-04'], ['2026-12-15', '2027-01-15'],
+  ]) {
+    assert.deepEqual(reportVenuesForPeriod(from, to), ['ha-do-centrosa', 'cafe-des-stagiaires', 'centre-mall-vo-van-kiet', 'other'])
+  }
+})
 
 function order(id: string, overrides: Partial<ReportOrderFact> = {}): ReportOrderFact {
   return {

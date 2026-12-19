@@ -1,4 +1,4 @@
-import { centreMallArenaId, centreMallVenue } from '../centreMallEvent.ts'
+import { centreMallArenaId, centreMallDays, centreMallVenue } from '../centreMallEvent.ts'
 
 export const reportVenueKeys = ['ha-do-centrosa', 'cafe-des-stagiaires', centreMallVenue, 'other'] as const
 export type ReportVenue = typeof reportVenueKeys[number]
@@ -13,6 +13,10 @@ export type ReportOrderFact = {
 export type ReportNetSale = { sale_date: string; venue_key: string; net_sales: number; gross_sales?: number | null }
 export type ReportPlayedFact = { session_id: string; game_ids: string[]; sessions: LinkedSession }
 const excluded = new Set(['draft', 'cancelled', 'refunded'])
+
+export function reportVenuesForPeriod(start: string, end: string) {
+  return reportVenueKeys.filter(key => key !== centreMallVenue || centreMallDays.some(day => start <= day && day <= end))
+}
 
 export function reportVenue(key: string | null | undefined, arena?: string | null): ReportVenue {
   if (key) return key === 'ha-do-centrosa' || key === 'cafe-des-stagiaires' || key === centreMallVenue ? key : 'other'
