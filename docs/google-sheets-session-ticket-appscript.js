@@ -21,6 +21,7 @@ const CONFIG = {
   WEBHOOK_SECRET: 'CHANGE_ME_TO_A_LONG_RANDOM_SECRET',
   EMAIL_RECIPIENTS_BY_VENUE: {
     'ha-do-centrosa': ['contact@vre-vietnam.com'],
+    'centre-mall-vo-van-kiet': ['contact@vre-vietnam.com'],
     'cafe-des-stagiaires': ['vrena-thaodien@vre-vietnam.com', 'emile@vre-vietnam.com'],
   },
   SHEETS: {
@@ -243,26 +244,25 @@ function bookingCustomerEmail(payload) {
   return email
 }
 
-function bookingEmailRecipients(payload) {
+function bookingVenueKey(payload) {
   const session = getSession(payload)
-  const venueKey = session.venue_key || (payload.raw_session || {}).venue_key
-    || (/^(?:TD|CS)-/.test(String(session.ticket_reference || '')) ? 'cafe-des-stagiaires' : 'ha-do-centrosa')
-  const recipients = CONFIG.EMAIL_RECIPIENTS_BY_VENUE[venueKey]
-  if (!recipients) throw new Error('Unknown booking venue: ' + venueKey)
-  return recipients
+  const venue = session.venue_key || (payload.raw_session || {}).venue_key
+  if (venue) return venue
+  const reference = String(session.ticket_reference || '')
+  if (reference.startsWith('CM-')) return 'centre-mall-vo-van-kiet'
+  return /^(?:TD|CS)-/.test(reference) ? 'cafe-des-stagiaires' : 'ha-do-centrosa'
+}
+
+function bookingEmailRecipients(payload) {
+  const venueKey = bookingVenueKey(payload)
+  const routes = CONFIG.EMAIL_RECIPIENTS_BY_VENUE
+  if (!Object.prototype.hasOwnProperty.call(routes, venueKey)) throw new Error('Unknown booking venue: ' + venueKey)
+  return routes[venueKey]
 }
 
 function bookingShopName(payload) {
-  const session = getSession(payload)
-  const venueKey = session.venue_key || (payload.raw_session || {}).venue_key
-  if (venueKey === 'ha-do-centrosa') return 'VRena Hà Đô Centrosa'
-  if (venueKey === 'cafe-des-stagiaires') return 'VRena Thảo Điền'
-  if (venueKey === 'centre-mall-vo-van-kiet') return 'Centre Mall Võ Văn Kiệt'
-  if (venueKey) return 'Unknown shop (' + venueKey + ')'
-  // Earlier webhook versions omitted the venue but retained the venue-specific reference.
-  return /^(?:TD|CS)-/.test(String(session.ticket_reference || ''))
-    ? 'VRena Thảo Điền'
-    : 'VRena Hà Đô Centrosa'
+  const venueKey = bookingVenueKey(payload)
+  return venueDirections[venueKey]?.name || 'Unknown shop (' + venueKey + ')'
 }
 
 function visitDate(value) {

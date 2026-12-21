@@ -23,3 +23,14 @@ test('sender identity follows the booking venue and legacy venue references', ()
   assert.equal(bookingEmailSender(null, 'TD-TEST').email, 'vrena-thaodien@vre-vietnam.com')
   assert.throws(() => bookingEmailSender('unknown'), /Unknown booking venue/)
 })
+
+test('Centre Mall backup notices use the contact inbox and event name', async () => {
+  const { buildBookingUpdateEmail } = await import('./bookingUpdateEmail.ts')
+  for (const venueKey of ['centre-mall-vo-van-kiet', null]) {
+    assert.deepEqual(bookingEmailRecipients(venueKey, 'CM-TEST'), ['contact@vre-vietnam.com'])
+    assert.equal(bookingEmailSender(venueKey, 'CM-TEST').from, 'Centre Mall Võ Văn Kiệt <contact@vre-vietnam.com>')
+    const message = buildBookingUpdateEmail({ action: 'edited', bookingKind: 'ticket', venueKey, reference: 'CM-TEST' })
+    assert.match(message.text, /Venue: Centre Mall Võ Văn Kiệt/)
+    assert.doesNotMatch(message.html, /Hà Đô|Thảo Điền/)
+  }
+})

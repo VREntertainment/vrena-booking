@@ -1,14 +1,23 @@
-/** Venue routing is explicit so a global environment override cannot leak bookings across shops. */
-export function bookingEmailRecipients(venueKey?: string | null, reference?: string | null): string[] {
-  const venue = venueKey || (/^(?:TD|CS)-/.test(reference || '') ? 'cafe-des-stagiaires' : 'ha-do-centrosa')
-  if (venue === 'cafe-des-stagiaires') return ['vrena-thaodien@vre-vietnam.com', 'emile@vre-vietnam.com']
-  if (venue === 'ha-do-centrosa') return ['contact@vre-vietnam.com']
+import { venueDirections } from './venueDirections.ts'
+
+function emailVenue(venueKey?: string | null, reference?: string | null) {
+  const venue = venueKey || (reference?.startsWith('CM-') ? 'centre-mall-vo-van-kiet'
+    : /^(?:TD|CS)-/.test(reference || '') ? 'cafe-des-stagiaires' : 'ha-do-centrosa')
+  if (venue === 'cafe-des-stagiaires' || venue === 'ha-do-centrosa' || venue === 'centre-mall-vo-van-kiet') return venue
   throw new Error(`Unknown booking venue: ${venue}`)
 }
 
-/** The venue must own the From and Reply-To identity, independently of recipient overrides. */
+/** Venue routing is explicit so a global environment override cannot leak bookings across shops. */
+export function bookingEmailRecipients(venueKey?: string | null, reference?: string | null): string[] {
+  return emailVenue(venueKey, reference) === 'cafe-des-stagiaires'
+    ? ['vrena-thaodien@vre-vietnam.com', 'emile@vre-vietnam.com']
+    : ['contact@vre-vietnam.com']
+}
+
+/** Centre Mall and Hà Đô share an inbox but have different display names. */
 export function bookingEmailSender(venueKey?: string | null, reference?: string | null) {
-  const email = bookingEmailRecipients(venueKey, reference)[0]
-  const name = email === 'contact@vre-vietnam.com' ? 'VRena Hà Đô Centrosa' : 'VRena Thảo Điền'
-  return { email, from: `${name} <${email}>` }
+  const venue = emailVenue(venueKey, reference)
+  const email = bookingEmailRecipients(venue)[0]
+  const name = venueDirections[venue].name
+  return { name, email, from: `${name} <${email}>` }
 }

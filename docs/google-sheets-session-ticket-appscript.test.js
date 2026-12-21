@@ -8,7 +8,7 @@ const scriptSource = readFileSync(
   'utf8'
 )
 
-function loadScript() {
+function loadScript(useReceipts = false) {
   let sentEmail = null
   const sentEmails = []
   const context = vm.createContext({
@@ -26,7 +26,7 @@ function loadScript() {
     },
   })
   vm.runInContext(scriptSource, context)
-  vm.runInContext('sendBookingEmailOnce = (payload, audience, send) => send()', context)
+  if (!useReceipts) vm.runInContext('sendBookingEmailOnce = (payload, audience, send) => send()', context)
   return { context, sentEmail: () => sentEmail, sentEmails }
 }
 
@@ -288,4 +288,65 @@ test('all actual categories and zero price are represented', () => {
 test('shared venue addresses never receive a second customer confirmation', () => {
   const { context } = loadScript()
   for (const email of ['contact@vre-vietnam.com','vrena-thaodien@vre-vietnam.com']) assert.equal(context.bookingCustomerEmail({event_type:'ticket_booked',customer:{email}}),'')
+})
+
+test('Centre Mall sends one staff notice and one private customer confirmation on repeated delivery', () => {
+  const { context, sentEmails } = loadScript(true)
+  const rows = []
+  context.LockService = { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) }
+  context.SpreadsheetApp = { flush() {} }
+  context.getOrCreateSheet = () => ({
+    getLastRow: () => rows.length,
+    appendRow: row => rows.push(row),
+    getRange(row, column) {
+      return {
+        createTextFinder(key) {
+          return {
+            matchEntireCell() { return this },
+            useRegularExpression() { return this },
+            findNext() {
+              const index = rows.findIndex(entry => entry[0] === key)
+              return index < 0 ? null : { getRow: () => index + 1 }
+            },
+          }
+        },
+        getValue: () => rows[row - 1][column - 1],
+        setValues: values => { rows[row - 1][column - 1] = values[0][0] },
+      }
+    },
+  })
+  const payload = {
+    event_type: 'ticket_booked',
+    session: { id: 'centre-fixture', venue_key: 'centre-mall-vo-van-kiet', ticket_reference: 'CM-TEST',
+      ticket_status: 'confirmed', date: '2027-01-01', start_time: '10:15', notes: 'Staff only' },
+    customer: { email: 'guest@example.org', name: 'Guest' },
+    order: { booking_source: 'website', total: 280000, players_count: 2 },
+  }
+  context.sendNotificationEmail(payload, new Date())
+  context.sendNotificationEmail(payload, new Date())
+  assert.deepEqual(sentEmails.map(mail => mail.to), ['contact@vre-vietnam.com', 'guest@example.org'])
+  const [staff, customer] = sentEmails
+  for (const mail of sentEmails) {
+    assert.equal(mail.from, 'contact@vre-vietnam.com')
+    assert.equal(mail.replyTo, mail.from)
+    assert.equal(mail.name, 'Centre Mall Võ Văn Kiệt')
+    assert.equal(mail.cc, undefined)
+    assert.equal(mail.bcc, undefined)
+    assert.match(mail.subject, /Centre Mall Võ Văn Kiệt.*CM-TEST/)
+    assert.match(mail.body, /Status: Confirmed/)
+  }
+  assert.match(staff.body, /Staff only/)
+  assert.doesNotMatch(customer.body + customer.htmlBody, /Staff only|Hà Đô|Thảo Điền/)
+  assert.match(customer.body, /1466 Võ Văn Kiệt/)
+  assert.match(customer.htmlBody, /href="https:\/\/www.google.com\/maps\/search\/\?api=1&amp;query=Centre\+Mall\+Vo\+Van\+Kiet\+1466"/)
+})
+
+test('Centre Mall uses the event name for older references and skips duplicate or absent customer addresses', () => {
+  for (const email of ['', 'CONTACT@vre-vietnam.com']) {
+    const { context, sentEmails } = loadScript()
+    context.sendNotificationEmail({ event_type: 'ticket_booked', session: { ticket_reference: 'CM-TEST' }, customer: { email } }, new Date())
+    assert.equal(sentEmails.length, 1)
+    assert.equal(sentEmails[0].to, 'contact@vre-vietnam.com')
+    assert.equal(sentEmails[0].name, 'Centre Mall Võ Văn Kiệt')
+  }
 })
