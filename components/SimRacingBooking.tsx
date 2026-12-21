@@ -1,5 +1,7 @@
 'use client'
 
+import BookingDirections from './BookingDirections'
+
 import dynamic from 'next/dynamic'
 import BookingGuestDialog from './BookingGuestDialog'
 import { PhoneNumberInput } from './CountryCodePicker'
@@ -130,7 +132,8 @@ export default function SimRacingBooking({ language, text, profile, onBooked, on
     {confirmation ? <div className="ticket-confirmation" role="status">
       <BookingCalendarDialog key={confirmation.reference} language={language} booking={{ id: confirmation.reference, reference: confirmation.reference, date: confirmation.date, time: confirmation.time, durationMinutes: 15, venue: 'ha-do-centrosa', hasAccount: Boolean(profile), title: 'VRena · SIM Racing' }} />
       <h3>{t.confirmed}</h3>
-      <p>VRena Hà Đô Centrosa</p><p>{new Date(`${confirmation.date}T12:00:00`).toLocaleDateString(language)} · {confirmation.time} (GMT+7)</p>
+      <BookingDirections venue="ha-do-centrosa" />
+      <p>{new Date(`${confirmation.date}T12:00:00`).toLocaleDateString(language)} · {confirmation.time} (GMT+7)</p>
       <p>{text.bookingReference}: <strong>{confirmation.reference}</strong></p><p>{t.package}</p><p>{confirmation.credit ? `${language === 'vi' ? 'Voucher đã sử dụng' : 'Voucher applied'}: ${formatVnd(confirmation.credit)} · ${language === 'vi' ? 'Còn phải trả' : 'Remaining to pay'}: ${formatVnd(confirmation.due || 0)}` : t.pay}</p>
       <button type="button" className="secondary" onClick={() => { setConfirmation(null); setRevision((value) => value + 1) }}>{t.again}</button>
     </div> : <form onSubmit={event => { event.preventDefault(); if (profile && (needsPhone || needsEmail)) setContactOpen(true); else setReviewOpen(true) }}>

@@ -212,6 +212,12 @@ for (const venueKey of ['ha-do-centrosa', 'cafe-des-stagiaires']) {
     assert.equal(sentEmails[1].from, venueKey === 'ha-do-centrosa' ? 'contact@vre-vietnam.com' : 'vrena-thaodien@vre-vietnam.com')
     assert.equal(sentEmails[1].name, venueKey === 'ha-do-centrosa' ? 'VRena Hà Đô Centrosa' : 'VRena Thảo Điền')
     assert.equal(sentEmails[1].replyTo, venueKey === 'cafe-des-stagiaires' ? 'vrena-thaodien@vre-vietnam.com' : 'contact@vre-vietnam.com')
+    const maps = venueKey === 'ha-do-centrosa' ? 'https://maps.app.goo.gl/u9WMHu8u825yhyru7' : 'https://maps.app.goo.gl/C8w2hgXa1auGpqZW9'
+    const street = venueKey === 'ha-do-centrosa' ? '200 Đường 3 Tháng 2' : '8–10 Đường số 54'
+    assert.ok(sentEmails[1].htmlBody.includes(`href="${maps}"`))
+    assert.ok(sentEmails[1].body.includes(maps))
+    assert.ok(sentEmails[1].htmlBody.includes(street) && sentEmails[1].body.includes(street))
+    assert.doesNotMatch(sentEmails[0].htmlBody + sentEmails[0].body, /Google Maps/)
     assert.match(sentEmails[1].subject, /New booking/)
     assert.match(sentEmails[1].htmlBody, /vrena-logo-full-light.png/)
     assert.doesNotMatch(sentEmails[1].htmlBody + sentEmails[1].body, /PRIVATE-|Internal session|Received:|Booked by/)

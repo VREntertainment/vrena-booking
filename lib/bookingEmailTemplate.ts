@@ -1,3 +1,4 @@
+import { venueDirections } from './venueDirections.ts'
 import { vrenaPalette } from './theme/vrenaPalette.ts'
 /** Shared, email-client-safe layout. The Apps Script copy is generated from this file. */
 export type BookingEmailSnapshot = {
@@ -29,7 +30,10 @@ export function bookingEscape(value: unknown) {
   return String(value ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;')
 }
 
-export function renderBookingEmail(current: BookingEmailSnapshot, previous?: Partial<BookingEmailSnapshot> | null, action = 'created', notice = '') {
+export function renderBookingEmail(current: BookingEmailSnapshot, previous?: Partial<BookingEmailSnapshot> | null, action = 'created', notice = '', forCustomer = false) {
+  const directions = forCustomer && action === 'created'
+    ? Object.values(venueDirections).find(venue => venue.name === current.venue)
+    : undefined
   const heading = action === 'created' ? 'New booking' : action === 'cancelled' ? 'Booking cancelled' : action === 'deleted' ? 'Booking deleted' : 'Booking modified'
   const changed = (key: keyof BookingEmailSnapshot) => Boolean(previous && Object.hasOwn(previous, key) && previous[key] !== current[key])
   const plain = (key: keyof BookingEmailSnapshot) => changed(key) ? `${previous?.[key] || '—'} → ${current[key] || '—'}` : current[key] || '—'
@@ -50,11 +54,12 @@ export function renderBookingEmail(current: BookingEmailSnapshot, previous?: Par
 <p style="font-size:13px;color:${vrenaPalette.purple[700]};margin:0 0 10px">Status: ${field('status')}</p>
 <h1 style="font-family:'League Spartan',Inter,Arial,sans-serif;font-size:28px;line-height:1.2;margin:0 0 18px">${heading}</h1>
 <h2 style="font-size:19px;margin:0 0 6px">${field('venue')}</h2><p style="font-size:13px;color:${vrenaPalette.neutral[600]};margin:0 0 20px">${field('reference')}</p>
+${directions ? `<p style="margin:0 0 16px;line-height:1.5"><span lang="vi">${bookingEscape(directions.address)}</span><br><a href="${bookingEscape(directions.maps)}" style="color:${vrenaPalette.purple[700]};text-decoration:underline">Google Maps</a></p>` : ''}
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-size:15px;line-height:1.5">${rows.map(([label,key]) => `<tr><td valign="top" width="36%" style="padding:9px 12px 9px 0;border-top:1px solid ${vrenaPalette.neutral[200]};color:${vrenaPalette.neutral[600]}">${label}</td><td valign="top" style="padding:9px 0;border-top:1px solid ${vrenaPalette.neutral[200]};overflow-wrap:anywhere">${field(key)}</td></tr>`).join('')}</table>
 <div style="border-top:1px solid ${vrenaPalette.neutral[200]};margin-top:16px;padding-top:20px;line-height:1.6;overflow-wrap:anywhere"><h2 style="font-size:19px;margin:0 0 6px">${field('customerName')}</h2>${current.customerPhone || changed('customerPhone') ? `<p style="margin:2px 0">${field('customerPhone')}</p>` : ''}${current.customerEmail || changed('customerEmail') ? `<p style="margin:2px 0">${field('customerEmail')}</p>` : ''}</div>
 ${notes ? `<div style="border-top:1px solid ${vrenaPalette.neutral[200]};margin-top:20px;padding-top:16px;font-size:14px;line-height:1.6;overflow-wrap:anywhere"><p style="color:${vrenaPalette.neutral[600]};margin:0 0 4px">Notes</p>${field('notes')}</div>` : ''}
 ${notice ? `<p style="font-size:13px;line-height:1.5">${bookingEscape(notice)}</p>` : ''}
 <p style="font-size:11px;color:${vrenaPalette.neutral[600]};margin:24px 0 0">Vietnam time (UTC+7)</p></div></body></html>`
-  const text = [heading, `Status: ${plain('status')}`, `Venue: ${plain('venue')}`, `Reference: ${plain('reference')}`, '', ...rows.map(([label,key]) => `${label}: ${plain(key)}`), '', `Customer: ${plain('customerName')}`, current.customerPhone || changed('customerPhone') ? `Phone: ${plain('customerPhone')}` : '', current.customerEmail || changed('customerEmail') ? `Email: ${plain('customerEmail')}` : '', notes ? `\nNotes: ${plain('notes')}` : '', notice, '\nVietnam time (UTC+7)'].filter(Boolean).join('\n')
+  const text = [heading, `Status: ${plain('status')}`, `Venue: ${plain('venue')}`, directions ? `Address: ${directions.address}\nGoogle Maps: ${directions.maps}` : '', `Reference: ${plain('reference')}`, '', ...rows.map(([label,key]) => `${label}: ${plain(key)}`), '', `Customer: ${plain('customerName')}`, current.customerPhone || changed('customerPhone') ? `Phone: ${plain('customerPhone')}` : '', current.customerEmail || changed('customerEmail') ? `Email: ${plain('customerEmail')}` : '', notes ? `\nNotes: ${plain('notes')}` : '', notice, '\nVietnam time (UTC+7)'].filter(Boolean).join('\n')
   return { html, text, heading }
 }

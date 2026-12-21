@@ -20,3 +20,16 @@ test('venue contacts and account links are scoped to the confirmed booking', () 
   assert.match(file,/SUMMARY:Text\\, with\\; newline\\nEND:VEVENT/)
   assert.equal(file.split('\r\n').filter(x=>x==='END:VEVENT').length,1)
 })
+
+test('calendar directions match the reserved venue, including the Centre Mall lobby', () => {
+  for (const [venue, street, pin] of [
+    ['ha-do-centrosa', '200 Đường 3 Tháng 2', 'u9WMHu8u825yhyru7'],
+    ['cafe-des-stagiaires', '8–10 Đường số 54', 'C8w2hgXa1auGpqZW9'],
+    ['centre-mall-vo-van-kiet', '1466 Võ Văn Kiệt', 'Centre+Mall+Vo+Van+Kiet+1466'],
+  ] as const) {
+    const file = reservationCalendarFile({ ...booking, venue }).replace(/\r\n /g, '')
+    assert.ok(file.split('\r\n').find(line => line.startsWith('LOCATION:'))?.includes(street))
+    assert.ok(file.split('\r\n').find(line => line.startsWith('DESCRIPTION:'))?.includes(pin))
+    assert.equal(file.match(/Google Maps:/g)?.length, 1)
+  }
+})

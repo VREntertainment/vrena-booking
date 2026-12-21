@@ -1,5 +1,7 @@
 'use client'
 
+import BookingDirections from './BookingDirections'
+
 import dynamic from 'next/dynamic'
 import PaymentVoucherCheckout from './PaymentVoucherCheckout'
 import { birthdayPackages, birthdayPackageById, birthdayPackageNote, withoutBirthdayPackageNote } from '../lib/birthdayPackages'
@@ -568,6 +570,7 @@ export default function TicketBookingView({
                 <span>{text.bookingConfirmed}</span>{' '}
                 <strong>{ticketConfirmation.ticketLabel}</strong>
               </div>
+              <BookingDirections venue={ticketConfirmation.venue} />
               <p>{ticketConfirmation.venue === centreMallVenue ? centreMallPaymentText(language) : text.sessionTariffPayment}</p>
               <div className="ticket-confirmation-grid">
                 {ticketConfirmation.voucherCode && <p>{language === 'vi' ? 'Voucher đã sử dụng' : 'Voucher applied'}: <strong>{ticketConfirmation.voucherCode} · {formatVnd(ticketConfirmation.voucherCredit || 0)}</strong><br />{language === 'vi' ? 'Còn phải trả' : 'Remaining to pay'}: <strong>{formatVnd(ticketConfirmation.amountDue || 0)}</strong></p>}

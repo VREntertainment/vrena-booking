@@ -147,6 +147,12 @@
 .booking-calendar-content p { color: var(--player-text-muted); }
 .booking-calendar-content .booking-calendar-action { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; margin: 0; text-decoration: none; border-radius: 12px; }
 
+.booking-directions { min-width: 0; overflow-wrap: anywhere; font-size: 15px; line-height: 1.5; }
+.booking-directions > div { color: var(--player-text-muted); }
+.booking-directions a {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 44px;
+  color: inherit; text-decoration: underline; text-underline-offset: 3px; font-weight: 600;
+}
 .booking-calendar-logo { display: block; width: 176px; margin: 4px auto 12px; }
 .booking-calendar-logo img { display: block; width: 100%; height: auto; }
 

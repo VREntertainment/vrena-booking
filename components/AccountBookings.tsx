@@ -1,6 +1,8 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import BookingDirections from './BookingDirections'
+import { venueDirections } from '../lib/venueDirections'
 import { getSupabase } from '../lib/booking/client'
 import { formatShortDate, type Session } from '../lib/bookingWidgetDomain'
 import type { LanguageCode } from '../lib/i18n/languages'
@@ -56,7 +58,11 @@ export default function AccountBookings({ userId, language, text }: {
     {current && !current.error && current.rows.length === 0 && <p>{({ zh: '预约确认后将在此显示。', en: 'Your bookings will appear here after confirmation.', vi: 'Đặt chỗ sẽ xuất hiện ở đây sau khi được xác nhận.', ko: '확정된 예약이 여기에 표시됩니다.', ja: '確定した予約がここに表示されます。', fr: 'Vos réservations apparaîtront ici après confirmation.', de: 'Deine Buchungen erscheinen hier nach der Bestätigung.', it: 'Le prenotazioni appariranno qui dopo la conferma.' })[language]}</p>}
     {current?.rows.map(session => <article className="profile-completion-card" key={session.id}>
       <strong>{session.ticket_reference || session.name}</strong>
-      <p>{session.venue_key === 'cafe-des-stagiaires' ? 'VRena Thảo Điền' : 'VRena Hà Đô Centrosa'}</p>
+      {session.venue_key && Object.hasOwn(venueDirections, session.venue_key) && (
+        session.status !== 'cancelled' && session.ticket_status === 'confirmed'
+          ? <BookingDirections venue={session.venue_key as keyof typeof venueDirections} />
+          : <p>{venueDirections[session.venue_key as keyof typeof venueDirections].name}</p>
+      )}
       <p>{formatShortDate(session.date, language)} · {session.start_time.slice(0, 5)} · {session.duration_minutes} {language === 'zh' ? '分钟' : 'min'}</p>
       <p>{session.max_players} {text.players}</p>
       <p>{session.status === 'cancelled' ? text.sessionCancelled : session.ticket_status === 'confirmed' ? text.bookingConfirmed : session.name}</p>
