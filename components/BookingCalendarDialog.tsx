@@ -1,4 +1,6 @@
 'use client'
+
+import BookingDirections from './BookingDirections'
 import { useEffect, useRef, useState } from 'react'
 import { Check } from 'lucide-react'
 import type { LanguageCode } from '../lib/i18n/languages'
@@ -31,6 +33,7 @@ export default function BookingCalendarDialog({ booking, language }: { booking: 
         <img src="/brand/vrena-logo-full-light.svg" alt="VRena" width="4886" height="1000" />
       </picture>
       <h2 id={`calendar-title-${booking.id}`}>{t.title}</h2><p>{t.body}</p>
+      <BookingDirections venue={booking.venue} />
       <button className="primary booking-calendar-action" type="button" onClick={download}>{downloaded && <Check size={16} aria-hidden="true" />}{action}</button>
       {downloaded && <span role="status">{t.saved}</span>}
       <button className="link-button" type="button" onClick={() => ref.current?.close()}>{t.later}</button>
