@@ -1,6 +1,6 @@
 import type { BookingUpdateEmailPayload } from './bookingUpdateEmailTypes'
 import { bookingMoney, bookingSourceLabel, bookingStatus, renderBookingEmail, type BookingEmailSnapshot } from './bookingEmailTemplate.ts'
-import { bookingEmailRecipients, bookingEmailSender } from './bookingEmailRecipients'
+import { bookingEmailRecipients, bookingEmailSender } from './bookingEmailRecipients.ts'
 
 
 function cleanText(value: unknown) {
@@ -21,7 +21,7 @@ function bookingKindLabel(kind: BookingUpdateEmailPayload['bookingKind']) {
 
 export function buildBookingUpdateEmail(payload: BookingUpdateEmailPayload) {
   const current: BookingEmailSnapshot = {
-    venue: payload.venueKey === 'cafe-des-stagiaires' ? 'VRena Thảo Điền' : 'VRena Hà Đô Centrosa',
+    venue: bookingEmailSender(payload.venueKey, payload.reference).name,
     reference: cleanText(payload.reference).replace(/^CS-/, 'TD-'), status: bookingStatus(payload.status || (payload.action === 'cancelled' ? 'cancelled' : payload.action === 'deleted' ? 'deleted' : '')),
     date: cleanText(payload.date), time: cleanText(payload.time), players: String(payload.players ?? '—'), total: bookingMoney(payload.total),
     source: bookingSourceLabel(payload.source), customerName: cleanText(payload.customerName), customerPhone: cleanText(payload.customerPhone), customerEmail: cleanText(payload.customerEmail), notes: cleanText(payload.notes),
