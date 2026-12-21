@@ -106,6 +106,14 @@ export default function SimRacingBooking({ language, text, profile, onBooked, on
       if (voucherRequest.current?.signature !== signature) voucherRequest.current = { signature, id: crypto.randomUUID() }
       const guestProof = !profile ? await verifyGuestBookingEmail(email, language) : null
       if (!profile && !guestProof) return false
+      if (!guestProof && paymentVoucherCode) {
+        const admission = await client.rpc('admit_payment_voucher_booking', {
+          p_name: 'create_sim_racing_booking', p_code: paymentVoucherCode, p_request_id: voucherRequest.current.id,
+        })
+        if (admission.error || admission.data !== true) {
+          throw new Error(language === 'vi' ? 'Chưa thể áp dụng voucher. Vui lòng thử lại.' : 'Unable to apply the voucher right now. Please try again.')
+        }
+      }
       const result = guestProof
         ? await postGuestVerifiedBooking({
             name: 'create_sim_racing_booking', args, emailProof: guestProof,

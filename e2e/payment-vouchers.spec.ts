@@ -198,10 +198,17 @@ test('phone: completed receipt becomes a ready short-code JPEG voucher and redee
     })
     return { client, email }
   }))
-  const contenders = await Promise.all(raceDays.map((day, index) => raceGuests[index].client.rpc('book_ticket_with_payment_voucher', {
-    p_name: 'create_sim_racing_booking', p_code: code, p_request_id: randomUUID(),
-    p_args: { p_date: futureDate(day), p_start_time: raceTimes[index], p_guest_email: raceGuests[index].email, p_guest_phone: guestPhone, p_guest_name: 'Concurrent voucher check' },
-  })))
+  const contenders = await Promise.all(raceDays.map(async (day, index) => {
+    const client = raceGuests[index].client
+    const voucher = { p_name: 'create_sim_racing_booking', p_code: code, p_request_id: randomUUID() }
+    const admission = await client.rpc('admit_payment_voucher_booking', voucher)
+    expect(admission.error).toBeNull()
+    expect(admission.data).toBe(true)
+    return client.rpc('book_ticket_with_payment_voucher', {
+      ...voucher,
+      p_args: { p_date: futureDate(day), p_start_time: raceTimes[index], p_guest_email: raceGuests[index].email, p_guest_phone: guestPhone, p_guest_name: 'Concurrent voucher check' },
+    })
+  }))
   expect(contenders.filter(result => !result.error), JSON.stringify(contenders.map(result => result.error))).toHaveLength(1)
   expect(contenders.filter(result => result.error)).toHaveLength(1)
   expect((await admin.from('payment_vouchers').select('balance').eq('code', code).single()).data?.balance).toBe(0)
