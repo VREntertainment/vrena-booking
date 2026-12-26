@@ -34,7 +34,7 @@ test('Ha Do last start is 21:30 and every session finishes by 22:00', () => {
 })
 
 test('the family tournament blocks Thao Dien overlaps and reopens at 21:00', () => {
-  const date = '2026-12-27'
+  const date = '2027-01-24'
   const now = new Date('2026-12-11T10:00:00Z')
   const hold = { venue_key: 'cafe-des-stagiaires', date, start_time: '16:00:00', duration_minutes: 300, arena_number: 1 }
 

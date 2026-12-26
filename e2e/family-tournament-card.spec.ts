@@ -11,7 +11,7 @@ test.beforeEach(async ({ page }) => {
   await page.route('**/rest/v1/rpc/booking_arena_occupancy', route => route.fulfill({
     json: [{
       venue_key: 'cafe-des-stagiaires',
-      date: '2026-12-27',
+      date: '2027-01-24',
       start_time: '16:00',
       duration_minutes: 300,
       arena_number: 1,
@@ -53,7 +53,7 @@ test('registration opens a new tab without changing the selected venue', async (
 test('only the Thảo Điền tournament date shows the disabled hold between available times', async ({ page }) => {
   await page.goto('/tickets?venue=cafe-des-stagiaires&lang=en')
   const date = page.locator('input[type=date]')
-  await date.fill('2026-12-27')
+  await date.fill('2027-01-24')
   const times = page.locator('#ticket-available-time')
   await expect(times.locator('option').filter({ hasText: tournamentHold })).toBeDisabled()
   await expect(page.locator('#ticket-tournament-hold')).toHaveText(tournamentHold)
@@ -64,15 +64,15 @@ test('only the Thảo Điền tournament date shows the disabled hold between av
   await expect(page.locator('#ticket-tournament-hold')).toHaveCount(0)
 
   await page.goto('/tickets?venue=ha-do-centrosa&lang=en')
-  await page.locator('input[type=date]').fill('2026-12-27')
+  await page.locator('input[type=date]').fill('2027-01-24')
   await expect(page.locator('#ticket-tournament-hold')).toHaveCount(0)
 })
 
 test('the mobile venue picker updates its count after tournament registration closes', async ({ page }) => {
   test.skip((page.viewportSize()?.width ?? 0) > 720, 'Mobile picker only')
-  await page.clock.setFixedTime(new Date('2026-12-28T10:00:00Z'))
+  await page.clock.setFixedTime(new Date('2027-01-25T10:00:00Z'))
   await page.goto('/tickets?venue=cafe-des-stagiaires&lang=en')
-  await page.getByRole('button', { name: /Where do you want to play.*\+3/ }).click()
+  await page.getByRole('button', { name: /Where do you want to play.*\+1/ }).click()
   const picker = page.getByRole('dialog')
   await expect(picker.getByRole('link', { name: tournamentName })).toHaveCount(0)
   await picker.getByRole('radio', { name: /Hà Đô Centrosa/i }).click()
