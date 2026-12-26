@@ -221,7 +221,7 @@ export default function NewSection({
           </button>
         </div>
         {canCreateOrders && locations.some(location => location.venue_key === centreMallVenue) &&
-          <Link className="secondary" href={centreMallPath + '?staff=1&lang=' + resolvedLanguage}>{centreMallName}</Link>}
+          <Link className="secondary" href={centreMallPath + '?staff=1&lang=' + resolvedLanguage}>{centreMallName} · {en ? 'Staff calendar' : 'Lịch nhân viên'}</Link>}
         {!canCreateOrders && <p className="staff-readonly-note">{text.messages.readOnlyBooking}</p>}
         <fieldset className="staff-readonly-fieldset" disabled={!canCreateOrders || saving}>
           <section className="staff-new-section" aria-labelledby="staff-new-details">

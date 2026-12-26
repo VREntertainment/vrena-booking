@@ -1,6 +1,8 @@
 'use client'
 
+import Link from 'next/link'
 import {
+  centreMallPath,
   centreMallBookingServerSnapshot,
   centreMallBookingSnapshot,
   centreMallCapacity,
@@ -2589,6 +2591,12 @@ function BookingWorkspace({
     <main lang={language}>
       {(activeView === 'tickets' || activeView === 'create') && (
         <BookingVenueSelector centreMallStaffLink={activeView === 'create'} showCentreMall={activeView === 'tickets' ? showCentreMall : activeView === 'create' && createSessionMode === 'calendar' && staffLocations.some(location => location.venue_key === centreMallVenue)} language={language} gameGuideTrigger={renderGameGuideTrigger(null, 'ticket-game-guide-link')} allowedVenueKeys={canAccessStaffConsole ? staffLocations.map((location) => location.venue_key) : undefined} onChange={activeView === 'tickets' ? handlePublicTicketVenueChange : venue => { if (venue !== centreMallVenue) handleBookingVenueChange(venue) }} text={text} value={activeView === 'tickets' ? publicTicketVenue : bookingVenue} />
+      )}
+
+      {activeView === 'tickets' && isCentreMallTicket && canAccessStaffConsole && staffLocations.some(location => location.venue_key === centreMallVenue) && (
+        <Link className="secondary" href={centreMallPath + '?staff=1&lang=' + language}>
+          {language === 'vi' ? 'Lịch nhân viên · Centre Mall' : 'Staff calendar · Centre Mall'}
+        </Link>
       )}
 
       {activeView === 'staff' && (

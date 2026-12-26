@@ -17,3 +17,17 @@
 .card .error{color:var(--vrena-red-800)}
 .page :is(button,a,input,select):focus-visible{outline:2px solid var(--vrena-purple-600);outline-offset:3px}
 @media(max-width:690px),(max-height:550px){.action{position:fixed;z-index:10;inset:auto 0 0;margin:0;border-radius:0;padding-bottom:calc(10px + env(safe-area-inset-bottom));box-shadow:0 -8px 24px rgb(var(--vrena-neutral-900-rgb) / 6%)}}
+
+.days,.grid{display:grid;gap:8px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.grid{grid-template-columns:repeat(4,minmax(0,1fr));margin:12px 0}
+.summary{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.card .grid button,.card .days button{padding:7px 2px;min-width:0;cursor:pointer}
+.grid small{display:block;font-size:13px;margin-top:3px}
+.card .grid button[data-partial=true]{background:var(--vrena-yellow-50);border-color:var(--vrena-yellow-600);color:var(--vrena-neutral-950)}
+.card .grid button:disabled{background:var(--vrena-neutral-100);border-color:var(--vrena-neutral-300);color:var(--vrena-neutral-700);cursor:not-allowed;opacity:1}
+.card :is(.days,.grid) button[aria-pressed=true]{background:var(--vrena-purple-700);color:var(--vrena-white);border-color:var(--vrena-purple-700)}
+.page,.page *{box-sizing:border-box}
+.card label :is(input,select){min-width:0;width:100%;font-size:16px}
+.grid button{scroll-margin-block:14px 150px}
+@media(max-width:400px){.main{padding-inline:8px}.card{padding-inline:10px}.grid{gap:4px}.grid strong{font-size:14px}.action{padding-inline:8px}}
+@media(min-width:691px) and (min-height:551px){.action{position:sticky;bottom:0;z-index:2}}
