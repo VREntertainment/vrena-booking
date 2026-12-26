@@ -1,7 +1,7 @@
 import type { LanguageCode } from './i18n/languages.ts'
 
 export const familyTournamentVenue = 'cafe-des-stagiaires'
-export const familyTournamentDay = '2026-12-27'
+export const familyTournamentDay = '2027-01-24'
 export const familyTournamentStart = '16:00'
 export const familyTournamentEnd = '21:00'
 export const familyTournamentDate = new Date(`${familyTournamentDay}T${familyTournamentStart}:00+07:00`)
