@@ -281,9 +281,9 @@ export function createBookingTicketsActions(getContext: () => TicketsActionConte
 
     if (!validateTicketSelection(activeProfile) || !selectedTimeOption) return false
 
-    if (!activeProfile && !guestEmailIsValid(guestTicketContact.email)) { showTicketStatus(text.emailRequired, 'error'); return false }
+    if (!activeProfile && (!isCentreMallTicket || guestTicketContact.email?.trim()) && !guestEmailIsValid(guestTicketContact.email)) { showTicketStatus(text.emailRequired, 'error'); return false }
     const needsAccountPhone = Boolean(activeProfile && validateGuestTicketContact({ name: '', phone: activeProfile.phone || '' }, looseText).error)
-    const needsAccountEmail = Boolean(activeProfile && needsBookingEmail(activeProfile.email))
+    const needsAccountEmail = Boolean(!isCentreMallTicket && activeProfile && needsBookingEmail(activeProfile.email))
     if (needsAccountEmail && needsBookingEmail(guestTicketContact.email)) {
       showTicketStatus(text.emailRequired, 'error')
       return false
@@ -308,6 +308,7 @@ export function createBookingTicketsActions(getContext: () => TicketsActionConte
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${auth.session?.access_token || ''}` },
           body: JSON.stringify({
+            ...(isCentreMallTicket ? { venue: centreMallVenue } : {}),
             ...(needsAccountPhone ? { phone: guestContactValidation.normalizedPhone } : {}),
             ...(needsAccountEmail ? { email: guestTicketContact.email?.trim() } : {}),
           }),
@@ -352,7 +353,7 @@ export function createBookingTicketsActions(getContext: () => TicketsActionConte
           p_date: ticketDate, p_start_time: ticketTime, p_players: ticketPlayers,
           p_name: activeProfile?.full_name?.trim() || activeProfile?.nickname || guestTicketContact.name.trim() || looseText.guest || 'VRena',
           p_phone: activeProfile ? reservationPhone(activeProfile.phone || '') : guestContactValidation.normalizedPhone,
-          p_email: activeProfile?.email || guestTicketContact.email?.trim(),
+          p_email: activeProfile ? (needsBookingEmail(activeProfile.email) ? null : activeProfile.email) : guestTicketContact.email?.trim() || null,
           p_walk_in: false,
         },
       } : buildTicketBookingRequest({
@@ -381,15 +382,16 @@ export function createBookingTicketsActions(getContext: () => TicketsActionConte
         ? ticketVoucherRequestRef.current.id : crypto.randomUUID()
       ticketVoucherRequestRef.current = { signature, id: requestId }
       const email = guestTicketContact.email?.trim() || ''
-      const guestProof = !activeProfile ? await verifyGuestBookingEmail(email) : null
-      if (!activeProfile && !guestProof) { showTicketStatus(''); return false }
+      const phoneOnlyGuest = !activeProfile && isCentreMallTicket && !email
+      const guestProof = !activeProfile && !phoneOnlyGuest ? await verifyGuestBookingEmail(email) : null
+      if (!activeProfile && !phoneOnlyGuest && !guestProof) { showTicketStatus(''); return false }
 
       const client = await getSupabase()
-      const { data, error } = guestProof
+      const { data, error } = guestProof || phoneOnlyGuest
         ? await postGuestVerifiedBooking({
             ...request,
             args: request.name === 'reserve_centre_mall_ticket' ? { ...request.args, p_request_id: requestId } : request.args,
-            emailProof: guestProof,
+            emailProof: guestProof ?? '',
             sourceUrl: window.location.origin + window.location.pathname,
             paymentVoucherCode: request.name !== 'reserve_centre_mall_ticket' ? paymentVoucherCode || undefined : undefined,
             paymentVoucherRequestId: requestId,

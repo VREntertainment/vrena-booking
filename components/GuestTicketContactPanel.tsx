@@ -4,6 +4,7 @@ import type { GuestTicketContact } from '../lib/guestTicketBooking'
 import { PhoneNumberInput } from './CountryCodePicker'
 
 type GuestTicketContactPanelProps = {
+  emailOptional?: boolean
   contact: GuestTicketContact
   disabled: boolean
   estimatedLoyaltyPointsEarned: number
@@ -13,6 +14,7 @@ type GuestTicketContactPanelProps = {
 }
 
 export default function GuestTicketContactPanel({
+  emailOptional = false,
   contact,
   disabled,
   estimatedLoyaltyPointsEarned,
@@ -45,8 +47,8 @@ export default function GuestTicketContactPanel({
         />
       </div>
       <label>
-        <span>{text.email} <span aria-hidden="true">*</span></span>
-        <input id="guest-booking-email" type="email" required autoComplete="email" maxLength={254}
+        <span>{text.email} {emailOptional ? <small>{text.optional}</small> : <span aria-hidden="true">*</span>}</span>
+        <input id="guest-booking-email" type="email" required={!emailOptional} autoComplete="email" maxLength={254}
           disabled={disabled} value={contact.email || ''} onChange={event => onChange({ ...contact, email: event.target.value })} />
       </label>
       <label>
