@@ -96,6 +96,7 @@ import { useForegroundRefresh } from '../hooks/useForegroundRefresh'
 import { useCreateSessionCalendar } from '../hooks/useCreateSessionCalendar'
 import { ageBandFromBirthday, isMinorBirthday } from '../lib/agePolicy'
 import { canUseWebPush, registerReminderServiceWorker } from '../lib/bookingBrowserActions'
+import { staffTournament } from '../lib/staffTournament'
 import { calendarLanes, type CalendarNavigation } from '../lib/bookingCalendar'
 import { OPTIONAL_SESSION_METADATA_COLUMNS, games, selectedTicketService, ticketMaxCustomerDurationMinutes, ticketServices, type GameId, type TicketType } from '../lib/bookingStaticData'
 import { CAFE_OPEN_MINUTES, CAFE_CLOSE_MINUTES, CAFE_TIME_STEP_MINUTES } from '../lib/booking/availability'
@@ -2777,6 +2778,7 @@ function BookingWorkspace({
                   </div>
                   <div className="calendar-days">
                     {calendarWeekDays.map((day) => {
+                      const tournament = canManageCalendarBookings ? staffTournament(bookingVenue, day.value, language) : null
                       const daySessions = calendarSessions.filter((session) => {
                         if (session.date !== day.value) return false
                         const start = timeToMinutes(session.start_time)
@@ -2796,10 +2798,11 @@ function BookingWorkspace({
                                 day.value < staffCalendarClock.date
                                 || (day.value === staffCalendarClock.date && slot.minutes <= staffCalendarClock.minutes)
                               )
-                              const slotAvailable = !pastStaffSlot && calendarAvailableSlotKeys.has(slotKey)
+                              const held = tournament?.overlaps(slot.value, calendarStepMinutes)
+                              const slotAvailable = !held && !pastStaffSlot && calendarAvailableSlotKeys.has(slotKey)
                               return (
                                 <button
-                                  aria-label={`${text.emptySlot}: ${day.weekday} ${day.day} ${slot.value}`}
+                                  aria-label={`${held ? tournament?.label : text.emptySlot}: ${day.weekday} ${day.day} ${slot.value}`}
                                   className={slotAvailable ? 'calendar-slot' : 'calendar-slot unavailable'}
                                   disabled={isCalendarLoading || (!slotAvailable && !canManageCalendarBookings)}
                                   key={slot.value}
@@ -2810,6 +2813,19 @@ function BookingWorkspace({
                                 </button>
                               )
                             })}
+                            {tournament && (
+                              <div className="calendar-tournament" role="note" aria-label={tournament.label}
+                                style={{
+                                  top: ((tournament.start - calendarOpenMinutes) / (calendarCloseMinutes - calendarOpenMinutes)) * 100 + '%',
+                                  height: ((tournament.end - tournament.start) / (calendarCloseMinutes - calendarOpenMinutes)) * 100 + '%',
+                                }}>
+                                <div>
+                                  <strong>{tournament.title}</strong>
+                                  <span>{tournament.hours}</span>
+                                  <span>{tournament.reason}</span>
+                                </div>
+                              </div>
+                            )}
                             {daySessions.map((session) => {
                               const categoryText = bookingCategoryCopy[language]
                               const recorded = playedGames.get(session.id)

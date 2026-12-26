@@ -1,5 +1,6 @@
 'use client'
 
+import { staffTournament } from '../../lib/staffTournament'
 import Link from 'next/link'
 
 import { centreMallName, centreMallPath, centreMallVenue } from '../../lib/centreMallEvent'
@@ -178,6 +179,8 @@ export default function NewSection({
   }, [locationAllowed, selectionKey, availabilityKey, booking.arenaCount, booking.venueKey, booking.date, booking.time, canCreateOrders, quote.duration, retry, selectedBookingArena, selectedGame, validTime, outsideHours, setBooking])
   const mutedTimes = slots?.key === availabilityKey ? slots.values.filter(slot => !slot.available || slot.past).map(slot => slot.time) : []
   const en = resolvedLanguage !== 'vi'
+  const tournament = staffTournament(booking.venueKey, booking.date, en ? 'en' : 'vi')
+  const unavailableMessage = tournament?.overlaps(booking.time, quote.duration) ? tournament.label : bookingText.unavailable
   const isFreeTrial = booking.bookingKind === 'free_trial'
   const invalidPhone = Boolean(booking.customerPhone.trim() && !reservationPhone(booking.customerPhone))
   const invalidEmail = Boolean(booking.customerEmail.trim() && !guestEmailIsValid(booking.customerEmail))
@@ -194,7 +197,7 @@ export default function NewSection({
     : !isFreeTrial && !validBookingTotalOverride(booking) ? (en ? 'Enter a valid total and a reason for the price override.' : 'Nhập tổng tiền hợp lệ và lý do thay đổi giá.')
     : availabilityState === 'error' ? bookingText.availabilityError
     : availabilityState === 'checking' ? bookingText.checkingAvailability
-    : availabilityState !== 'available' ? bookingText.unavailable : ''
+    : availabilityState !== 'available' ? unavailableMessage : ''
   return (
     <div className="staff-grid staff-new-booking">
       <div className="staff-card staff-card-wide staff-new-booking-form">
@@ -565,12 +568,12 @@ export default function NewSection({
             <p className="field-help">{bookingText.overrideHelp}</p>
           </>}
         </fieldset>}
-        {validTime && <p className="field-help staff-booking-availability" role="status" aria-live="polite">
-          {availabilityState === 'available' ? bookingText.available : availabilityState === 'unavailable' ? bookingText.unavailable : availabilityState === 'error' ? bookingText.availabilityError : bookingText.checkingAvailability}
+        {validTime && <p id={reason === unavailableMessage ? 'staff-booking-disabled-reason' : undefined} className="field-help staff-booking-availability" role="status" aria-live="polite">
+          {availabilityState === 'available' ? bookingText.available : availabilityState === 'unavailable' ? unavailableMessage : availabilityState === 'error' ? bookingText.availabilityError : bookingText.checkingAvailability}
           {(availabilityState === 'error' || availabilityState === 'unavailable') && <button type="button" className="secondary" onClick={() => { setAvailability(null); setRetry((value) => value + 1) }}>{bookingText.retry}</button>}
         </p>}
         {status && <p className="notice compact-notice" role="status">{status}</p>}
-        {reason && <p id="staff-booking-disabled-reason" className="field-help" role="status">{reason}</p>}
+        {reason && reason !== unavailableMessage && <p id="staff-booking-disabled-reason" className="field-help" role="status">{reason}</p>}
         <span className="staff-booking-confirm-control" title={reason || undefined} tabIndex={reason ? 0 : undefined} aria-describedby={reason ? 'staff-booking-disabled-reason' : undefined}>
         <button className={saving ? 'primary create-button loading' : 'primary create-button'} title={reason || undefined} disabled={Boolean(reason)} aria-describedby={reason ? 'staff-booking-disabled-reason' : undefined} type="button" onClick={createOrder}>
           {text.actions.confirmBooking}
