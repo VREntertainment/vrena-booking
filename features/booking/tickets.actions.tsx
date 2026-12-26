@@ -414,7 +414,12 @@ export function createBookingTicketsActions(getContext: () => TicketsActionConte
       if (isCentreMallTicket) refreshCentreMallAvailability()
 
       if (error) {
-        showTicketStatus(isCentreMallTicket ? text.ticketBookingError : error.message || text.ticketBookingError, 'error')
+        const officialContact = isCentreMallTicket && error.message?.includes('VRena company emails')
+        showTicketStatus(officialContact
+          ? (document.documentElement.lang.startsWith('vi')
+            ? 'Dùng thông tin cá nhân của khách. Nhân viên vui lòng mở lịch Centre Mall.'
+            : 'Use the customer’s personal contact details. Staff can book through the Centre Mall staff calendar.')
+          : isCentreMallTicket ? text.ticketBookingError : error.message || text.ticketBookingError, 'error')
         await loadSessions({ focusDate: ticketDate })
         return false
       }

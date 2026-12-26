@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from 'react'
-import { centreMallCapacity, centreMallCopy, centreMallDays, centreMallName, centreMallPrice, centreMallVenue } from '@/lib/centreMallEvent'
+import { centreMallCapacity, centreMallCopy, centreMallDays, centreMallName, centreMallPrice, centreMallVenue, firstCentreMallBookingDay } from '@/lib/centreMallEvent'
 import { getStoredLanguage, LANGUAGE_CHANGE_EVENT, storeLanguage } from '@/lib/i18n/detectLanguage'
 import { languageOptions, type LanguageCode } from '@/lib/i18n/languages'
 import { clearGuestBookingEmailProof, guestEmailRequiredMessage, postGuestVerifiedBooking, verifyGuestBookingEmail } from '@/lib/guestBookingEmailClient'
@@ -27,8 +27,8 @@ export default function CentreMallBooking({ language, explicitLanguage, staff }:
   const [languageOverride, setLocale] = useState<LanguageCode | null>(null)
   const storedLanguage = useSyncExternalStore(subscribeLanguage, getStoredLanguage, () => null)
   const locale = languageOverride ?? (explicitLanguage ? language : storedLanguage ?? language)
-  const [access, setAccess] = useState(!staff)
-  const [day, setDay] = useState<(typeof centreMallDays)[number]>(centreMallDays[0])
+  const [access, setAccess] = useState<boolean | null>(staff ? null : true)
+  const [day, setDay] = useState<(typeof centreMallDays)[number]>(() => firstCentreMallBookingDay(Date.now()))
   const [availability, setAvailability] = useState<{ day: string; slots: Slot[]; failed?: boolean } | null>(null)
   const [request, refresh] = useState(0)
   const [selection, setSelection] = useState('')
@@ -37,6 +37,9 @@ export default function CentreMallBooking({ language, explicitLanguage, staff }:
   const [reference, setReference] = useState('')
   const [busy, setBusy] = useState(false)
   const [failed, setFailed] = useState(false)
+  const vi = locale === 'vi'
+  const calendar = vi ? 'Lịch đặt chỗ' : 'Staff calendar'
+  const [contactError, setContactError] = useState(false)
   const submitLock = useRef(false)
   const bookingRequest = useRef<{ id: string; details: string } | null>(null)
   const [title, lobby, date, time, playersLabel, name, email, phone, pay, reserve, confirm, confirmed, total, minutes, unavailable, retry, back, languageLabel, walkIn] = centreMallCopy[locale]
@@ -60,10 +63,18 @@ export default function CentreMallBooking({ language, explicitLanguage, staff }:
     return () => { active = false }
   }, [day, request, staff])
 
+  useEffect(() => {
+    if (!access || checkout || reference) return
+    const reload = () => refresh(value => value + 1)
+    const timer = window.setInterval(reload, 30000)
+    window.addEventListener('focus', reload)
+    return () => { window.clearInterval(timer); window.removeEventListener('focus', reload) }
+  }, [access, checkout, reference])
+
   const inventory = availability?.day === day ? availability : null
   const slots = inventory?.slots ?? []
   const available = slots.filter(slot => slot.remaining >= players)
-  const selected = available.find(slot => slot.start_time === selection) ?? available[0]
+  const selected = selection ? available.find(slot => slot.start_time === selection) : undefined
   const formatMoney = (value: number) => new Intl.NumberFormat(locale, { style: 'currency', currency: 'VND' }).format(value)
   const formatDate = (value: string) => new Intl.DateTimeFormat(locale, { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(value + 'T00:00:00Z'))
 
@@ -74,7 +85,12 @@ export default function CentreMallBooking({ language, explicitLanguage, staff }:
     const fullName = String(input.get('name') ?? '').trim()
     const contactPhone = reservationPhone(String(input.get('phone') ?? ''))
     const contactEmail = String(input.get('email') ?? '').trim()
-    if (!fullName || (!staff && (!contactPhone || !guestEmailIsValid(contactEmail))) || officialReservationContact(contactEmail, contactPhone ?? '')) {
+    setContactError(false)
+    if (officialReservationContact(contactEmail, contactPhone ?? '')) {
+      setContactError(true)
+      return
+    }
+    if (!fullName || (!staff && (!contactPhone || !guestEmailIsValid(contactEmail)))) {
       setFailed(true)
       return
     }
@@ -98,7 +114,7 @@ export default function CentreMallBooking({ language, explicitLanguage, staff }:
       if (guestProof && (!error || error.message === guestEmailRequiredMessage)) clearGuestBookingEmailProof(contactEmail, guestProof)
       if (error || !data?.ticket_reference || data.ticket_status !== 'confirmed') {
         setFailed(true)
-        if (staff) setCheckout(false)
+        if (staff) { setCheckout(false); window.scrollTo(0, 0) }
         refresh(value => value + 1)
         return
       }
@@ -131,38 +147,61 @@ export default function CentreMallBooking({ language, explicitLanguage, staff }:
         <p>{formatDate(centreMallDays[0])} – {formatDate(centreMallDays[2])} 2027</p>
         <strong>{minutes} · {formatMoney(centreMallPrice)} / {playersLabel.toLowerCase()}</strong>
       </section>
-      {!access ? <p role="status">{unavailable}</p> : reference ?
+      {access === null ? <p role="status">…</p> : !access ? <section className={styles.card}>
+        <p role="alert">{vi ? 'Đăng nhập bằng tài khoản nhân viên có quyền truy cập Centre Mall.' : 'Sign in with staff access to Centre Mall.'}</p>
+        <Link href="/staff">{vi ? 'Trang nhân viên' : 'Staff console'}</Link>
+      </section> : reference ?
         <section className={styles.card} aria-live="polite">
           <h2>{confirmed}</h2><p>{formatDate(day)} · {selected ? timeRange(selected.start_time) : ''}</p>
           <p>{playersLabel} · {players}</p><p><strong>{reference}</strong></p><p>{pay} · {formatMoney(players * centreMallPrice)}</p>
-          <Link href={staff ? '/staff' : '/tickets'}>{back}</Link>
+          <button type="button" onClick={() => {
+            bookingRequest.current = null
+            setReference(''); setSelection(''); setCheckout(false); setPlayers(1)
+            setAvailability(null); refresh(value => value + 1)
+          }}>{calendar}</button>
         </section> :
         <form id="event-reservation" className={styles.card} onSubmit={book}>
-          <h2>{staff ? walkIn : title}</h2>
+          {(failed || inventory?.failed) && <p className={styles.error} role="alert">{retry}</p>}
+          <h2>{checkout ? (staff ? walkIn : title) : calendar}</h2>
           {!checkout ? <>
-            <label>{date}<select value={day} onChange={event => { setDay(event.target.value as typeof day); setSelection(''); setFailed(false) }}>
-              {centreMallDays.map(value => <option key={value} value={value}>{formatDate(value)}</option>)}
-            </select></label>
-            <label>{time}<select value={selected?.start_time ?? ''} disabled={!selected} onChange={event => setSelection(event.target.value)}>
-              {!selected && <option value="">{inventory ? unavailable : '…'}</option>}
-              {slots.map(slot => <option key={slot.start_time} value={slot.start_time} disabled={slot.remaining < players}>{timeRange(slot.start_time)}</option>)}
-            </select></label>
+            <div className={styles.days} role="group" aria-label={date}>
+              {centreMallDays.map(value => <button type="button" key={value} aria-pressed={day === value}
+                onClick={() => { setDay(value); setSelection(''); setFailed(false); setContactError(false) }}>{formatDate(value)}</button>)}
+            </div>
             <label>{playersLabel}<select value={players} onChange={event => setPlayers(Number(event.target.value))}>
               {Array.from({ length: centreMallCapacity }, (_, index) => <option key={index + 1}>{index + 1}</option>)}
             </select></label>
+            <div className={styles.summary}>
+              <strong>{time} · {vi ? 'Chỗ trống' : 'Seats left'}</strong>
+              <button type="button" onClick={() => refresh(value => value + 1)}>{vi ? 'Cập nhật' : 'Refresh'}</button>
+            </div>
+            {inventory && !inventory.failed && <p>{slots.reduce((sum, slot) => sum + centreMallCapacity - slot.remaining, 0)} {vi ? 'lượt đã đặt' : 'players booked'} · {available.length} {vi ? 'khung giờ còn đủ chỗ' : 'slots available'}</p>}
+            {!inventory ? <p role="status">…</p> : !slots.length ? <p>{unavailable}</p> :
+              <div className={styles.grid} role="group" aria-label={time}>
+                {slots.map(slot => <button type="button" key={slot.start_time}
+                  aria-pressed={selected?.start_time === slot.start_time}
+                  data-partial={slot.remaining < centreMallCapacity}
+                  disabled={slot.remaining < players}
+                  onClick={() => { setSelection(slot.start_time); setFailed(false) }}>
+                  <strong>{slot.start_time.slice(0, 5)}</strong>
+                  <small>{slot.remaining ? slot.remaining + ' / ' + centreMallCapacity : vi ? 'Đã đầy' : 'Full'}</small>
+                </button>)}
+              </div>}
+            {selection && !selected && inventory && <p role="alert">{vi ? 'Không đủ chỗ. Chọn giờ khác.' : 'Not enough seats. Select another time.'}</p>}
           </> : <>
             <p>{formatDate(day)} · {selected ? timeRange(selected.start_time) : unavailable} · {playersLabel} {players}</p>
             <label>{name}<input required maxLength={80} name="name" autoComplete="name" /></label>
             <label>{email}<input required={!staff} maxLength={254} name="email" autoComplete="email" type="email" /></label>
             <label>{phone}<input required={!staff} name="phone" autoComplete="tel" type="tel" /></label>
-            <button type="button" disabled={busy} onClick={() => { setCheckout(false); setFailed(false) }}>{back}</button>
+            <button type="button" disabled={busy} onClick={() => { setCheckout(false); setFailed(false); setContactError(false) }}>{back}</button>
           </>}
-          {(failed || inventory?.failed) && <p className={styles.error} role="alert">{retry}</p>}
+          {contactError && <p className={styles.error} role="alert">{vi ? 'Dùng thông tin cá nhân của khách hoặc để trống email và số điện thoại.' : 'Use the customer’s own contact details or leave email and phone blank.'}</p>}
+
           <div className={styles.action}>
-            <div><span>{total}</span><strong>{formatMoney(players * centreMallPrice)}</strong><small>{pay}</small></div>
+            <div><span>{selected ? timeRange(selected.start_time) : total}</span><strong>{formatMoney(players * centreMallPrice)}</strong><small>{pay}</small></div>
             {checkout
               ? <button type="submit" disabled={busy || !selected}>{busy ? '…' : confirm}</button>
-              : <button type="button" disabled={!selected} onClick={() => { setSelection(selected?.start_time ?? ''); setCheckout(true) }}>{reserve}</button>}
+              : <button type="button" disabled={!selected} onClick={() => { setContactError(false); setFailed(false); setSelection(selected?.start_time ?? ''); setCheckout(true); window.scrollTo(0, 0) }}>{reserve}</button>}
           </div>
         </form>}
     </main>

@@ -79,3 +79,31 @@ test('Centre Mall deep links open Tickets and expire after the event', async ({ 
   await expect(page.locator('.ticket-form-panel')).toBeVisible()
   await expect(page.getByRole('radio', { name: venueCard })).toHaveCount(0)
 })
+
+test('Centre Mall staff calendar checks seat counts and submits the selected walk-in only', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-12-26T13:36:00Z'))
+  await page.route('**/rest/v1/rpc/staff_access_locations', route => route.fulfill({ json: [{ venue_key: venue, name: 'Centre Mall' }] }))
+  await page.route('**/rest/v1/rpc/centre_mall_availability', route => route.fulfill({
+    json: [{ start_time: '10:30:00', remaining: 3 }, { start_time: '10:45:00', remaining: 0 }],
+  }))
+  let sent: Record<string, unknown> | undefined
+  await page.route('**/rest/v1/rpc/reserve_centre_mall_ticket', route => {
+    sent = route.request().postDataJSON()
+    return route.fulfill({ json: { ticket_reference: 'CM-CALENDAR', ticket_status: 'confirmed' } })
+  })
+  await page.goto('/events/' + venue + '?staff=1&lang=en')
+  await expect(page.getByRole('heading', { name: 'Staff calendar' })).toBeVisible()
+  const slot = page.getByRole('button', { name: /10:30/ })
+  await expect(slot).toContainText('3 / 8')
+  await expect(page.getByRole('button', { name: /10:45/ })).toBeDisabled()
+  await slot.click()
+  await page.getByLabel('Players', { exact: true }).selectOption({ label: '4' })
+  await expect(page.getByRole('button', { name: 'Reserve your slot' })).toBeDisabled()
+  await page.getByLabel('Players', { exact: true }).selectOption({ label: '1' })
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true)
+  await page.getByRole('button', { name: 'Reserve your slot' }).click()
+  await page.getByLabel('Full name').fill('Calendar test')
+  await page.getByRole('button', { name: 'Confirm booking' }).click()
+  await expect(page.getByText('CM-CALENDAR')).toBeVisible()
+  expect(sent).toMatchObject({ p_walk_in: true, p_players: 1, p_date: '2027-01-01', p_start_time: '10:30:00' })
+})
