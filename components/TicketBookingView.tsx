@@ -527,7 +527,7 @@ export default function TicketBookingView({
                     <h2>{text.confirmReservation}</h2>
                     {reservationSummary}
                     {!isLoggedIn && <GuestTicketContactPanel
-                      contact={guestTicketContact}
+                      emailOptional={Boolean(eventBooking)} contact={guestTicketContact}
                       disabled={isAuthLoading || isBookingTickets || guestTicketAction !== null}
                       estimatedLoyaltyPointsEarned={estimatedLoyaltyPointsEarned}
                       onChange={onGuestTicketContactChange}

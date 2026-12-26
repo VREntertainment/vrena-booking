@@ -55,13 +55,14 @@ export async function POST(request: NextRequest) {
     const phone = typeof args[phoneKey] === 'string' ? reservationPhone(args[phoneKey]) : null
     const email = typeof args[emailKey] === 'string' ? args[emailKey].trim() : ''
     if (!phone) return reply({ error: { message: 'Enter a valid phone number for the selected country code.' } }, 400)
-    if (!guestEmailIsValid(email)) return reply({ error: { message: 'A valid email address is required for guest booking.' } }, 400)
+    const phoneOnly = centreMall && !email && (args[emailKey] == null || typeof args[emailKey] === 'string')
+    if (!phoneOnly && !guestEmailIsValid(email)) return reply({ error: { message: 'A valid email address is required for guest booking.' } }, 400)
     if (officialReservationContact(email, phone)) return reply({ error: { message: 'Use your personal phone number and email, not VRena company contacts.' } }, 400)
-    if (typeof body.emailProof !== 'string' || !guestBookingEmailProofPattern.test(body.emailProof)) {
+    if (!phoneOnly && (typeof body.emailProof !== 'string' || !guestBookingEmailProofPattern.test(body.emailProof))) {
       return reply({ error: { message: 'Guest email verification required.' } }, 400)
     }
     args[phoneKey] = phone
-    args[emailKey] = email
+    args[emailKey] = phoneOnly ? null : email
   }
   const headers: Record<string,string> = authorization ? { Authorization: authorization } : {}
   if (typeof body.emailProof === 'string' && guestBookingEmailProofPattern.test(body.emailProof)) {

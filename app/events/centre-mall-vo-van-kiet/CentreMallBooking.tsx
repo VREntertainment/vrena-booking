@@ -168,7 +168,7 @@ export default function CentreMallBooking({ language, explicitLanguage, staff }:
               {centreMallDays.map(value => <button type="button" key={value} aria-pressed={day === value}
                 onClick={() => { setDay(value); setSelection(''); setFailed(false); setContactError(false) }}>{formatDate(value)}</button>)}
             </div>
-            <label>{playersLabel}<select value={players} onChange={event => setPlayers(Number(event.target.value))}>
+            <label>{playersLabel}<select aria-label={playersLabel} value={players} onChange={event => setPlayers(Number(event.target.value))}>
               {Array.from({ length: centreMallCapacity }, (_, index) => <option key={index + 1}>{index + 1}</option>)}
             </select></label>
             <div className={styles.summary}>
@@ -191,7 +191,7 @@ export default function CentreMallBooking({ language, explicitLanguage, staff }:
           </> : <>
             <p>{formatDate(day)} · {selected ? timeRange(selected.start_time) : unavailable} · {playersLabel} {players}</p>
             <label>{name}<input required maxLength={80} name="name" autoComplete="name" /></label>
-            <label>{email}<input required={!staff} maxLength={254} name="email" autoComplete="email" type="email" /></label>
+            <label>{email}{staff && (vi ? " (không bắt buộc)" : " (optional)")}<input required={!staff} maxLength={254} name="email" autoComplete="email" type="email" /></label>
             <label>{phone}<input required={!staff} name="phone" autoComplete="tel" type="tel" /></label>
             <button type="button" disabled={busy} onClick={() => { setCheckout(false); setFailed(false); setContactError(false) }}>{back}</button>
           </>}

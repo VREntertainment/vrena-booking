@@ -1810,7 +1810,7 @@ function BookingWorkspace({
       return 'blocked'
     }
 
-    if (!guestEmailIsValid(guestTicketContact.email)) { showTicketStatus(text.emailRequired, 'error'); return 'blocked' }
+    if ((!isCentreMallTicket || guestTicketContact.email?.trim()) && !guestEmailIsValid(guestTicketContact.email)) { showTicketStatus(text.emailRequired, 'error'); return 'blocked' }
     clearTicketStatus()
 
     return 'ready'
@@ -2669,7 +2669,7 @@ function BookingWorkspace({
             isLoadingTicketLoyalty={isLoadingTicketLoyalty}
             isLoggedIn={Boolean(profile)}
             isAuthLoading={isProfileAuthLoading || Boolean(userId && !profile)}
-            needsAccountEmail={Boolean(profile && needsBookingEmail(profile.email))}
+            needsAccountEmail={Boolean(!isCentreMallTicket && profile && needsBookingEmail(profile.email))}
             needsAccountPhone={Boolean(profile && validateGuestTicketContact({ name: '', phone: profile.phone || '' }, looseText).error)}
             manualDiscountReview={!isHaDoBookingVenue && !isCentreMallTicket}
             singleArenaOnly={!isHaDoBookingVenue || isCentreMallTicket}

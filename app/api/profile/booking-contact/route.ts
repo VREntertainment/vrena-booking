@@ -19,7 +19,7 @@ export async function POST(request: NextRequest) {
   const auth = createClient(url, anonKey, options)
   const { data: { user }, error: authError } = await auth.auth.getUser(token)
   if (authError || !user || user.is_anonymous) return fail('Please sign in again. Your booking selections are still here.', 401)
-  let body: { phone?: unknown; email?: unknown }
+  let body: { venue?: unknown; phone?: unknown; email?: unknown }
   try {
     const raw = await request.text()
     if (raw.length > 2048) return fail('Contact details are too long.', 413)
@@ -39,7 +39,7 @@ export async function POST(request: NextRequest) {
     if (phone.error) return fail(phone.error, 400)
     updates.phone = phone.normalizedPhone
   }
-  if (needsBookingEmail(profile.email)) {
+  if (needsBookingEmail(profile.email) && body.venue !== 'centre-mall-vo-van-kiet') {
     if (typeof body.email !== 'string' || needsBookingEmail(body.email)) return fail('Enter a valid email address.', 400)
     const email = body.email.trim().toLowerCase()
     // Several existing authorization paths recognize privileged email addresses.
