@@ -189,3 +189,26 @@
 @container calendar-card ((min-width: 101px) and (min-height: 30px)) or (min-height: 40px) {
   .app .calendar-session-block[data-calendar-density="time-only"][data-played] .calendar-session-compact > small { display: block; }
 }
+
+.app .calendar-day-slots .calendar-tournament {
+  position: absolute;
+  inset-inline: 3px;
+  z-index: 3;
+  box-sizing: border-box;
+  border-radius: 8px;
+  background: var(--vrena-purple-700);
+  color: var(--vrena-white);
+  pointer-events: none;
+  overflow-wrap: anywhere;
+  font-size: 12px;
+  line-height: 1.35;
+}
+.app .calendar-tournament > div {
+  position: sticky;
+  top: 64px;
+  display: grid;
+  gap: 6px;
+  padding: 9px 6px;
+}
+.app .calendar-tournament strong { font-size: 13px; color: inherit; }
+.app .calendar-slot.unavailable:focus-visible { position: relative; z-index: 5; }
