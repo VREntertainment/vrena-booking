@@ -100,11 +100,17 @@ test('the default reporting window uses the last 30 completed days', () => {
   assert.deepEqual(reportPresetRange('last_30', '2026-11-27'), ['2026-10-28', '2026-11-26'])
 })
 
-test('this month covers only completed days in the current month', () => {
+test('this month uses completed days after the first day', () => {
   assert.deepEqual(reportPresetRange('this_month', '2026-11-28'), ['2026-11-01', '2026-11-27'])
   assert.deepEqual(reportPresetRange('this_month', '2026-12-02'), ['2026-12-01', '2026-12-01'])
-  const [start, end] = reportPresetRange('this_month', '2026-12-01')
-  assert.ok(start > end)
+  assert.deepEqual(reportPresetRange('this_month', '2028-02-29'), ['2028-02-01', '2028-02-28'])
+})
+
+test('this month stays selectable on day one, including New Year and after leap day', () => {
+  for (const day of ['2026-12-01', '2027-01-01', '2028-03-01']) {
+    assert.deepEqual(reportPresetRange('this_month', day), [day, day])
+  }
+  assert.deepEqual(reportPresetRange('last_30', '2027-01-01'), ['2026-12-02', '2026-12-31'])
 })
 
 test('Unpaid includes only eligible bookings through yesterday in the selected venue', () => {
@@ -184,7 +190,8 @@ test('replacing or clearing games on one booking updates rankings without changi
     { session_id: 'linked', game_ids, sessions },
   ], 'cafe-des-stagiaires', 1, [{ sale_date: date, venue_key: sessions.venue_key, net_sales: 180000, gross_sales: 200000 }])
   const updated = report(['portal-mafia:modes:deathmatch', 'portal-zombie'])
-  assert.equal(updated.games.get('portal-mafia:modes:deathmatch')?.['cafe-des-stagiaires'], 1)
+  assert.equal(updated.games.get('portal-mafia')?.['cafe-des-stagiaires'], 1)
+  assert.equal(updated.subGames.get('portal-mafia:modes:deathmatch')?.['cafe-des-stagiaires'], 1)
   assert.equal(updated.games.get('portal-zombie')?.['cafe-des-stagiaires'], 1)
   assert.equal(updated.recordedSessions, 1)
   assert.equal(report([]).games.size, 0)
@@ -194,4 +201,26 @@ test('replacing or clearing games on one booking updates rankings without changi
     assert.equal(snapshot.netSales, 180000)
     assert.equal(snapshot.grossSales, 200000)
   }
+})
+
+test('maps, modes and mini-games roll up once per game per session across venues', () => {
+  const date = '2026-12-20'
+  const mansion = 'portal-zombie:maps:mansion'
+  const survival = 'portal-zombie:modes:survival'
+  const sessions = { date, venue_key: 'ha-do-centrosa' }
+  const result = decisionPeriod(date, date, [], [
+    { session_id: 'a', sessions, game_ids: ['portal-zombie', mansion, mansion, survival, 'mini'] },
+    { session_id: 'b', sessions, game_ids: [mansion, survival] },
+    { session_id: 'c', sessions: { ...sessions, venue_key: 'cafe-des-stagiaires' }, game_ids: [survival] },
+    { session_id: 'd', sessions, game_ids: ['portal-zombie'] },
+    { session_id: 'e', sessions: { ...sessions, status: 'cancelled' }, game_ids: [mansion] },
+  ], 'all', 1, [], new Map([['mini', { parent_slug: 'party-games' }]]))
+  assert.deepEqual([...result.games.keys()], ['portal-zombie', 'party-games'])
+  assert.equal(result.games.get('portal-zombie')?.['ha-do-centrosa'], 3)
+  assert.equal(result.games.get('portal-zombie')?.['cafe-des-stagiaires'], 1)
+  assert.deepEqual([...result.subGames.keys()], [mansion, survival, 'mini'])
+  assert.equal(result.subGames.get(mansion)?.['ha-do-centrosa'], 2)
+  assert.equal(result.subGames.get(survival)?.['cafe-des-stagiaires'], 1)
+  assert.equal(result.recordedSessions, 4)
+  assert.equal(result.subGameSessions, 3)
 })

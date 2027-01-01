@@ -43,7 +43,10 @@ const labels = {
     trend: 'Booking trend', trendDescription: 'Compare the same day or interval within each selected period.',
     day: 'Bookings by weekday', time: 'Bookings by start hour', heat: 'Peak booking slots',
     heatDescription: 'Bookings by weekday and local start hour. Cell values are bookings.',
-    games: 'Most-played games', gameDescription: 'Games recorded for sessions, including historical booked-game imports. A session can count toward multiple games.',
+    subGames: 'Most-played sub-games, maps and modes', subCoverage: 'sessions with recorded sub-games, maps or modes',
+    subDescription: 'Each recorded option counts once per session. Sessions with only a main game are excluded.',
+    moreSub: 'Show more', lessSub: 'Show fewer',
+    games: 'Most-played games', gameDescription: 'Games recorded for sessions, including historical booked-game imports. Each game counts once per session, even across multiple maps or modes.',
     previous: 'Comparison', current: 'Selected period', noData: 'No data for this period.', load: 'Loading venue and booking metrics…',
     missing: 'The booking metrics could not load.', gameMissing: 'Recorded gameplay data could not load.',
     gameEmpty: 'No recorded games are available for this selection.', gameCoverage: 'sessions with recorded gameplay',
@@ -61,7 +64,10 @@ const labels = {
     trend: 'Xu hướng đặt chỗ', trendDescription: 'So sánh theo cùng vị trí ngày hoặc khoảng thời gian trong mỗi kỳ.',
     day: 'Lượt đặt theo ngày trong tuần', time: 'Lượt đặt theo giờ bắt đầu', heat: 'Khung giờ được đặt nhiều nhất',
     heatDescription: 'Lượt đặt theo ngày trong tuần và giờ bắt đầu tại Việt Nam.',
-    games: 'Trò chơi được chơi nhiều nhất', gameDescription: 'Trò chơi được ghi nhận cho các phiên, gồm dữ liệu cũ sao chép từ trò chơi đặt trước. Một phiên có thể tính cho nhiều trò chơi.',
+    subGames: 'Trò chơi phụ, bản đồ và chế độ được chơi nhiều nhất', subCoverage: 'phiên đã ghi nhận trò chơi phụ, bản đồ hoặc chế độ',
+    subDescription: 'Mỗi lựa chọn chỉ được tính một lần mỗi phiên. Không tính các phiên chỉ ghi nhận trò chơi chính.',
+    moreSub: 'Xem thêm', lessSub: 'Thu gọn',
+    games: 'Trò chơi được chơi nhiều nhất', gameDescription: 'Trò chơi được ghi nhận cho các phiên, gồm dữ liệu cũ sao chép từ trò chơi đặt trước. Mỗi trò chơi chỉ được tính một lần mỗi phiên, kể cả khi chơi nhiều bản đồ hoặc chế độ.',
     previous: 'Kỳ so sánh', current: 'Kỳ đã chọn', noData: 'Không có dữ liệu trong kỳ này.', load: 'Đang tải số liệu địa điểm và đặt chỗ…',
     missing: 'Không thể tải số liệu đặt chỗ.', gameMissing: 'Không thể tải dữ liệu trò chơi đã chơi.',
     gameEmpty: 'Chưa ghi nhận trò chơi nào cho lựa chọn này.', gameCoverage: 'phiên đã ghi nhận trò chơi',
@@ -76,6 +82,7 @@ export default function BusinessReport({ start, end, compareStart, compareEnd, c
   const [selectedVenues, setSelectedVenues] = useState<ReadonlySet<ReportVenue> | null>(null)
   const [revenueBasis, setRevenueBasis] = useState<'net' | 'gross'>('net')
   const [metric, setMetric] = useState<'revenue' | 'sales' | 'bookings' | 'players' | 'paidPlayers'>('revenue')
+  const [showSubGames, setShowSubGames] = useState(false)
   const [showGames, setShowGames] = useState(false)
   const [heatComparison, setHeatComparison] = useState(false)
   const bookingRevision = useBookingRevision(true, true)
@@ -155,9 +162,10 @@ export default function BusinessReport({ start, end, compareStart, compareEnd, c
 
   const days = Math.max(reportDayCount(from, to), compare ? reportDayCount(compareFrom, compareTo) : 0)
   const binDays = days > 62 ? Math.ceil(days / (62 * 7)) * 7 : 1
+  const catalog = new Map((loaded?.games ?? []).map((game) => [game.id, game]))
   const periods = loaded ? {
-    current: decisionPeriod(from, to, loaded.current.orders, loaded.current.played ?? [], filter, binDays, loaded.current.netSales),
-    previous: compare && loaded.previous ? decisionPeriod(compareFrom, compareTo, loaded.previous.orders, loaded.previous.played ?? [], filter, binDays, loaded.previous.netSales) : null,
+    current: decisionPeriod(from, to, loaded.current.orders, loaded.current.played ?? [], filter, binDays, loaded.current.netSales, catalog),
+    previous: compare && loaded.previous ? decisionPeriod(compareFrom, compareTo, loaded.previous.orders, loaded.previous.played ?? [], filter, binDays, loaded.previous.netSales, catalog) : null,
   } : null
   const byLocation = periods && loaded ? selected.flatMap((item) =>
     periods.current.byVenue[item].bookings || periods.previous?.byVenue[item].bookings ||
@@ -211,16 +219,19 @@ export default function BusinessReport({ start, end, compareStart, compareEnd, c
   const heat = heatComparison && previous ? previous : current
   const peakDay = current.weekdays.indexOf(Math.max(...current.weekdays))
   const peakHour = current.times.indexOf(Math.max(...current.times))
-  const catalog = new Map(loaded.games.map((game) => [game.id, game]))
-  const games = [...new Set([...current.games.keys(), ...(previous ? [...previous.games.keys()] : [])])].map((id) => {
-    const totals = current.games.get(id)
-    const former = previous?.games.get(id)
+  const rankGames = (key: 'games' | 'subGames') => [...new Set([...current[key].keys(), ...(previous ? [...previous[key].keys()] : [])])].map((id) => {
+    const totals = current[key].get(id)
+    const former = previous?.[key].get(id)
     const parts = periodVenues.map((item) => ({ label: venueNames[item], value: totals?.[item] ?? 0, color: colors[item] })).filter((item) => item.value)
     const value = parts.reduce((total, entry) => total + entry.value, 0)
     const before = periodVenues.reduce((total, item) => total + (former?.[item] ?? 0), 0)
     const detail = [...parts.map((part) => `${part.label} ${count(part.value)}`), ...(previous ? [`${t.previous} ${count(before)}`] : [])].join(' · ')
     return { id, label: playedGameLabel(id, catalog), value, detail, parts }
   }).sort((a, b) => b.value - a.value || a.label.localeCompare(b.label))
+  const games = rankGames('games')
+  const subGames = rankGames('subGames')
+  const visibleSubGames = showSubGames ? subGames : subGames.slice(0, 8)
+  const subCoverage = loaded.current.played ? `${count(current.subGameSessions)} ${t.subCoverage}` : t.gameMissing
   const venueTotals = selected
   const venuePrevious = previous ?? (loaded.previous
     ? decisionPeriod(compareFrom, compareTo, loaded.previous.orders, [], filter, binDays, loaded.previous.netSales) : null)
@@ -339,6 +350,8 @@ export default function BusinessReport({ start, end, compareStart, compareEnd, c
       { kind: 'heat', title: t.heat, period: heatDates, unit: t.bookings, labels: hours, rows: weekdays, values: heatValues, max: heatMax },
       { kind: 'ranking', title: t.games, period: comparedDates, unit: titles.games, rows: visibleGames,
         format: count, empty: gameplayEmpty, note: gameplayCoverage, legend: venueTotals.map(item => ({ label: venueNames[item], color: colors[item] })) },
+      { kind: 'ranking', title: t.subGames, period: comparedDates, unit: titles.games, rows: visibleSubGames,
+        format: count, empty: gameplayEmpty, note: subCoverage, legend: venueTotals.map(item => ({ label: venueNames[item], color: colors[item] })) },
       { kind: 'ranking', title: t.mix, period: currentDates, unit: vnd, rows: payments, format: money, empty: t.noData, note: paymentNotes },
       { kind: 'ranking', title: sourcesTitle, period: currentDates, unit: t.bookings, rows: sources, format: count, empty: t.noData },
     ]
@@ -409,6 +422,12 @@ export default function BusinessReport({ start, end, compareStart, compareEnd, c
         <div className={styles.legend}>{venueTotals.map((item) => <span key={item}><i data-color={colors[item]} />{venueNames[item]}</span>)}</div>
         <ReportRanking rows={visibleGames} valueLabel={count} empty={gameplayEmpty} />
         {games.length > 8 && <button type="button" className="secondary" onClick={() => setShowGames(!showGames)}>{showGames ? t.less : t.more}</button>}
+      </ReportPanel>
+      <ReportPanel title={t.subGames} period={comparedDates} description={t.subDescription} wide>
+        <p className={styles.note}>{subCoverage}</p>
+        <div className={styles.legend}>{venueTotals.map((item) => <span key={item}><i data-color={colors[item]} />{venueNames[item]}</span>)}</div>
+        <ReportRanking rows={visibleSubGames} valueLabel={count} empty={gameplayEmpty} />
+        {subGames.length > 8 && <button type="button" className="secondary" onClick={() => setShowSubGames(!showSubGames)}>{showSubGames ? t.lessSub : t.moreSub}</button>}
       </ReportPanel>
       <ReportPanel title={t.mix} period={currentDates} description={selectedVenueLabel}>
         <p className={styles.note}>{paymentNotes}</p>
