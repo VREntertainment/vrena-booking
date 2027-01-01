@@ -79,7 +79,11 @@ export function reportPresetRange(preset: StaffReportRangePreset, anchor = repor
     const end = addDays(startOfWeek(anchor), -1)
     return [addDays(end, -6), end] as const
   }
-  if (preset === 'this_month') return [startOfMonth(anchor), addDays(anchor, -1)] as const
+  if (preset === 'this_month') {
+    const start = startOfMonth(anchor)
+    // On day one there are no completed days in this month yet.
+    return [start, start === anchor ? anchor : addDays(anchor, -1)] as const
+  }
   if (preset === 'last_month') {
     const previousMonth = addMonths(startOfMonth(anchor), -1)
     return [startOfMonth(previousMonth), endOfMonth(previousMonth)] as const

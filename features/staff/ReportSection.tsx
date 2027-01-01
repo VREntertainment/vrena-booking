@@ -1,6 +1,6 @@
 'use client'
 
-import { type ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import {
   CalendarRange,
   Download,
@@ -120,12 +120,13 @@ export default function ReportSection({
   const [previousStart, previousEnd] = previousPeriodRange(reportStart, reportEnd)
   const isPrevious = compareEnabled && compareStart === previousStart && compareEnd === previousEnd
   const datePresets = ['today', 'this_week', 'last_week', 'this_month', 'last_30'] as const satisfies readonly StaffReportRangePreset[]
-  const [monthStart, monthEnd] = reportPresetRange('this_month')
-  const monthHasCompletedDays = monthStart <= monthEnd
-  const activePreset = datePresets.find((preset) => {
+  // Today and This month coincide on day one. Keep the user's choice visible.
+  const [chosenPreset, setChosenPreset] = useState<StaffReportRangePreset | null>(null)
+  const matchesRange = (preset: StaffReportRangePreset) => {
     const [start, end] = reportPresetRange(preset)
     return reportStart === start && reportEnd === end
-  })
+  }
+  const activePreset = chosenPreset && matchesRange(chosenPreset) ? chosenPreset : datePresets.find(matchesRange)
   const customLabel = vi ? 'Khoảng ngày tùy chọn' : 'Custom range'
   const presetLabel = (preset: StaffReportRangePreset) => preset === 'today' ? text.actions.today : text.reportRangePresets[preset]
   const periodLabel = (start: string, end: string) => rangeLabel(start, end).replace(' - ', '–')
@@ -135,7 +136,7 @@ export default function ReportSection({
   }
   const selectPreset = (preset: StaffReportRangePreset) => {
     const [start, end] = reportPresetRange(preset)
-    if (start > end) return
+    setChosenPreset(preset)
     const [priorStart, priorEnd] = isPrevious ? previousPeriodRange(start, end) : [compareStart, compareEnd]
     applyReportDateRange(start, end, compareEnabled, priorStart, priorEnd)
   }
@@ -145,12 +146,10 @@ export default function ReportSection({
     <div className={styles.reportToolbar} role="group" aria-label={vi ? 'Bộ lọc báo cáo' : 'Report controls'}>
       <ReportToolbarMenu label={text.labels.dateRange} hideLabel icon={<CalendarRange size={15} aria-hidden="true" />}
         value={activePreset ? presetLabel(activePreset) : customLabel} detail={periodLabel(reportStart, reportEnd)}>
-        {datePresets.map((preset) => {
-          const disabled = preset === 'this_month' && !monthHasCompletedDays
-          return <button key={preset} type="button" aria-pressed={activePreset === preset} disabled={disabled}
-            title={disabled ? (vi ? 'Tháng này chưa có ngày nào kết thúc.' : 'There are no completed days this month yet.') : undefined}
+        {datePresets.map((preset) => (
+          <button key={preset} type="button" aria-pressed={activePreset === preset}
             onClick={() => selectPreset(preset)}>{presetLabel(preset)}</button>
-        })}
+        ))}
         <button type="button" aria-pressed={!activePreset} onClick={openCustomRange}>{customLabel}</button>
       </ReportToolbarMenu>
       {venueControl}

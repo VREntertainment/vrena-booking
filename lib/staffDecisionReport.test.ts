@@ -100,11 +100,17 @@ test('the default reporting window uses the last 30 completed days', () => {
   assert.deepEqual(reportPresetRange('last_30', '2026-11-27'), ['2026-10-28', '2026-11-26'])
 })
 
-test('this month covers only completed days in the current month', () => {
+test('this month uses completed days after the first day', () => {
   assert.deepEqual(reportPresetRange('this_month', '2026-11-28'), ['2026-11-01', '2026-11-27'])
   assert.deepEqual(reportPresetRange('this_month', '2026-12-02'), ['2026-12-01', '2026-12-01'])
-  const [start, end] = reportPresetRange('this_month', '2026-12-01')
-  assert.ok(start > end)
+  assert.deepEqual(reportPresetRange('this_month', '2028-02-29'), ['2028-02-01', '2028-02-28'])
+})
+
+test('this month stays selectable on day one, including New Year and after leap day', () => {
+  for (const day of ['2026-12-01', '2027-01-01', '2028-03-01']) {
+    assert.deepEqual(reportPresetRange('this_month', day), [day, day])
+  }
+  assert.deepEqual(reportPresetRange('last_30', '2027-01-01'), ['2026-12-02', '2026-12-31'])
 })
 
 test('Unpaid includes only eligible bookings through yesterday in the selected venue', () => {
