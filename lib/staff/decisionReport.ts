@@ -51,7 +51,7 @@ const dayNumber = (date: string) => Date.parse(`${date}T00:00:00Z`) / dayMs
 const dateString = (days: number) => new Date(days * dayMs).toISOString().slice(0, 10)
 export const reportDayCount = (start: string, end: string) => Math.max(1, dayNumber(end) - dayNumber(start) + 1)
 
-export function decisionPeriod(start: string, end: string, orders: ReportOrderFact[], played: ReportPlayedFact[], venue: ReportVenueFilter | ReadonlySet<ReportVenue>, binDays: number, netSales: ReportNetSale[] = []) {
+export function decisionPeriod(start: string, end: string, orders: ReportOrderFact[], played: ReportPlayedFact[], venue: ReportVenueFilter | ReadonlySet<ReportVenue>, binDays: number, netSales: ReportNetSale[] = [], catalog?: ReadonlyMap<string, { parent_slug: string }>) {
   const includesVenue = (key: ReportVenue) => venueMatches(venue, key)
   const days = reportDayCount(start, end)
   const first = dayNumber(start)
@@ -67,6 +67,8 @@ export function decisionPeriod(start: string, end: string, orders: ReportOrderFa
     sales: number; netSales: number; grossSales: number; bookings: number; players: number; paidPlayers: number
   }>
   const games = new Map<string, Record<ReportVenue, number>>()
+  const subGames = new Map<string, Record<ReportVenue, number>>()
+  let subGameSessions = 0
   const recordedSessions = new Set<string>()
   const reservedSessions = new Set<string>()
   const freeTrialSessions = new Set<string>()
@@ -135,16 +137,27 @@ export function decisionPeriod(start: string, end: string, orders: ReportOrderFa
     if (!includesVenue(gameVenue) || record.sessions.date < start || record.sessions.date > end
       || record.sessions.status === 'cancelled' || !record.game_ids.length) continue
     recordedSessions.add(record.session_id)
-    for (const id of new Set(record.game_ids)) {
-      const tally = games.get(id) ?? { 'ha-do-centrosa': 0, 'cafe-des-stagiaires': 0, [centreMallVenue]: 0, other: 0 }
-      tally[gameVenue]++
-      games.set(id, tally)
+    // One row per session. Historical options may no longer be in the active catalog.
+    const parents = new Set<string>()
+    const options = new Set<string>()
+    for (const id of record.game_ids) {
+      const parent = catalog?.get(id)?.parent_slug ?? /^([^:]+):(?:games|maps|modes):/.exec(id)?.[1] ?? id
+      parents.add(parent)
+      if (parent !== id) options.add(id)
+    }
+    if (options.size) subGameSessions++
+    for (const [ranking, ids] of [[games, parents], [subGames, options]] as const) {
+      for (const id of ids) {
+        const tally = ranking.get(id) ?? { 'ha-do-centrosa': 0, 'cafe-des-stagiaires': 0, [centreMallVenue]: 0, other: 0 }
+        tally[gameVenue]++
+        ranking.set(id, tally)
+      }
     }
   }
 
   return {
     sales, netSales: netTotal, grossSales: grossTotal, bookings, players, paidPlayers, cancelled, freeTrials: freeTrialSessions.size, noShows, byVenue, buckets, games, weekdays, times, hours,
-    recordedSessions: recordedSessions.size,
+    recordedSessions: recordedSessions.size, subGames, subGameSessions,
     playersPerDay: players / days,
     playersPerSession: reservedSessions.size ? players / reservedSessions.size : null,
     sessions: reservedSessions.size,
