@@ -5,12 +5,16 @@ export type ReportVenue = typeof reportVenueKeys[number]
 export type ReportVenueFilter = ReportVenue | 'all'
 type LinkedSession = { date: string; venue_key: string | null; status?: string; booking_category?: string | null; deleted_at?: string | null }
 export type ReportOrderFact = {
+  order_number?: string; session_count?: number
   id: string; session_id: string | null; booking_date: string; booking_time: string
   arena_id: string | null; players_count: number; total: number; order_status: string; payment_status: string
   discount_total?: number; payment_method?: string; booking_source?: string | null
   sessions: LinkedSession | null
 }
-export type ReportNetSale = { sale_date: string; venue_key: string; net_sales: number; gross_sales?: number | null }
+export type ReportNetSale = { sale_date: string; venue_key: string; net_sales: number; gross_sales?: number | null
+  tickets?: number | null; racing?: number; merchandise?: number; merchandise_orders?: string[]
+  tenders?: Record<string, number>; discounts?: number; pending?: string[]
+}
 export type ReportPlayedFact = { session_id: string; game_ids: string[]; sessions: LinkedSession }
 const excluded = new Set(['draft', 'cancelled', 'refunded'])
 
@@ -73,16 +77,25 @@ export function decisionPeriod(start: string, end: string, orders: ReportOrderFa
   const reservedSessions = new Set<string>()
   const freeTrialSessions = new Set<string>()
   let sales = 0, bookings = 0, players = 0, paidPlayers = 0, cancelled = 0, noShows = 0
+  let complimentary = 0, tickets = 0, merchandise = 0, racing = 0, closedDays = 0
+  const pending: string[] = []
+  const closed = new Map(netSales.filter(row => row.tickets != null).map(row => [row.sale_date + row.venue_key, row]))
   for (const order of orders) {
     const date = dayNumber(order.booking_date)
     const orderVenue = reportVenue(order.sessions?.venue_key, order.arena_id)
     if (!Number.isFinite(date) || date < first || date > dayNumber(end)) continue
+    const close = closed.get(order.booking_date + orderVenue)
+    if (order.order_number && close?.merchandise_orders?.includes(order.order_number)) continue
     const selected = includesVenue(orderVenue)
     if (selected && order.order_status === 'cancelled') cancelled++
     if (excluded.has(order.order_status) || order.payment_status === 'refunded') continue
     const count = Number(order.players_count) || 0
     const total = Number(order.total) || 0
-    const paid = order.payment_status === 'paid' ? count : 0
+    const active = order.order_status !== 'no_show' && !order.sessions?.deleted_at && order.sessions?.status !== 'cancelled'
+    const trial = order.sessions?.booking_category === 'free_trial'
+    const paid = active && !trial && total > 0 && order.payment_status === 'paid' ? count : 0
+    if (selected && active && (trial || (total === 0 && order.payment_status === 'paid'))) complimentary += count
+    if (selected && !close) tickets += paid * Math.max(1, order.session_count ?? 1)
     const location = byVenue[orderVenue]
     location.sales += total
     location.bookings++
@@ -125,6 +138,13 @@ export function decisionPeriod(start: string, end: string, orders: ReportOrderFa
     byVenue[venue].netSales += net
     byVenue[venue].grossSales += gross
     if (!includesVenue(venue)) continue
+    if (sale.tickets != null) {
+      closedDays++
+      tickets += sale.tickets
+      merchandise += sale.merchandise ?? 0
+      racing += sale.racing ?? 0
+      pending.push(...(sale.pending ?? []))
+    }
     netTotal += net
     grossTotal += gross
     const bucket = buckets[Math.floor((date - first) / binDays)]
@@ -156,6 +176,7 @@ export function decisionPeriod(start: string, end: string, orders: ReportOrderFa
   }
 
   return {
+    complimentary, tickets, merchandise, racing, closedDays, pending,
     sales, netSales: netTotal, grossSales: grossTotal, bookings, players, paidPlayers, cancelled, freeTrials: freeTrialSessions.size, noShows, byVenue, buckets, games, weekdays, times, hours,
     recordedSessions: recordedSessions.size, subGames, subGameSessions,
     playersPerDay: players / days,
@@ -166,7 +187,7 @@ export function decisionPeriod(start: string, end: string, orders: ReportOrderFa
 
 export type ReportReceipt = { order_id: string; payment_method: string; amount: number }
 
-export function decisionFinancial(orders: ReportOrderFact[], receipts: ReportReceipt[], venue: ReportVenueFilter | ReadonlySet<ReportVenue>, yesterday: string) {
+export function decisionFinancial(orders: ReportOrderFact[], receipts: ReportReceipt[], venue: ReportVenueFilter | ReadonlySet<ReportVenue>, yesterday: string, sales: ReportNetSale[] = []) {
   const paymentByOrder = new Map<string, ReportReceipt[]>()
   for (const receipt of receipts) {
     const group = paymentByOrder.get(receipt.order_id) ?? []
@@ -178,6 +199,7 @@ export function decisionFinancial(orders: ReportOrderFact[], receipts: ReportRec
     if (Object.hasOwn(methodTotals, method)) methodTotals[method as keyof typeof methodTotals] += amount
   }
   const bookingSources = new Map<string, { source: string; bookings: number; sales: number }>()
+  const closed = new Set(sales.filter(row => row.tenders).map(row => row.sale_date + row.venue_key))
   let totalPaid = 0
   let unpaidAmount = 0
   let discounts = 0
@@ -186,19 +208,30 @@ export function decisionFinancial(orders: ReportOrderFact[], receipts: ReportRec
     if (typeof venue === 'string' ? venue !== 'all' && venue !== location : !venue.has(location)) continue
     const payments = paymentByOrder.get(order.id)
     const paid = payments?.reduce((sum, payment) => sum + payment.amount, 0) ?? (order.payment_status === 'paid' ? order.total : 0)
-    totalPaid += paid
-    discounts += order.discount_total ?? 0
+    const reconciled = closed.has(order.booking_date + location)
+    if (!reconciled) {
+      totalPaid += paid
+      discounts += order.discount_total ?? 0
+    }
     if (order.booking_date <= yesterday && !excluded.has(order.order_status) && order.order_status !== 'no_show' && order.payment_status !== 'refunded') {
       unpaidAmount += Math.max(0, order.total - paid)
     }
-    if (payments) for (const payment of payments) recordMethod(payment.payment_method, payment.amount)
-    else if (order.payment_status === 'paid') recordMethod(order.payment_method ?? '', order.total)
+    if (!reconciled && payments) for (const payment of payments) recordMethod(payment.payment_method, payment.amount)
+    else if (!reconciled && order.payment_status === 'paid') recordMethod(order.payment_method ?? '', order.total)
 
     const source = order.booking_source || 'unspecified'
     const bucket = bookingSources.get(source) ?? { source, bookings: 0, sales: 0 }
     bucket.bookings++
     bucket.sales += order.total
     bookingSources.set(source, bucket)
+  }
+  for (const row of sales) {
+    if (!row.tenders || !venueMatches(venue, reportVenue(row.venue_key))) continue
+    discounts += row.discounts ?? 0
+    for (const [method, amount] of Object.entries(row.tenders)) {
+      recordMethod(method, amount)
+      totalPaid += amount
+    }
   }
   return { totalPaid, unpaidAmount, discounts, methodTotals, bookingSources: [...bookingSources.values()] }
 }
