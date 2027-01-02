@@ -271,13 +271,15 @@ export default function BusinessReport({ start, end, compareStart, compareEnd, c
     { label: t.bookings, value: current.bookings, previous: previous?.bookings, format: count },
     { label: t.occupancy, rates: occupancyRates },
     { label: t.paid, value: current.paidPlayers, previous: previous?.paidPlayers, format: count },
+    { label: language === 'vi' ? 'Người chơi miễn phí' : 'Complimentary players', value: current.complimentary, previous: previous?.complimentary, format: count },
+    { label: language === 'vi' ? 'Lượt chơi trả phí' : 'Paid player sessions', value: current.tickets, previous: previous?.tickets, format: count },
     { label: t.perDay, value: current.playersPerDay, previous: previous?.playersPerDay, format: (value: number) => reportNumber(language, value, 1) },
     { label: t.perSession, value: current.playersPerSession, previous: previous?.playersPerSession, format: (value: number) => reportNumber(language, value, 1) },
     { label: bookingCategoryCopy[language].free_trial, value: current.freeTrials, previous: previous?.freeTrials, format: count },
     { label: t.noShows, value: current.noShows, previous: previous?.noShows, format: count },
   ]
   const [yesterday] = reportPresetRange('yesterday')
-  const financial = decisionFinancial(loaded.current.orders, loaded.current.receipts, filter, yesterday)
+  const financial = decisionFinancial(loaded.current.orders, loaded.current.receipts, filter, yesterday, loaded.current.netSales)
   const payments = [
     { label: text.labels.cash, value: financial.methodTotals.cash },
     { label: text.labels.bankTransfer, value: financial.methodTotals.bank_transfer },
@@ -431,6 +433,14 @@ export default function BusinessReport({ start, end, compareStart, compareEnd, c
       </ReportPanel>
       <ReportPanel title={t.mix} period={currentDates} description={selectedVenueLabel}>
         <p className={styles.note}>{paymentNotes}</p>
+        {current.closedDays > 0 && <details className={styles.details}>
+          <summary>KiotViet · {current.closedDays} {language === 'vi' ? 'ngày theo cơ sở' : 'venue-days'} · {current.pending.length} {language === 'vi' ? 'cần kiểm tra' : 'to review'}</summary>
+          <p className={styles.note}>{language === 'vi'
+            ? 'Số người theo đơn đặt. Lượt chơi theo vé trên KiotViet cho ngày đã đối soát, theo đơn cho ngày còn lại.'
+            : 'Players come from bookings. Paid sessions use tickets on reconciled days and booking quantities on other days.'}</p>
+          <p className={styles.note}>{language === 'vi' ? 'Đua xe' : 'Racing'} · {count(current.racing)} · {language === 'vi' ? 'Hàng lưu niệm' : 'Merchandise'} · {money(current.merchandise)}</p>
+          {current.pending.length > 0 && <p className={styles.note} style={{ overflowWrap: 'anywhere' }}>{current.pending.join(', ')}</p>}
+        </details>}
         <ReportRanking rows={payments} valueLabel={money} empty={t.noData} />
       </ReportPanel>
       <ReportPanel title={sourcesTitle} period={currentDates} description={selectedVenueLabel}>

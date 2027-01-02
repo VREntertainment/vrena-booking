@@ -224,3 +224,16 @@ test('maps, modes and mini-games roll up once per game per session across venues
   assert.equal(result.recordedSessions, 4)
   assert.equal(result.subGameSessions, 3)
 })
+
+test('receipt close replaces only matching venue and date without inflating players', () => {
+  const day = '2026-11-23'
+  const rows = [{ sale_date: day, venue_key: 'ha-do-centrosa', tickets: 5, racing: 1, merchandise: 40,
+    merchandise_orders: ['shirt'], net_sales: 300, gross_sales: 330, tenders: { cash: 330 }, discounts: 10 }]
+  const orders = [order('group'), order('merch', { order_number: 'shirt' }), order('trial', { total: 0 }),
+    order('second', { sessions: { date: day, venue_key: 'cafe-des-stagiaires' }, session_count: 2, payment_method: 'vnpay' })]
+  const period = decisionPeriod(day, day, orders, [], 'all', 1, rows)
+  assert.deepEqual([period.paidPlayers, period.complimentary, period.tickets, period.bookings], [4, 2, 9, 3])
+  const money = decisionFinancial(orders, [], 'all', day, rows)
+  assert.deepEqual([money.totalPaid, money.methodTotals.cash, money.discounts], [200330, 330, 10])
+  assert.equal(decisionFinancial(orders, [], 'cafe-des-stagiaires', day, rows).totalPaid, 200000)
+})
